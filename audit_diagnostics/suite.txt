@@ -1,0 +1,103 @@
+[PASS] TEST 0a: Legacy history loads without crashing in sandbox
+[PASS] TEST 0b: All legacy records preserved
+[PASS] TEST 0c: Every record assigned unique integer id  (ids=[1, 2])
+[PASS] TEST 0d: _next_event_id continues correctly
+[PASS] TEST 1: Garbage alone never verifies
+[PASS] TEST 2: Brief association alone never verifies
+[PASS] TEST 3a: Association stage reached
+[PASS] TEST 3b: Separation stage reached
+[PASS] TEST 3c: Stability stage reached
+[PASS] TEST 3d: LITTERING VERIFIED after full sequence
+[PASS] TEST 3e: Verified event written to history + evidence saved in sandbox
+[PASS] TEST 4: Person outside polygon never verifies
+[PASS] TEST 5: Brief polygon entry never verifies
+[PASS] TEST 6a: Sustained polygon presence -> TRESPASSING VERIFIED
+[PASS] TEST 6b: Trespassing event correctly omits association
+[PASS] TEST 7: Vehicle briefly crossing zone never verifies
+[PASS] TEST 8: Sustained polygon presence -> NO PARKING VERIFIED
+[PASS] TEST 9a: No duplicate event spam for continuous presence
+[PASS] TEST 9b: Exit + re-entry creates second verified event
+[PASS] TEST 10a: Active event populated
+[PASS] TEST 10b: /api/status counts match
+[PASS] TEST 10c: /api/status last_event_id matches
+[PASS] TEST 10d: Violations table HTML fragment rendered
+[PASS] TEST 10e: Evidence gallery fragment rendered
+[PASS] TEST 11a: Geometry confirms bbox-distance superiority
+[PASS] TEST 11b: Association successfully accumulates
+[PASS] TEST 12: Continuous holding never verifies littering
+[PASS] TEST 13a: Valid zone POST returns 200 ok
+[PASS] TEST 13b: Live polygon updated in memory
+[PASS] TEST 13c: Polygon persisted into sandbox config file
+[PASS] TEST 13d: Invalid polygon (<3 vertices) rejected with 400
+[PASS] TEST 14a: Legacy 'type: trespassing' mapped to violation & category
+[PASS] TEST 14b: Legacy 'type: garbage' mapped to LITTERING & garbage
+[PASS] TEST 14c: Missing category automatically derived from violation
+[PASS] TEST 15a: Windows backslash path correctly resolved to URL  (url=/evidence/trespassing/20260821_094130_322197.jpg)
+[PASS] TEST 15b: POSIX forward-slash path correctly resolved to URL  (url=/evidence/garbage/20260825_093321_937991.jpg)
+[PASS] TEST 15c: template_evidence_filename extracts clean filename from Windows path
+[PASS] TEST 16a: atomic_json_dump writes valid JSON
+[PASS] TEST 16b: Atomic file content matches written data
+[PASS] TEST 16c: Atomic write cleans up all temporary files  (leftovers=[])
+[PASS] TEST 17a: Authorized evidence category request succeeds
+[PASS] TEST 17b: Unauthorized evidence category blocked with 404
+[PASS] TEST 17c: Directory traversal attempt blocked with 404
+[PASS] TEST 18a: Unauthenticated GET / redirects to /login
+[PASS] TEST 18b: Unauthenticated /api/status returns 401 JSON
+[PASS] TEST 18c: Unauthenticated /video_feed rejected with 401
+[PASS] TEST 18d: Unauthenticated /evidence/* rejected with 401
+[PASS] TEST 18e: CSRF-less POST /start rejected with 403
+[PASS] TEST 19a: External `next` URL blocked (redirects to /)
+[PASS] TEST 19b: Protocol-relative `next` URL blocked
+[PASS] TEST 20a: Repeated failed logins trigger 429 lockout  (codes=[401, 401, 401, 401, 401, 429])
+[PASS] TEST 20b: Audit log records LOGIN_FAILED & LOGIN_LOCKED without passwords
+[PASS] TEST 21a: Session cookie sets HttpOnly and SameSite=Lax
+[PASS] TEST 21b: Security headers present (X-Frame-Options, nosniff, strict script CSP)
+[PASS] TEST 21c: POST /logout redirects to /login and clears session
+[PASS] TEST 21d: Accessing API after logout returns 401
+[PASS] TEST 22a: Operator can read dashboard & /api/me
+[PASS] TEST 22b: Operator blocked (403) from POST /start
+[PASS] TEST 22c: Operator blocked (403) from POST /api/zones
+[PASS] TEST 22d: Operator blocked (403) from /admin/users
+[PASS] TEST 23a: /api/cameras exposes both 'cameras' and 'streams'
+[PASS] TEST 23b: /api/analytics/timeline returns real summary and timeline
+[PASS] TEST 23c: POST /start with invalid fps_cap returns 400 JSON
+[PASS] TEST 23d: POST /start with empty file path returns 400 JSON
+[PASS] TEST 24a: Moving vehicle with >25px displacement never verifies NO PARKING
+[PASS] TEST 24b: Stationary vehicle with small jitter verifies exactly once
+[PASS] TEST 25a: Path traversal and outside paths rejected
+[PASS] TEST 25b: Valid videos/ path accepted inside sandbox
+[PASS] TEST 25c: Disallowed schemes and private/loopback SSRF URLs blocked
+[PASS] TEST 25d: Embedded stream credentials stripped cleanly
+[PASS] TEST 26a: Unauthenticated wall API & snapshot rejected (401)
+[PASS] TEST 26b: CSRF-less monitor & wall layout requests rejected (403)
+[PASS] TEST 26c: Operator blocked (403) from monitor switch, AI toggle & registry create
+[PASS] TEST 26d: Per-user wall layout saved & isolated between Operator and Admin
+[PASS] TEST 26e: Admin camera registry CRUD + validation works cleanly
+[PASS] TEST 27a: MAX_ANALYZED_CAMERAS=2 enforced (409 when full) + atomic swap succeeds
+[PASS] TEST 27b: Preview cameras produce zero false violations
+[PASS] TEST 27c: 20x monitor switching succeeds with 0 leaked camera worker threads
+[PASS] TEST 27d: Missing local video returns 404 VIDEO_MISSING cleanly
+[PASS] TEST 28a: Camera A violation tags camera_id/name & keeps Camera B isolated
+[PASS] TEST 28b: Per-camera zones save & scale proportionally without changing global default
+[PASS] TEST 28c: Concurrent multi-camera ledger & evidence writes preserve integrity
+[PASS] TEST 29: VideoSource holds RECONNECTING during retries then becomes ERROR on exhaustion
+[PASS] TEST 30a: /api/wall/status returns cameras, budget, telemetry & prefs
+[PASS] TEST 30b: Dashboard HTML renders Camera Wall and cache-busted static assets (?v=)
+[PASS] TEST 31a: New user first login auto-assigns 6 default public live CCTV cameras
+[PASS] TEST 31b: Per-user saved layout overrides auto-seeded defaults
+[PASS] TEST 31c: POST /api/wall/reset restores first 6 default cameras
+[PASS] TEST 32: Non-admin API payloads redact stream URLs while Admin sees sanitized URLs
+[PASS] TEST 33: New uncalibrated camera returns no zones & produces 0 false Trespass/No-Parking alerts
+[PASS] TEST 34a: Wall visibility pause, idle reaper, logout cleanup & auth/CSRF guards work cleanly  (started=True hide=True reap=True logout=True unauth=403 nocsrf=403 ok=200)
+[PASS] TEST 34b: HTTP 403 stream error marks VideoSource status as BLOCKED cleanly
+[PASS] TEST 35: camera_manager.stop_all() leaves 0 camera worker threads  (leaked=[])
+[PASS] TEST 36a: Polygon boundary hysteresis prevents 1px edge flicker reset
+[PASS] TEST 36b: Time-based dwell prevents premature <1.2s / <5.0s alerts
+[PASS] TEST 36c: Spatial-IoU dedup suppresses ID-switch duplicates & persists ctx cooldowns  (events=[('TRESPASSING', 80), ('NO PARKING', 19)] total=2)
+[PASS] TEST 36d: TRESPASS_ZONE ignores vehicles when TRESPASS_INCLUDE_VEHICLES=False
+[PASS] TEST 36e: Scaled stationary tolerance, static-litter guard, deadband reset & TTL eviction pass  (tol=True static=True deadband=True evict=1)
+[PASS] TEST 37a: Wall telemetry, review controls and stylesheet are rendered
+[PASS] TEST 37b: An unavailable named source never borrows the active frame
+[PASS] TEST 37c: Both saved polygons project to the displayed frame resolution
+[PASS] TEST 37d: Failed writes report an error and leave camera calibration unchanged
+RESULTS: 102 passed, 0 failed, 102 total

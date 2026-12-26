@@ -1,13 +1,14 @@
-{% for cat, label, badge_class in [
-  ("garbage", "Littering Evidence", "garbage"),
-  ("trespassing", "Trespassing Evidence", "trespassing"),
-  ("noparking", "No Parking Evidence", "noparking")
+{% from "_icons.html" import icon %}
+{% for cat, label, icon_name in [
+  ("garbage", "Littering", "trash"),
+  ("trespassing", "Trespassing", "user-x"),
+  ("noparking", "No Parking", "car")
 ] %}
-<div class="evidence-category-block">
+<div class="evidence-category-block" data-evidence-cat="{{ cat }}">
   <div class="category-block-header">
     <div class="category-header-title">
-      <span class="badge-category badge-{{ badge_class }}">{{ label }}</span>
-      <span class="evidence-count-tag">{{ evidence[cat] | length }} Captured Item(s)</span>
+      <span class="badge-category badge-{{ cat }}">{{ icon(icon_name, 12) }} {{ label }}</span>
+      <span class="evidence-count-tag" data-cat-count="{{ cat }}">{{ evidence[cat] | length }} Captured Frame(s)</span>
     </div>
   </div>
 
@@ -17,28 +18,38 @@
     <div class="evidence-dossier-card"
          tabindex="0"
          role="button"
+         data-category="{{ cat }}"
+         data-camera="{{ item.camera_id or '_unrecorded' }}"
+         data-risk="{{ item.risk }}"
+         data-timestamp="{{ item.timestamp }}"
          data-fullsrc="{{ item.url }}"
-         data-caption="{{ label }} &middot; {{ item.timestamp }} &middot; Risk {{ item.risk }}/100 &middot; Confidence {{ '%.0f'|format(item.confidence * 100) }}%">
+         data-caption="{{ label }} &middot; {{ item.timestamp }}"
+         data-meta="Confidence {{ '%.0f'|format(item.confidence * 100) }}% &middot; Risk {{ item.risk }}/100">
       <div class="card-media-wrapper">
-        <img class="evidence-img" src="{{ item.url }}" alt="{{ label }} snapshot" loading="lazy">
+        <img class="evidence-img js-fallback-img" src="{{ item.url }}" alt="{{ label }} snapshot at {{ item.timestamp }}" loading="lazy" decoding="async">
+        <div class="media-fallback-box hidden" data-fallback-icon>
+          {{ icon("image", 20) }}
+          <span>Preview unavailable</span>
+        </div>
         <div class="media-hover-overlay">
-          <div class="overlay-action">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              <line x1="11" y1="8" x2="11" y2="14"></line>
-              <line x1="8" y1="11" x2="14" y2="11"></line>
-            </svg>
-            <span>Inspect Frame</span>
+          <div class="overlay-meta-pills">
+            <span>{{ '%.0f'|format(item.confidence * 100) }}% conf</span>
+            <span>&middot;</span>
+            <span>Risk {{ item.risk }}</span>
           </div>
+          <div class="overlay-action">{{ icon("maximize-2", 12) }} View</div>
         </div>
       </div>
 
       <div class="card-meta-tray">
-        <div class="tray-timestamp mono-font">{{ item.timestamp }}</div>
+        <div class="tray-timestamp">{{ item.timestamp }}</div>
         <div class="tray-scores">
-          <span class="meta-chip chip-conf mono-font">CONF {{ '%.0f'|format(item.confidence * 100) }}%</span>
-          <span class="meta-chip chip-risk severity-{{ 'high' if item.risk >= 70 else ('medium' if item.risk >= 40 else 'low') }} mono-font">
+          {% if item.camera_name %}
+          <span class="meta-chip">{{ item.camera_name }}</span>
+          {% else %}
+          <span class="meta-chip meta-chip-muted" title="Legacy record — camera not logged">&mdash;</span>
+          {% endif %}
+          <span class="severity-pill pill-{{ 'high' if item.risk >= 70 else ('medium' if item.risk >= 40 else 'low') }}">
             RISK {{ item.risk }}/100
           </span>
         </div>
@@ -46,14 +57,11 @@
     </div>
     {% endfor %}
   </div>
+  <p class="evidence-empty-slate hidden" data-no-matches>No recent frames for this camera. Choose another camera or show all cameras.</p>
   {% else %}
   <div class="evidence-empty-slate">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-      <circle cx="8.5" cy="8.5" r="1.5"></circle>
-      <polyline points="21 15 16 10 5 21"></polyline>
-    </svg>
-    <span>No verified {{ label.lower() }} evidence captured yet.</span>
+    {{ icon(icon_name, 17) }}
+    <span>No verified {{ label.lower() }} frames captured yet. Captures appear here once multi-stage verification confirms an event.</span>
   </div>
   {% endif %}
 </div>

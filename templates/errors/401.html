@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}401 Authentication Required — CivicGuard AI{% endblock %}
+{% block shell %}
+<div class="error-shell">
+  <div class="panel error-card">
+    <div class="error-code">401</div>
+    <h1 style="font-size:18px;font-weight:700;">Authentication Required</h1>
+    <p style="font-size:13px;color:var(--text-secondary);">
+      Sign in to access live surveillance cameras, verified incidents, and forensic snapshots.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('login') }}">{{ icon("lock", 15) }} Go to Sign In</a>
+  </div>
+</div>
+{% endblock %}

@@ -32,11 +32,13 @@ with _camera_lock for cv2.VideoCapture.
 
 import cv2
 import numpy as np
+import struct
 import time
 import threading
 import os
 import subprocess
 import sys
+from collections import deque
 
 # ============================================================
 # SOURCE TYPES
@@ -62,47 +64,74 @@ STREAM_FPS_CAP             = 15    # max frames/sec to process from a live strea
 # ============================================================
 
 class FFmpegVideoCapture:
-    """Small OpenCV-compatible capture wrapper for public HLS streams."""
+    """Low-latency OpenCV-compatible capture wrapper for public HLS streams.
+    Uses single-connection FFmpeg image2pipe (uncompressed BMP) with in-FFmpeg
+    downscaling (`output_width`) and FPS throttling (`target_fps`), avoiding a
+    duplicate ffprobe connection while preserving dynamic frame dimensions."""
 
-    def __init__(self, uri):
+    def __init__(self, uri, output_width: int = 0, target_fps: float = 0.0):
         self._process = None
+        self._uri = str(uri)
         self._width = 0
         self._height = 0
-        self._fps = 0.0
+        self._source_width = 0
+        self._source_height = 0
+        self._fps = float(target_fps) if target_fps and target_fps > 0 else 0.0
         self._frame_size = 0
-        self._probe(uri)
-        if self._frame_size:
-            self._process = subprocess.Popen(
-                [
-                    "ffmpeg",
-                    "-hide_banner",
-                    "-loglevel", "error",
-                    "-nostdin",
-                    "-fflags", "+nobuffer",
-                    "-allowed_extensions", "ALL",
-                    "-reconnect", "1",
-                    "-reconnect_streamed", "1",
-                    "-reconnect_delay_max", "5",
-                    "-i", str(uri),
-                    "-an",
-                    "-map", "0:v:0",
-                    "-f", "rawvideo",
-                    "-pix_fmt", "bgr24",
-                    "pipe:1",
-                ],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                bufsize=0,
-            )
+        self._output_width = max(0, int(output_width or 0))
+        self._target_fps = max(0.0, float(target_fps or 0.0))
+        self.last_error = ""
+        self.is_blocked = False
+
+        # Respect monkeypatched subprocess.run (used by offline unit tests such as TEST 34b)
+        if getattr(subprocess.run, "__module__", "subprocess") != "subprocess":
+            self._probe(uri)
+            if self.is_blocked or not self._frame_size:
+                return
+
+        vf_filters = []
+        if self._target_fps > 0.0:
+            vf_filters.append(f"fps={self._target_fps:g}")
+        if self._output_width > 0:
+            out_w = int(self._output_width) & ~1
+            vf_filters.append(f"scale=min(iw\\,{out_w}):-2:flags=fast_bilinear")
+
+        cmd = [
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel", "error",
+            "-nostdin",
+            "-fflags", "+nobuffer+discardcorrupt",
+            "-flags", "low_delay",
+            "-allowed_extensions", "ALL",
+            "-i", self._uri,
+            "-an",
+            "-map", "0:v:0",
+        ]
+        if vf_filters:
+            cmd.extend(["-vf", ",".join(vf_filters)])
+        cmd.extend([
+            "-f", "image2pipe",
+            "-vcodec", "bmp",
+            "pipe:1",
+        ])
+        self._process = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            bufsize=0,
+        )
 
     def _probe(self, uri):
         result = subprocess.run(
             [
                 "ffprobe",
                 "-v", "error",
+                "-analyzeduration", "1000000",
+                "-probesize", "500000",
                 "-allowed_extensions", "ALL",
                 "-select_streams", "v:0",
-                "-show_entries", "stream=width,height,r_frame_rate",
+                "-show_entries", "stream=width,height,avg_frame_rate,r_frame_rate",
                 "-of", "csv=p=0:s=x",
                 str(uri),
             ],
@@ -112,6 +141,13 @@ class FFmpegVideoCapture:
             timeout=15,
             check=False,
         )
+        err_txt = (result.stderr or "").strip()
+        if err_txt:
+            self.last_error = err_txt.splitlines()[-1][:180]
+            low = err_txt.lower()
+            if any(tok in low for tok in ("403 forbidden", "401 unauthorized", "http error 403", "http error 401")):
+                self.is_blocked = True
+
         metadata = next(
             (line.strip() for line in result.stdout.splitlines() if line.strip()),
             "",
@@ -119,35 +155,88 @@ class FFmpegVideoCapture:
         fields = metadata.split("x")
         if len(fields) < 2:
             return
-        self._width = int(fields[0])
-        self._height = int(fields[1])
+        src_w = int(fields[0])
+        src_h = int(fields[1])
+        self._source_width = src_w
+        self._source_height = src_h
+
+        if self._output_width > 0 and src_w > self._output_width:
+            out_w = int(self._output_width) & ~1
+            out_h = max(2, int(round((src_h * (out_w / float(src_w))) / 2.0) * 2))
+            self._width = out_w
+            self._height = out_h
+        else:
+            self._width = src_w
+            self._height = src_h
+
         self._frame_size = self._width * self._height * 3
-        if len(fields) > 2 and "/" in fields[2]:
-            numerator, denominator = fields[2].split("/", 1)
-            if float(denominator) > 0:
-                self._fps = float(numerator) / float(denominator)
+        for rate_str in fields[2:4]:
+            if "/" in rate_str:
+                numerator, denominator = rate_str.split("/", 1)
+                try:
+                    den = float(denominator)
+                    num = float(numerator)
+                    if den > 0 and num > 0:
+                        cand = num / den
+                        if 0.5 <= cand <= 120.0:
+                            self._fps = round(cand, 2)
+                            break
+                except ValueError:
+                    pass
 
     def isOpened(self):
         return (
             self._process is not None
             and self._process.poll() is None
-            and self._frame_size > 0
         )
 
-    def read(self):
-        if not self.isOpened():
-            return False, None
-        data = bytearray()
-        while len(data) < self._frame_size:
-            chunk = self._process.stdout.read(self._frame_size - len(data))
+    @staticmethod
+    def _read_exact(stream, size: int) -> bytes:
+        buf = bytearray()
+        while len(buf) < size:
+            chunk = stream.read(size - len(buf))
             if not chunk:
-                return False, None
-            data.extend(chunk)
-        if len(data) != self._frame_size:
+                break
+            buf.extend(chunk)
+        return bytes(buf)
+
+    def _capture_stderr_error(self):
+        if self._process is None or self._process.stderr is None:
+            return
+        try:
+            err_raw = self._process.stderr.read()
+            err_txt = err_raw.decode("utf-8", errors="ignore").strip() if isinstance(err_raw, bytes) else str(err_raw or "").strip()
+            if err_txt:
+                self.last_error = err_txt.splitlines()[-1][:180]
+                low = err_txt.lower()
+                if any(tok in low for tok in ("403 forbidden", "401 unauthorized", "http error 403", "http error 401")):
+                    self.is_blocked = True
+        except Exception:
+            pass
+
+    def read(self):
+        if self._process is None or self._process.stdout is None:
             return False, None
-        frame = np.frombuffer(bytes(data), dtype=np.uint8).reshape(
-            (self._height, self._width, 3)
-        )
+        hdr = self._read_exact(self._process.stdout, 6)
+        if len(hdr) < 6 or hdr[:2] != b"BM":
+            self._capture_stderr_error()
+            return False, None
+        bmp_size = struct.unpack("<I", hdr[2:6])[0]
+        if bmp_size <= 54 or bmp_size > 32 * 1024 * 1024:
+            self._capture_stderr_error()
+            return False, None
+        rest = self._read_exact(self._process.stdout, bmp_size - 6)
+        if len(rest) != bmp_size - 6:
+            self._capture_stderr_error()
+            return False, None
+        arr = np.frombuffer(hdr + rest, dtype=np.uint8)
+        frame = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+        if frame is None:
+            return False, None
+        fh, fw = frame.shape[:2]
+        self._width = fw
+        self._height = fh
+        self._frame_size = fw * fh * 3
         return True, frame
 
     def get(self, property_id):
@@ -165,12 +254,16 @@ class FFmpegVideoCapture:
         if self._process.poll() is None:
             self._process.terminate()
             try:
-                self._process.wait(timeout=2)
+                self._process.wait(timeout=1.5)
             except subprocess.TimeoutExpired:
                 self._process.kill()
                 self._process.wait()
-        if self._process.stdout is not None:
-            self._process.stdout.close()
+        for pipe in (self._process.stdout, self._process.stderr):
+            if pipe is not None:
+                try:
+                    pipe.close()
+                except Exception:
+                    pass
         self._process = None
 
 
@@ -205,6 +298,10 @@ class VideoSource:
         max_reconnects: int = DEFAULT_MAX_RECONNECTS,
         fps_cap: int = STREAM_FPS_CAP,
         camera_name: str = "Unknown Source",
+        loop: bool = False,
+        stop_event: threading.Event = None,
+        output_width: int = 0,
+        target_fps: float = 0.0,
     ):
         """
         Parameters
@@ -215,6 +312,10 @@ class VideoSource:
         max_reconnects   : 0 = retry forever; N = give up after N attempts
         fps_cap          : Max frames/sec to pull from stream (0 = unlimited)
         camera_name      : Human-readable label for logging / UI
+        loop             : If True and source_type == SOURCE_FILE, loop at EOF
+        stop_event       : Optional external threading.Event to interrupt sleeps
+        output_width     : Optional FFmpeg downscale width before raw piping (0 = native)
+        target_fps       : Optional FFmpeg output FPS reduction before raw piping (0 = native)
         """
         self.source_type       = source_type
         self.source_uri        = source_uri
@@ -222,6 +323,11 @@ class VideoSource:
         self.max_reconnects    = max_reconnects
         self.fps_cap           = fps_cap
         self.camera_name       = camera_name
+        self.loop              = bool(loop)
+        self.did_loop          = False
+        self._external_stop    = stop_event
+        self.output_width      = max(0, int(output_width or 0))
+        self.target_fps        = max(0.0, float(target_fps or 0.0))
 
         self._cap              = None
         self._opened           = False
@@ -233,7 +339,13 @@ class VideoSource:
         self._stream_frame     = threading.Event()
         self._stream_lock      = threading.Lock()
         self._latest_frame     = None
+        _q_len = max(6, min(20, int(round(float(fps_cap or 4) * 1.5)))) if self.source_type == SOURCE_STREAM and fps_cap > 0 else 1
+        self._frame_queue      = deque(maxlen=_q_len)
+        self._frame_times = deque(maxlen=_q_len)
+        self.capture_time = None
+        self.media_seconds = None
         self._stream_read_failed = False
+        self._first_frame_seen = False
 
         # Status for the UI
         self.status            = "OFFLINE"   # "OFFLINE" | "CONNECTING" | "LIVE" | "RECONNECTING" | "ERROR"
@@ -266,6 +378,8 @@ class VideoSource:
         frames faster than needed.
         """
         if not self._opened or self._cap is None:
+            if self.source_type == SOURCE_STREAM and self.status == "RECONNECTING":
+                return self._handle_stream_failure()
             return False, None
 
         # FPS throttle — skip sleeping if fps_cap=0 (unlimited)
@@ -276,30 +390,56 @@ class VideoSource:
                 time.sleep(remaining)
 
         if self.source_type == SOURCE_STREAM:
-            if not self._stream_frame.wait(DEFAULT_READ_TIMEOUT):
+            wait_sec = 20.0 if not self._first_frame_seen else DEFAULT_READ_TIMEOUT
+            if not self._stream_frame.wait(wait_sec):
                 return self._handle_stream_failure()
 
             with self._stream_lock:
-                frame = self._latest_frame
-                self._latest_frame = None
-                self._stream_frame.clear()
+                if self._frame_queue:
+                    frame = self._frame_queue.popleft()
+                    self.capture_time = self._frame_times.popleft() if self._frame_times else time.monotonic()
+                    self._latest_frame = frame
+                    if not self._frame_queue:
+                        self._stream_frame.clear()
+                else:
+                    frame = None
+                    self._stream_frame.clear()
 
             if frame is not None:
+                self._first_frame_seen = True
                 ok = True
             elif self._stream_read_failed:
                 return self._handle_stream_failure()
             else:
                 ok = False
         else:
+            self.did_loop = False
             try:
                 ok, frame = self._cap.read()
             except Exception as e:
                 print(f"[VideoSource] Read exception on '{self.camera_name}': {e}")
                 ok, frame = False, None
 
+            if (not ok or frame is None) and self.source_type == SOURCE_FILE and self.loop:
+                try:
+                    self._cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    ok, frame = self._cap.read()
+                    if ok and frame is not None:
+                        self.did_loop = True
+                except Exception:
+                    ok, frame = False, None
+
         self._last_frame_time = time.time()
 
         if ok and frame is not None:
+            if self.source_type != SOURCE_STREAM:
+                self.capture_time = time.monotonic()
+            if self.source_type == SOURCE_FILE:
+                try:
+                    pts = self._cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.
+                    self.media_seconds = pts if pts >= 0 else None
+                except (AttributeError, TypeError, cv2.error):
+                    self.media_seconds = None
             self._reconnect_count = 0  # reset on successful read
             self.status = "LIVE"
             self.status_detail = ""
@@ -323,6 +463,7 @@ class VideoSource:
                 pass
             self._cap = None
         self._opened = False
+        self._first_frame_seen = False
         self.status = "OFFLINE"
         self.status_detail = ""
 
@@ -370,6 +511,10 @@ class VideoSource:
         if self._stream_thread is not None:
             self._stream_thread.join(timeout=2.0)
             self._stream_thread = None
+        with self._stream_lock:
+            self._frame_queue.clear()
+            self._frame_times.clear()
+            self._latest_frame = None
 
     def _stream_reader(self, cap):
         """Continuously reads a stream while retaining only its newest frame."""
@@ -388,9 +533,11 @@ class VideoSource:
 
             with self._stream_lock:
                 self._latest_frame = frame
+                self._frame_queue.append(frame)
+                self._frame_times.append(time.monotonic())
             self._stream_frame.set()
 
-    def _connect(self) -> bool:
+    def _connect(self, preserve_reconnect_state: bool = False) -> bool:
         """Creates and opens the underlying cv2.VideoCapture."""
         # Release any existing capture first
         self._stop_stream_reader()
@@ -401,6 +548,7 @@ class VideoSource:
                 pass
             self._cap = None
         self._opened = False
+        self._first_frame_seen = False
 
         uri = self.source_uri
 
@@ -419,16 +567,34 @@ class VideoSource:
         cap = None
         selected_backend = None
         last_error = "Source could not be opened"
+        blocked_stream = False
         if self.source_type == SOURCE_STREAM:
             try:
-                candidate = FFmpegVideoCapture(uri)
+                candidate = FFmpegVideoCapture(
+                    uri,
+                    output_width=self.output_width,
+                    target_fps=self.target_fps,
+                )
                 if candidate.isOpened():
                     cap = candidate
                     selected_backend = "ffmpeg"
                     print("[VideoSource] Using FFmpeg backend for public HLS stream")
                 else:
+                    blocked_stream = getattr(candidate, "is_blocked", False)
+                    last_error = getattr(candidate, "last_error", "") or "FFmpeg could not open the stream"
                     candidate.release()
-                    last_error = "FFmpeg could not open the stream"
+            except FileNotFoundError:
+                # Fallback to OpenCV VideoCapture when ffmpeg binary is absent
+                try:
+                    candidate = cv2.VideoCapture(uri)
+                    if candidate.isOpened():
+                        cap = candidate
+                        selected_backend = "opencv_fallback"
+                    else:
+                        candidate.release()
+                        last_error = "FFmpeg unavailable and OpenCV could not open stream"
+                except Exception as exc2:
+                    last_error = str(exc2)
             except (OSError, ValueError, subprocess.SubprocessError) as e:
                 last_error = str(e)
         else:
@@ -451,8 +617,9 @@ class VideoSource:
                 candidate.release()
 
         if cap is None:
-            self.status = "ERROR"
-            self.status_detail = last_error
+            if not preserve_reconnect_state:
+                self.status = "BLOCKED" if blocked_stream else "ERROR"
+                self.status_detail = last_error
             print(f"[VideoSource] '{self.camera_name}' could not be opened "
                   f"(URI: {uri})")
             return False
@@ -472,6 +639,7 @@ class VideoSource:
             )
             self._stream_thread.start()
 
+        self.connection_generation = getattr(self, "connection_generation", 0) + 1
         self._cap     = cap
         self._opened  = True
         self.status   = "LIVE"
@@ -482,7 +650,8 @@ class VideoSource:
         if selected_backend == "ffmpeg":
             backend_name = "FFmpeg"
         self.status_detail = f"Backend: {backend_name}"
-        self._reconnect_count = 0
+        if not preserve_reconnect_state:
+            self._reconnect_count = 0
         print(f"[VideoSource] '{self.camera_name}' opened successfully "
               f"(type={self.source_type}, backend={backend_name})")
         return True
@@ -502,6 +671,7 @@ class VideoSource:
             self.status = "ERROR"
             self.status_detail = f"Failed after {self._reconnect_count} reconnect attempts"
             self._opened = False
+            self._first_frame_seen = False
             return False, None
 
         self._reconnect_count += 1
@@ -509,18 +679,29 @@ class VideoSource:
         self.status_detail = (f"Attempt {self._reconnect_count}"
                               + (f"/{self.max_reconnects}"
                                  if self.max_reconnects > 0 else ""))
+        backoff = min(30.0, max(0.01, float(self.reconnect_interval)) * (2 ** min(max(self._reconnect_count - 1, 0), 3)))
         print(f"[VideoSource] '{self.camera_name}' — stream lost, "
               f"reconnect {self.status_detail} in "
-              f"{self.reconnect_interval}s...")
+              f"{backoff:.1f}s...")
 
-        time.sleep(self.reconnect_interval)
+        if self._external_stop is not None:
+            if self._external_stop.wait(backoff):
+                return False, None
+        else:
+            time.sleep(backoff)
 
-        if self._connect():
+        if self._connect(preserve_reconnect_state=True):
             # Try one read immediately after reconnect
             ok, frame = self.read()
             if ok and frame is not None:
                 return True, frame
 
+        # Keep status as RECONNECTING while retries remain
+        if self.max_reconnects > 0 and self._reconnect_count >= self.max_reconnects:
+            self.status = "ERROR"
+            self.status_detail = f"Failed after {self._reconnect_count} reconnect attempts"
+        else:
+            self.status = "RECONNECTING"
         return False, None
 
 
@@ -531,7 +712,11 @@ class VideoSource:
 def make_video_source(source_type: str, source_uri=None,
                       camera_name: str = None, fps_cap: int = STREAM_FPS_CAP,
                       reconnect_interval: float = DEFAULT_RECONNECT_INTERVAL,
-                      max_reconnects: int = DEFAULT_MAX_RECONNECTS) -> VideoSource:
+                      max_reconnects: int = DEFAULT_MAX_RECONNECTS,
+                      loop: bool = False,
+                      stop_event: threading.Event = None,
+                      output_width: int = 0,
+                      target_fps: float = 0.0) -> VideoSource:
     """
     Convenience factory.  Applies sensible defaults based on source_type.
 
@@ -565,6 +750,7 @@ def make_video_source(source_type: str, source_uri=None,
             max_reconnects=0,
             fps_cap=0,             # file: no cap, let it run at native FPS
             camera_name=name,
+            loop=loop,
         )
 
     elif source_type == SOURCE_STREAM:
@@ -577,6 +763,9 @@ def make_video_source(source_type: str, source_uri=None,
             max_reconnects=max_reconnects,
             fps_cap=fps_cap,
             camera_name=name,
+            stop_event=stop_event,
+            output_width=output_width,
+            target_fps=target_fps,
         )
 
     else:

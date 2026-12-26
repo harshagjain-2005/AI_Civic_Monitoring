@@ -1,0 +1,25 @@
+﻿datasets\garbage\litter.v1i.yolov8\train 899 899 899 diff 0 formats Counter({'box': 1281, 'poly': 270}) mixed 4 empty 0 dup lines 0 bad 0 small 7 instances [218, 21, 88, 446, 224, 253, 229, 72] [((300, 300), 124), ((3456, 3456), 96), ((1040, 780), 86)]
+datasets\garbage\litter.v1i.yolov8\valid 257 257 257 diff 0 formats Counter({'box': 355, 'poly': 81}) mixed 1 empty 1 dup lines 0 bad 0 small 2 instances [60, 7, 29, 120, 58, 89, 48, 25] [((300, 300), 38), ((3456, 3456), 30), ((1040, 780), 25)]
+datasets\garbage\litter.v1i.yolov8\test 126 126 126 diff 0 formats Counter({'box': 157, 'poly': 38}) mixed 0 empty 2 dup lines 0 bad 0 small 0 instances [28, 2, 12, 60, 22, 34, 27, 10] [((300, 300), 18), ((3456, 3456), 14), ((1040, 780), 10)]
+datasets\test 126 126 126 diff 0 formats Counter({'box': 157, 'poly': 38}) mixed 0 empty 2 dup lines 0 bad 0 small 0 instances [28, 2, 12, 60, 22, 34, 27, 10] [((300, 300), 18), ((3456, 3456), 14), ((1040, 780), 10)]
+datasets\test_detection 126 126 126 diff 0 formats Counter({'box': 195}) mixed 0 empty 2 dup lines 0 bad 0 small 0 instances [28, 2, 12, 60, 22, 34, 27, 10] [((300, 300), 18), ((3456, 3456), 14), ((1040, 780), 10)]
+datasets\garbage\litter.v1i.yolov8\train datasets\garbage\litter.v1i.yolov8\valid exact,stem intersections [0, 2]
+datasets\garbage\litter.v1i.yolov8\train datasets\garbage\litter.v1i.yolov8\test exact,stem intersections [0, 5]
+datasets\garbage\litter.v1i.yolov8\train datasets\test exact,stem intersections [0, 5]
+datasets\garbage\litter.v1i.yolov8\train datasets\test_detection exact,stem intersections [0, 5]
+datasets\garbage\litter.v1i.yolov8\valid datasets\garbage\litter.v1i.yolov8\test exact,stem intersections [0, 0]
+datasets\garbage\litter.v1i.yolov8\valid datasets\test exact,stem intersections [0, 0]
+datasets\garbage\litter.v1i.yolov8\valid datasets\test_detection exact,stem intersections [0, 0]
+datasets\garbage\litter.v1i.yolov8\test datasets\test exact,stem intersections [126, 126]
+datasets\garbage\litter.v1i.yolov8\test datasets\test_detection exact,stem intersections [126, 126]
+datasets\test datasets\test_detection exact,stem intersections [126, 126]
+history 135 Counter({'trespassing': 78, 'noparking': 57}) Counter({'timestamp': 135, 'violation': 135, 'category': 135, 'confidence': 135, 'risk': 135, 'persistence': 135, 'evidence_quality': 135, 'evidence': 135, 'id': 135, 'evidence_filename': 135, 'evidence_url': 135, 'camera_id': 135, 'camera_name': 135, 'track_id': 135})
+jpg Counter({'trespassing': 127, 'noparking': 60, 'garbage': 53}) missing 0 orphans 105 reused 0
+alerts 241 auth lines 19
+dict_keys(['config', 'object_detection_test_dataset', 'video_runs', 'event_evaluation'])
+archive ['video_source.py']
+app True 0
+models True 0
+outputs True 0
+datasets/no_parking True 0
+datasets/trespassing True 0

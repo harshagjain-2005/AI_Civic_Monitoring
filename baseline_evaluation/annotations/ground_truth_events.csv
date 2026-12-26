@@ -1,0 +1,12 @@
+event_id,video,category,violation,start_sec,end_sec,start_frame,end_frame,status,object_category,track_identity,zone,notes
+gt_jogja_np_01,jogja_margo_baseline.mp4,noparking,NO PARKING,6.2,40.4,155,1010,confirmed,car,white_hatchback_plaza,NO_PARKING_ZONE,"White compact car enters NO_PARKING_ZONE at F155 (6.2s), stays stationary ~33s, exits by F1010 (40.4s)"
+gt_jogja_np_02,jogja_margo_baseline.mp4,noparking,NO PARKING,0.0,45.0,0,1123,confirmed,motorcycle,parked_scooter_center_left,NO_PARKING_ZONE,"Stationary motorcycle parked center-left inside NO_PARKING_ZONE for full clip"
+gt_jogja_np_03,jogja_margo_baseline.mp4,noparking,NO PARKING,0.0,45.0,0,1123,confirmed,motorcycle,parked_scooter_center_right,NO_PARKING_ZONE,"Stationary motorcycle parked center-right inside NO_PARKING_ZONE for full clip"
+gt_jogja_np_04_uncertain,jogja_margo_baseline.mp4,noparking,NO PARKING,0.0,45.0,0,1123,uncertain,motorcycle,parked_scooter_right_occluded,NO_PARKING_ZONE,"Heavily occluded second parked motorcycle overlapping behind gt_jogja_np_03"
+gt_jogja_tr_01,jogja_margo_baseline.mp4,trespassing,TRESPASSING,0.0,5.6,0,140,confirmed,person,pedestrian_dark_bag_start,TRESPASS_ZONE,"Walking pedestrian(s) with bag in left lane F0-F140"
+gt_jogja_tr_02,jogja_margo_baseline.mp4,trespassing,TRESPASSING,0.0,2.8,0,70,confirmed,motorcycle,scooter_northbound_start,TRESPASS_ZONE,"Moving scooter in upper TRESPASS_ZONE F0-F70"
+gt_jogja_tr_03,jogja_margo_baseline.mp4,trespassing,TRESPASSING,4.2,11.5,105,288,confirmed,motorcycle,pink_scooter_rider,TRESPASS_ZONE,"Rider on pink/red scooter driving up center of TRESPASS_ZONE"
+gt_jogja_tr_04,jogja_margo_baseline.mp4,trespassing,TRESPASSING,4.2,11.2,105,280,confirmed,person,pedestrian_striped_top,TRESPASS_ZONE,"Pedestrian walking along left edge inside TRESPASS_ZONE"
+gt_jogja_tr_05,jogja_margo_baseline.mp4,trespassing,TRESPASSING,38.6,44.8,965,1120,confirmed,person,red_shirt_pedicab_rider,TRESPASS_ZONE,"Red-shirt rider on pedicab moving northbound inside TRESPASS_ZONE"
+gt_jogja_tr_06,jogja_margo_baseline.mp4,trespassing,TRESPASSING,28.0,41.5,700,1037,confirmed,person,pedestrian_left_edge_linger,TRESPASS_ZONE,"Pedestrian lingering inside left boundary of TRESPASS_ZONE (28.0s-41.5s)"
+gt_jogja_tr_07_uncertain,jogja_margo_baseline.mp4,trespassing,TRESPASSING,0.0,45.0,0,1123,uncertain,motorcycle,parked_scooter_row_diagonal_edge,TRESPASS_ZONE,"Dense row of static parked scooters straddling TRESPASS_ZONE diagonal edge [158,120]-[724,704]"

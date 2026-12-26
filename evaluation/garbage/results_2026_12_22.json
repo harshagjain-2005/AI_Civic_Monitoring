@@ -1,0 +1,408 @@
+{
+  "gpu_final": [
+    {
+      "path": "baseline_evaluation\\clips\\caltrans_la196_baseline.mp4",
+      "sha256": "34c7d80e43b460eab8ae7b911f908a4b88c9497817d665c56abec0db592798c3",
+      "mode": "review",
+      "frames": 300,
+      "stride": 1,
+      "source_seconds": 20.0,
+      "fps": 24.28,
+      "ms_p50_p95": [
+        28.63,
+        40.41
+      ],
+      "max_frame_ms": 2667.56,
+      "peak_rss_mb": 1494.7,
+      "cpu_percent": 8.0,
+      "gpu_mean_percent_peak_mib": [
+        31.8,
+        281
+      ],
+      "events": [],
+      "history": {},
+      "peak_reserved_mb": 70.0
+    },
+    {
+      "path": "baseline_evaluation\\clips\\jogja_margo_baseline.mp4",
+      "sha256": "cc4019a788a4c4aa717c99a868ead4dc03156f48a481db0e3e23a84cfe24bf96",
+      "mode": "review",
+      "frames": 1124,
+      "stride": 1,
+      "source_seconds": 45.0,
+      "fps": 28.01,
+      "ms_p50_p95": [
+        32.15,
+        45.38
+      ],
+      "max_frame_ms": 165.89,
+      "peak_rss_mb": 1528.4,
+      "cpu_percent": 8.8,
+      "gpu_mean_percent_peak_mib": [
+        37.8,
+        303
+      ],
+      "events": [],
+      "history": {
+        "trespassing": 3,
+        "noparking": 1
+      },
+      "peak_reserved_mb": 92.0
+    },
+    {
+      "path": "baseline_evaluation\\clips\\seoul_spatic46_baseline.mp4",
+      "sha256": "1ffb00561b6b4ea3231566a99bf33fc2f8fbf22dafc9a35682a3f46ab2f02a39",
+      "mode": "review",
+      "frames": 583,
+      "stride": 1,
+      "source_seconds": 20.016033333333333,
+      "fps": 30.73,
+      "ms_p50_p95": [
+        27.53,
+        47.11
+      ],
+      "max_frame_ms": 144.99,
+      "peak_rss_mb": 1527.5,
+      "cpu_percent": 8.3,
+      "gpu_mean_percent_peak_mib": [
+        34.3,
+        323
+      ],
+      "events": [],
+      "history": {},
+      "peak_reserved_mb": 112.0
+    }
+  ],
+  "legacy_final": [
+    {
+      "path": "baseline_evaluation\\clips\\caltrans_la196_baseline.mp4",
+      "sha256": "34c7d80e43b460eab8ae7b911f908a4b88c9497817d665c56abec0db592798c3",
+      "mode": "legacy",
+      "frames": 300,
+      "stride": 1,
+      "source_seconds": 20.0,
+      "fps": 28.63,
+      "ms_p50_p95": [
+        22.17,
+        33.23
+      ],
+      "max_frame_ms": 2712.63,
+      "peak_rss_mb": 1481.6,
+      "cpu_percent": 7.9,
+      "gpu_mean_percent_peak_mib": [
+        35.7,
+        261
+      ],
+      "events": [],
+      "history": {},
+      "peak_reserved_mb": 50.0
+    },
+    {
+      "path": "baseline_evaluation\\clips\\jogja_margo_baseline.mp4",
+      "sha256": "cc4019a788a4c4aa717c99a868ead4dc03156f48a481db0e3e23a84cfe24bf96",
+      "mode": "legacy",
+      "frames": 1124,
+      "stride": 1,
+      "source_seconds": 45.0,
+      "fps": 32.63,
+      "ms_p50_p95": [
+        25.93,
+        41.27
+      ],
+      "max_frame_ms": 189.41,
+      "peak_rss_mb": 1492.0,
+      "cpu_percent": 9.0,
+      "gpu_mean_percent_peak_mib": [
+        35.5,
+        271
+      ],
+      "events": [],
+      "history": {
+        "trespassing": 3,
+        "noparking": 1
+      },
+      "peak_reserved_mb": 60.0
+    },
+    {
+      "path": "baseline_evaluation\\clips\\seoul_spatic46_baseline.mp4",
+      "sha256": "1ffb00561b6b4ea3231566a99bf33fc2f8fbf22dafc9a35682a3f46ab2f02a39",
+      "mode": "legacy",
+      "frames": 583,
+      "stride": 1,
+      "source_seconds": 20.016033333333333,
+      "fps": 36.8,
+      "ms_p50_p95": [
+        22.34,
+        35.98
+      ],
+      "max_frame_ms": 145.53,
+      "peak_rss_mb": 1365.1,
+      "cpu_percent": 8.4,
+      "gpu_mean_percent_peak_mib": [
+        35.4,
+        293
+      ],
+      "events": [],
+      "history": {},
+      "peak_reserved_mb": 82.0
+    }
+  ],
+  "cpu_full2": [
+    {
+      "path": "baseline_evaluation\\clips\\caltrans_la196_baseline.mp4",
+      "sha256": "34c7d80e43b460eab8ae7b911f908a4b88c9497817d665c56abec0db592798c3",
+      "mode": "review",
+      "frames": 300,
+      "stride": 1,
+      "source_seconds": 20.0,
+      "fps": 10.02,
+      "ms_p50_p95": [
+        87.06,
+        126.48
+      ],
+      "max_frame_ms": 1950.98,
+      "peak_rss_mb": 538.3,
+      "cpu_percent": 61.6,
+      "gpu_mean_percent_peak_mib": null,
+      "events": [],
+      "history": {}
+    },
+    {
+      "path": "baseline_evaluation\\clips\\jogja_margo_baseline.mp4",
+      "sha256": "cc4019a788a4c4aa717c99a868ead4dc03156f48a481db0e3e23a84cfe24bf96",
+      "mode": "review",
+      "frames": 1124,
+      "stride": 1,
+      "source_seconds": 45.0,
+      "fps": 11.27,
+      "ms_p50_p95": [
+        81.11,
+        130.54
+      ],
+      "max_frame_ms": 265.25,
+      "peak_rss_mb": 607.4,
+      "cpu_percent": 64.0,
+      "gpu_mean_percent_peak_mib": null,
+      "events": [],
+      "history": {
+        "trespassing": 3,
+        "noparking": 1
+      }
+    },
+    {
+      "path": "baseline_evaluation\\clips\\seoul_spatic46_baseline.mp4",
+      "sha256": "1ffb00561b6b4ea3231566a99bf33fc2f8fbf22dafc9a35682a3f46ab2f02a39",
+      "mode": "review",
+      "frames": 583,
+      "stride": 1,
+      "source_seconds": 20.016033333333333,
+      "fps": 12.28,
+      "ms_p50_p95": [
+        76.49,
+        96.48
+      ],
+      "max_frame_ms": 223.17,
+      "peak_rss_mb": 632.5,
+      "cpu_percent": 65.6,
+      "gpu_mean_percent_peak_mib": null,
+      "events": [],
+      "history": {}
+    }
+  ],
+  "gpu_full2": [
+    {
+      "path": "baseline_evaluation\\clips\\caltrans_la196_baseline.mp4",
+      "sha256": "34c7d80e43b460eab8ae7b911f908a4b88c9497817d665c56abec0db592798c3",
+      "mode": "review",
+      "frames": 300,
+      "stride": 1,
+      "source_seconds": 20.0,
+      "fps": 24.62,
+      "ms_p50_p95": [
+        29.12,
+        38.33
+      ],
+      "max_frame_ms": 2515.14,
+      "peak_rss_mb": 1495.5,
+      "cpu_percent": 7.9,
+      "gpu_mean_percent_peak_mib": [
+        30.1,
+        281
+      ],
+      "events": [],
+      "history": {},
+      "peak_reserved_mb": 70.0
+    },
+    {
+      "path": "baseline_evaluation\\clips\\jogja_margo_baseline.mp4",
+      "sha256": "cc4019a788a4c4aa717c99a868ead4dc03156f48a481db0e3e23a84cfe24bf96",
+      "mode": "review",
+      "frames": 1124,
+      "stride": 1,
+      "source_seconds": 45.0,
+      "fps": 27.8,
+      "ms_p50_p95": [
+        32.4,
+        44.45
+      ],
+      "max_frame_ms": 155.21,
+      "peak_rss_mb": 1529.3,
+      "cpu_percent": 8.9,
+      "gpu_mean_percent_peak_mib": [
+        36.7,
+        303
+      ],
+      "events": [],
+      "history": {
+        "trespassing": 3,
+        "noparking": 1
+      },
+      "peak_reserved_mb": 92.0
+    },
+    {
+      "path": "baseline_evaluation\\clips\\seoul_spatic46_baseline.mp4",
+      "sha256": "1ffb00561b6b4ea3231566a99bf33fc2f8fbf22dafc9a35682a3f46ab2f02a39",
+      "mode": "review",
+      "frames": 583,
+      "stride": 1,
+      "source_seconds": 20.016033333333333,
+      "fps": 31.73,
+      "ms_p50_p95": [
+        27.89,
+        38.72
+      ],
+      "max_frame_ms": 164.84,
+      "peak_rss_mb": 1528.0,
+      "cpu_percent": 8.2,
+      "gpu_mean_percent_peak_mib": [
+        38.7,
+        323
+      ],
+      "events": [],
+      "history": {},
+      "peak_reserved_mb": 112.0
+    }
+  ],
+  "isolated_gpu16": {
+    "device": "NVIDIA GeForce RTX 2050",
+    "torch": "2.14.1+cu126",
+    "half": true,
+    "waste": {
+      "p50_p95_ms": [
+        42.77,
+        72.46
+      ],
+      "detections": 58,
+      "classes": {
+        "0": "can",
+        "1": "lifesaver",
+        "2": "mask",
+        "3": "plasticbottle",
+        "4": "plasticbottlecap",
+        "5": "plasticcover",
+        "6": "thermocoal",
+        "7": "wood"
+      }
+    },
+    "actors": {
+      "p50_p95_ms": [
+        51.39,
+        72.04
+      ],
+      "detections": 112,
+      "classes": "COCO"
+    },
+    "pose": {
+      "p50_p95_ms": [
+        49.91,
+        71.98
+      ],
+      "detections": 4,
+      "classes": {
+        "0": "person"
+      }
+    },
+    "taco": {
+      "p50_p95_ms": [
+        37.47,
+        47.99
+      ],
+      "detections": 94,
+      "classes": {
+        "0": "Plastic bag & wrapper",
+        "1": "Cigarette",
+        "2": "Bottle",
+        "3": "Bottle cap",
+        "4": "Can",
+        "5": "Other plastic",
+        "6": "Carton",
+        "7": "Cup",
+        "8": "Other"
+      }
+    },
+    "rss_mib_end": 1816.8,
+    "peak_reserved_mib": 92.0
+  },
+  "isolated_gpu32": {
+    "device": "NVIDIA GeForce RTX 2050",
+    "torch": "2.14.1+cu126",
+    "half": false,
+    "waste": {
+      "p50_p95_ms": [
+        29.77,
+        40.17
+      ],
+      "detections": 58,
+      "classes": {
+        "0": "can",
+        "1": "lifesaver",
+        "2": "mask",
+        "3": "plasticbottle",
+        "4": "plasticbottlecap",
+        "5": "plasticcover",
+        "6": "thermocoal",
+        "7": "wood"
+      }
+    },
+    "actors": {
+      "p50_p95_ms": [
+        31.31,
+        40.66
+      ],
+      "detections": 112,
+      "classes": "COCO"
+    },
+    "pose": {
+      "p50_p95_ms": [
+        39.9,
+        57.01
+      ],
+      "detections": 4,
+      "classes": {
+        "0": "person"
+      }
+    },
+    "taco": {
+      "p50_p95_ms": [
+        30.63,
+        46.19
+      ],
+      "detections": 96,
+      "classes": {
+        "0": "Plastic bag & wrapper",
+        "1": "Cigarette",
+        "2": "Bottle",
+        "3": "Bottle cap",
+        "4": "Can",
+        "5": "Other plastic",
+        "6": "Carton",
+        "7": "Cup",
+        "8": "Other"
+      }
+    },
+    "rss_mib_end": 1588.1,
+    "peak_reserved_mib": 152.0
+  },
+  "zones_hash_at_verification": "7973ccd3c7018c3ed046c2c3a3991223492a4ae0a8da832acd22152b830ae4bf",
+  "notes": "Same input videos, full-frame synthetic evaluation policy. No disposal ground truth. FPS measures offline processing."
+}

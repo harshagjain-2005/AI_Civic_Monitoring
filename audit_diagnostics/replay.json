@@ -1,0 +1,616 @@
+{
+  "versions": [
+    "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "2.14.1+cpu",
+    "8.4.177",
+    "5.0.0"
+  ],
+  "cuda": false,
+  "ram": 16802910208,
+  "hashes": {
+    "dashboard_pro.py": "8e354815a46095a4275539ef98ee09a2e7a1e7fe7510a58c52e4badf0825ac5d",
+    "camera_manager.py": "a61e9ab927059b4676a69109dc6023e1a61c57a01c2888350431da66684c3db1",
+    "video_source.py": "9102a701edbd17d7c75c57c144ee90e27550dff1ac2444aab1e0a25cd8df8b26",
+    "zones_config.json": "63bb2acb4697a64ef16e0b9c8ef642f485f6ae6427fc732c2c75e384bd600873",
+    "config/cameras.json": "6b931a00fee64649e8b413a78e57ff96c9cdb361a92feccc0c9f60979047bd36",
+    "yolov8n.pt": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+    "runs/detect/train/weights/best.pt": "ebed7435bd070229bd93fb6b9f569c226c71a902beb5922b3800940c20437737",
+    "baseline_evaluation/annotations/ground_truth_events.json": "464bc97d236fb4c4f5c3c6c33fd9c1c6006082a91dbb242ec5d083da906fe638"
+  },
+  "runs": [
+    {
+      "path": "baseline_evaluation/clips/jogja_margo_baseline.mp4",
+      "sha256": "cc4019a788a4c4aa717c99a868ead4dc03156f48a481db0e3e23a84cfe24bf96",
+      "camera": null,
+      "res": [
+        1280,
+        720
+      ],
+      "header_frames": 1124,
+      "source_fps": 24.977777777777778,
+      "configured": true,
+      "step": 1,
+      "processed": 1124,
+      "seconds": 89.73,
+      "fps": 12.53,
+      "cpu_pct": 64.42,
+      "rss_mib": 488.9,
+      "ms_mean_median_p95": {
+        "garbage": [
+          36.09,
+          32.89,
+          41.72
+        ],
+        "coco": [
+          37.18,
+          36.28,
+          45.24
+        ],
+        "frame": [
+          77.45,
+          73.13,
+          92.44
+        ]
+      },
+      "forward_ms": {
+        "garbage": [
+          31.46,
+          30.47,
+          38.81
+        ],
+        "coco": [
+          33.11,
+          32.38,
+          40.51
+        ]
+      },
+      "counts_g_p_v": [
+        5,
+        1128,
+        1934
+      ],
+      "unique_g_p_v": [
+        2,
+        23,
+        25
+      ],
+      "events": [
+        {
+          "frame": 62,
+          "t": 2.4822,
+          "cat": "trespassing",
+          "track": 8,
+          "box": [
+            243,
+            385,
+            277,
+            477
+          ],
+          "confidence": 0.613,
+          "risk": 68,
+          "jpg": true,
+          "logged": true
+        },
+        {
+          "frame": 427,
+          "t": 17.0952,
+          "cat": "noparking",
+          "track": 35,
+          "box": [
+            841,
+            280,
+            934,
+            363
+          ],
+          "confidence": 0.718,
+          "risk": 97,
+          "jpg": true,
+          "logged": true
+        },
+        {
+          "frame": 798,
+          "t": 31.9484,
+          "cat": "trespassing",
+          "track": 80,
+          "box": [
+            218,
+            296,
+            240,
+            354
+          ],
+          "confidence": 0.585,
+          "risk": 75,
+          "jpg": true,
+          "logged": true
+        },
+        {
+          "frame": 1027,
+          "t": 41.1165,
+          "cat": "trespassing",
+          "track": 92,
+          "box": [
+            348,
+            490,
+            418,
+            646
+          ],
+          "confidence": 0.674,
+          "risk": 78,
+          "jpg": true,
+          "logged": true
+        }
+      ]
+    },
+    {
+      "path": "baseline_evaluation/clips/seoul_spatic46_baseline.mp4",
+      "sha256": "1ffb00561b6b4ea3231566a99bf33fc2f8fbf22dafc9a35682a3f46ab2f02a39",
+      "camera": "cam_kr_spatic_46",
+      "res": [
+        1280,
+        720
+      ],
+      "header_frames": 583,
+      "source_fps": 29.126650135474726,
+      "configured": true,
+      "step": 1,
+      "processed": 583,
+      "seconds": 46.11,
+      "fps": 12.64,
+      "cpu_pct": 65.13,
+      "rss_mib": 554.8,
+      "ms_mean_median_p95": {
+        "garbage": [
+          35.37,
+          33.69,
+          46.05
+        ],
+        "coco": [
+          37.63,
+          36.44,
+          46.69
+        ],
+        "frame": [
+          76.52,
+          73.05,
+          96.59
+        ]
+      },
+      "forward_ms": {
+        "garbage": [
+          32.87,
+          31.39,
+          42.42
+        ],
+        "coco": [
+          34.86,
+          33.87,
+          43.2
+        ]
+      },
+      "counts_g_p_v": [
+        0,
+        0,
+        0
+      ],
+      "unique_g_p_v": [
+        0,
+        0,
+        0
+      ],
+      "events": []
+    },
+    {
+      "path": "baseline_evaluation/clips/caltrans_la196_baseline.mp4",
+      "sha256": "34c7d80e43b460eab8ae7b911f908a4b88c9497817d665c56abec0db592798c3",
+      "camera": "cam_us_caltrans_la196",
+      "res": [
+        1280,
+        720
+      ],
+      "header_frames": 300,
+      "source_fps": 15.0,
+      "configured": false,
+      "step": 1,
+      "processed": 300,
+      "seconds": 24.15,
+      "fps": 12.42,
+      "cpu_pct": 64.02,
+      "rss_mib": 563.9,
+      "ms_mean_median_p95": {
+        "garbage": [
+          37.29,
+          34.55,
+          53.04
+        ],
+        "coco": [
+          38.99,
+          37.21,
+          52.06
+        ],
+        "frame": [
+          77.98,
+          73.07,
+          106.35
+        ]
+      },
+      "forward_ms": {
+        "garbage": [
+          34.27,
+          32.0,
+          47.6
+        ],
+        "coco": [
+          35.8,
+          34.34,
+          46.89
+        ]
+      },
+      "counts_g_p_v": [
+        0,
+        0,
+        0
+      ],
+      "unique_g_p_v": [
+        0,
+        0,
+        0
+      ],
+      "events": []
+    },
+    {
+      "path": "baseline_evaluation/clips/jogja_margo_baseline.mp4",
+      "sha256": "cc4019a788a4c4aa717c99a868ead4dc03156f48a481db0e3e23a84cfe24bf96",
+      "camera": null,
+      "res": [
+        1280,
+        720
+      ],
+      "header_frames": 1124,
+      "source_fps": 24.977777777777778,
+      "configured": true,
+      "step": 3,
+      "processed": 375,
+      "seconds": 32.05,
+      "fps": 11.7,
+      "cpu_pct": 66.13,
+      "rss_mib": 553.2,
+      "ms_mean_median_p95": {
+        "garbage": [
+          35.12,
+          33.36,
+          48.26
+        ],
+        "coco": [
+          38.87,
+          37.33,
+          50.01
+        ],
+        "frame": [
+          78.57,
+          74.04,
+          105.62
+        ]
+      },
+      "forward_ms": {
+        "garbage": [
+          32.49,
+          30.98,
+          44.11
+        ],
+        "coco": [
+          34.72,
+          33.52,
+          44.92
+        ]
+      },
+      "counts_g_p_v": [
+        0,
+        365,
+        620
+      ],
+      "unique_g_p_v": [
+        0,
+        11,
+        18
+      ],
+      "events": [
+        {
+          "frame": 66,
+          "t": 2.6423,
+          "cat": "trespassing",
+          "track": 8,
+          "box": [
+            242,
+            385,
+            278,
+            476
+          ],
+          "confidence": 0.636,
+          "risk": 66,
+          "jpg": true,
+          "logged": true
+        },
+        {
+          "frame": 429,
+          "t": 17.1753,
+          "cat": "noparking",
+          "track": 19,
+          "box": [
+            840,
+            280,
+            935,
+            363
+          ],
+          "confidence": 0.692,
+          "risk": 85,
+          "jpg": true,
+          "logged": true
+        },
+        {
+          "frame": 798,
+          "t": 31.9484,
+          "cat": "trespassing",
+          "track": 53,
+          "box": [
+            218,
+            296,
+            240,
+            354
+          ],
+          "confidence": 0.58,
+          "risk": 66,
+          "jpg": true,
+          "logged": true
+        },
+        {
+          "frame": 1038,
+          "t": 41.5569,
+          "cat": "trespassing",
+          "track": 59,
+          "box": [
+            338,
+            483,
+            394,
+            610
+          ],
+          "confidence": 0.656,
+          "risk": 69,
+          "jpg": true,
+          "logged": true
+        }
+      ]
+    },
+    {
+      "path": "videos/demo_jogja_margo.mp4",
+      "sha256": "9d4b6f219012cc1417485c527570175ddd04b1261964dbeab2d5a5cd1ebf1cfa",
+      "camera": "cam_demo_jogja_margo",
+      "res": [
+        1280,
+        720
+      ],
+      "header_frames": 874,
+      "source_fps": 24.97142857142857,
+      "configured": false,
+      "step": 1,
+      "processed": 150,
+      "seconds": 12.43,
+      "fps": 12.06,
+      "cpu_pct": 64.06,
+      "rss_mib": 605.5,
+      "ms_mean_median_p95": {
+        "garbage": [
+          38.19,
+          34.95,
+          57.86
+        ],
+        "coco": [
+          40.14,
+          36.84,
+          59.33
+        ],
+        "frame": [
+          80.22,
+          73.86,
+          119.6
+        ]
+      },
+      "forward_ms": {
+        "garbage": [
+          35.16,
+          32.38,
+          51.09
+        ],
+        "coco": [
+          36.62,
+          34.09,
+          55.18
+        ]
+      },
+      "counts_g_p_v": [
+        0,
+        27,
+        14
+      ],
+      "unique_g_p_v": [
+        0,
+        2,
+        3
+      ],
+      "events": []
+    },
+    {
+      "path": "videos/demo_cianjur_pasar_beas.mp4",
+      "sha256": "3ea30e8056f77453c1accb33436105247e2a471545ed08720795f10f6d743deb",
+      "camera": "cam_demo_pasar_beas",
+      "res": [
+        1280,
+        720
+      ],
+      "header_frames": 875,
+      "source_fps": 25.0,
+      "configured": false,
+      "step": 1,
+      "processed": 150,
+      "seconds": 11.98,
+      "fps": 12.52,
+      "cpu_pct": 64.27,
+      "rss_mib": 640.7,
+      "ms_mean_median_p95": {
+        "garbage": [
+          37.45,
+          34.64,
+          59.16
+        ],
+        "coco": [
+          38.25,
+          36.5,
+          51.42
+        ],
+        "frame": [
+          77.42,
+          72.68,
+          119.94
+        ]
+      },
+      "forward_ms": {
+        "garbage": [
+          34.12,
+          31.63,
+          50.43
+        ],
+        "coco": [
+          34.79,
+          33.54,
+          46.91
+        ]
+      },
+      "counts_g_p_v": [
+        0,
+        0,
+        10
+      ],
+      "unique_g_p_v": [
+        0,
+        0,
+        3
+      ],
+      "events": []
+    },
+    {
+      "path": "runs/detect/runs/parking_test/parking_test.avi",
+      "sha256": "5122d9c2489e6da1fe5032a8d76c19ddcfe964dd8791bc0fd906109ee0e0b02b",
+      "camera": null,
+      "res": [
+        1920,
+        1080
+      ],
+      "header_frames": 906,
+      "source_fps": 24.0,
+      "configured": true,
+      "step": 1,
+      "processed": 120,
+      "seconds": 11.69,
+      "fps": 10.26,
+      "cpu_pct": 63.33,
+      "rss_mib": 601.4,
+      "ms_mean_median_p95": {
+        "garbage": [
+          38.11,
+          35.74,
+          54.85
+        ],
+        "coco": [
+          41.81,
+          40.24,
+          62.37
+        ],
+        "frame": [
+          88.31,
+          85.92,
+          116.19
+        ]
+      },
+      "forward_ms": {
+        "garbage": [
+          34.68,
+          32.87,
+          48.02
+        ],
+        "coco": [
+          37.21,
+          35.68,
+          57.09
+        ]
+      },
+      "counts_g_p_v": [
+        0,
+        0,
+        88
+      ],
+      "unique_g_p_v": [
+        0,
+        0,
+        2
+      ],
+      "events": []
+    },
+    {
+      "path": "runs/detect/runs/parking_test-2/parking_test.avi",
+      "sha256": "fed8a48354611a0252a74487f8580c0a5140fc8286392b2b4e1d574317f547d6",
+      "camera": null,
+      "res": [
+        1920,
+        1080
+      ],
+      "header_frames": 2968,
+      "source_fps": 24.0,
+      "configured": true,
+      "step": 1,
+      "processed": 120,
+      "seconds": 11.0,
+      "fps": 10.91,
+      "cpu_pct": 64.63,
+      "rss_mib": 608.3,
+      "ms_mean_median_p95": {
+        "garbage": [
+          36.39,
+          34.26,
+          44.79
+        ],
+        "coco": [
+          39.77,
+          37.49,
+          51.29
+        ],
+        "frame": [
+          83.3,
+          78.81,
+          109.34
+        ]
+      },
+      "forward_ms": {
+        "garbage": [
+          32.73,
+          31.41,
+          40.27
+        ],
+        "coco": [
+          34.72,
+          32.83,
+          45.36
+        ]
+      },
+      "counts_g_p_v": [
+        0,
+        0,
+        88
+      ],
+      "unique_g_p_v": [
+        0,
+        0,
+        2
+      ],
+      "events": []
+    }
+  ]
+}

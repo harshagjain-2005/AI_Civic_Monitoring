@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}User Management — CivicGuard AI{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block breadcrumb %}Role-Based Access Control{% endblock %}
+{% block header_search %}{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="callout callout-error" role="alert">{{ icon("alert-triangle", 17) }}<div>{{ error }}</div></div>
+{% endif %}
+{% if success %}
+<div class="callout callout-success" role="status">{{ icon("check-circle", 17) }}<div>{{ success }}</div></div>
+{% endif %}
+
+<div class="section-header">
+  <p class="section-desc">Manage security operator and administrator accounts, roles, lockouts, and credential resets.</p>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <a class="btn btn-sm" href="{{ url_for('home') }}">Back to Console</a>
+    <button class="btn btn-sm btn-primary" type="button" id="btn-open-create-user">{{ icon("plus", 14) }} Create User</button>
+  </div>
+</div>
+
+<section class="panel" style="padding:0;overflow:hidden;">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <span class="panel-eyebrow">RBAC Directory</span>
+      <div class="panel-title">{{ icon("users", 16) }} Registered Accounts ({{ users | length }})</div>
+    </div>
+  </div>
+
+  <div class="table-responsive" style="border:none;border-radius:0;">
+    <table class="table-surveillance user-directory">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Last Sign-In</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr data-username="{{ u.username }}">
+          <td>
+            <div class="user-row-cell">
+              <span class="user-initials-circle">{{ u.username[:2] | upper }}</span>
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <strong style="color:var(--text-primary);">{{ u.username }}</strong>
+                  {% if u.id == current_user.id %}<span class="meta-chip">You</span>{% endif %}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('admin_users') }}" style="display:inline-flex;gap:6px;align-items:center;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="change_role">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <select class="select" name="role" aria-label="Role for {{ u.username }}" style="height:29px;width:auto;font-size:12px;padding:0 8px;" {% if u.id == current_user.id %}disabled{% endif %}>
+                <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="operator" {% if u.role == 'operator' %}selected{% endif %}>Operator</option>
+              </select>
+              {% if u.id != current_user.id %}
+              <button class="btn btn-sm" type="submit">Update</button>
+              {% endif %}
+            </form>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="severity-pill {{ 'pill-low' if u.is_active else 'pill-high' }}">
+                <span class="pill-dot"></span>
+                <span>{{ 'Active' if u.is_active else 'Disabled' }}</span>
+              </span>
+              {% if u.is_locked %}
+              <span class="severity-pill pill-medium">Locked</span>
+              {% endif %}
+            </div>
+          </td>
+          <td class="mono" style="font-size:12px;">{{ u.last_login_at or '—' }}</td>
+          <td>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              {% if u.id != current_user.id %}
+              <form method="post" action="{{ url_for('admin_users') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="toggle_active">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <input type="hidden" name="active" value="{{ '0' if u.is_active else '1' }}">
+                <button class="btn btn-sm {{ 'btn-danger' if u.is_active else 'btn-success' }}" type="submit">
+                  {{ 'Disable' if u.is_active else 'Enable' }}
+                </button>
+              </form>
+              {% endif %}
+
+              {% if u.is_locked %}
+              <form method="post" action="{{ url_for('admin_users') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="unlock">
+                <input type="hidden" name="username" value="{{ u.username }}">
+                <button class="btn btn-sm" type="submit">Unlock</button>
+              </form>
+              {% endif %}
+
+              <form method="post" action="{{ url_for('admin_users') }}" style="display:inline-flex;gap:5px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="reset_password">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <input class="input" name="new_password" aria-label="New password for {{ u.username }}" autocomplete="new-password" type="password" minlength="8" required placeholder="New password (8+)" style="height:29px;width:136px;font-size:12px;">
+                <button class="btn btn-sm" type="submit">Reset PW</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Create User Modal -->
+<div class="wall-modal hidden" id="create-user-modal" role="dialog" aria-modal="true" aria-labelledby="create-user-title">
+  <div class="wall-modal-backdrop" data-close-modal="create-user"></div>
+  <div class="wall-modal-card" style="max-width:440px;">
+    <div class="wall-modal-header">
+      <h3 id="create-user-title" style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;">{{ icon("user", 16) }} Provision User Account</h3>
+      <button class="btn btn-sm" type="button" data-close-modal="create-user" aria-label="Close modal">{{ icon("x", 15) }}</button>
+    </div>
+
+    <form method="post" action="{{ url_for('admin_users') }}" style="display:flex;flex-direction:column;gap:12px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="create">
+
+      <div>
+        <label class="field-label" for="new-username">Username</label>
+        <input class="input input-mono" id="new-username" name="username" type="text" required pattern="(?:[a-z0-9_.]|-){3,32}" placeholder="e.g. operator1">
+      </div>
+
+      <div>
+        <label class="field-label" for="new-role">Role</label>
+        <select class="select" id="new-role" name="role">
+          <option value="operator">Operator (Monitor &amp; Evidence only)</option>
+          <option value="admin">Admin (Full Control &amp; Zones)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="new-pw">Password (min 8 chars)</label>
+        <div class="pw-wrap">
+          <input class="input" id="new-pw" name="password" type="password" minlength="8" required autocomplete="new-password">
+          <button class="pw-toggle" type="button" data-toggle-pw="new-pw" aria-label="Show password">{{ icon("eye", 15) }}</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button class="btn btn-sm" type="button" data-close-modal="create-user">Cancel</button>
+        <button class="btn btn-sm btn-primary" type="submit">{{ icon("user", 14) }} Create User</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

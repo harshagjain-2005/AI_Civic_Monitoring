@@ -1,442 +1,560 @@
-﻿// ==========================================================
-// CivicGuard AI — Security Operations Center UI Controller
-// ==========================================================
-//
-// Responsibilities:
-//   1. Navigation & Scrollspy (Sidebar & breadcrumbs)
-//   2. Real-time Telemetry HUD clock (Live camera overlay)
-//   3. Live Global Search & Table Category Filtering
-//   4. High-Resolution Evidence Lightbox Inspector
-//   5. Chart.js Surveillance Analytics & Risk Modeling
-//   6. Heartbeat Polling (/api/status every 2s) & Reactive Swapping
-//   7. Real-Time Verified Event Dispatch Toasts
-//   8. Perspective-Aware Zone Calibration Canvas Editor
-//
-// Zero page reloads required after initial load.
-// ==========================================================
-
+﻿// ==========================================================================
+// CivicGuard AI — Main Operations Console Controller
+// ==========================================================================
 (function () {
   "use strict";
 
-  const POLL_INTERVAL_MS = 2000;
+  const CG = (window.CivicGuard = window.CivicGuard || {});
+  const POLL_MS = 2000;
 
-  let lastSeenEventId = window.__INITIAL_EVENT_ID__ || 0;
-  let barChartInstance = null;
-  let riskChartInstance = null;
-  let currentActiveFilter = "all";
-  let currentSearchQuery = "";
+  let lastSeenEventId = (CG.bootstrap && CG.bootstrap.initialEventId) || 0;
+  let activeFilter = "all";
+  let activeCameraFilter = "all";
+  let activeEvidenceFilter = "all";
+  let searchQuery = "";
+  let serverDate = CG.bootstrap.serverDate;
+  let sortState = { key: "id", asc: false };
 
-  /* ==========================================================
-     Theme selection and persistence
-     ========================================================== */
+  const SECTION_META = {
+    dashboard: { title: "Overview", crumb: "Camera Wall & Telemetry" },
+    live: { title: "Live Surveillance", crumb: "Active Monitor & Dispatch" },
+    violations: { title: "Violations", crumb: "Verified Incident Ledger" },
+    evidence: { title: "Evidence Dossier", crumb: "Forensic Frame Archive" },
+    analytics: { title: "Analytics & Risk", crumb: "Verified incidents" },
+    zones: { title: "Zone Configuration", crumb: "Polygon Calibration Studio" },
+    system: { title: "System Status", crumb: "Pipeline Diagnostics" },
+  };
 
-  const themeSelect = document.getElementById("theme-select");
-  const themeStorageKey = "civicguard-theme";
-  const validThemes = ["dark", "light", "system"];
-
-  function refreshChartsForTheme() {
-    const data = document.getElementById("chart-data");
-    if (!data) return;
-    renderCharts(
-      Number(data.dataset.garbage || 0),
-      Number(data.dataset.trespass || 0),
-      Number(data.dataset.noparking || 0),
-      Number(data.dataset.riskLow || 0),
-      Number(data.dataset.riskMedium || 0),
-      Number(data.dataset.riskHigh || 0)
-    );
-  }
-
-  function applyTheme(theme, persist = false) {
-    const selectedTheme = validThemes.includes(theme) ? theme : "dark";
-    document.body.classList.remove("theme-dark", "theme-light", "theme-system");
-    document.body.classList.add(`theme-${selectedTheme}`);
-    if (themeSelect) themeSelect.value = selectedTheme;
-    if (persist) {
-      try {
-        localStorage.setItem(themeStorageKey, selectedTheme);
-      } catch (error) {
-        // Theme selection still applies when browser storage is unavailable.
-      }
-    }
-    requestAnimationFrame(refreshChartsForTheme);
-  }
-
-  let savedTheme = "dark";
-  try {
-    savedTheme = localStorage.getItem(themeStorageKey) || "dark";
-  } catch (error) {
-    savedTheme = "dark";
-  }
-  applyTheme(savedTheme);
-
-  if (themeSelect) {
-    themeSelect.addEventListener("change", () => applyTheme(themeSelect.value, true));
-  }
-
-  const systemThemeQuery = window.matchMedia("(prefers-color-scheme: light)");
-  if (systemThemeQuery.addEventListener) {
-    systemThemeQuery.addEventListener("change", () => {
-      if (document.body.classList.contains("theme-system")) refreshChartsForTheme();
-    });
-  }
-
-  /* ==========================================================
-     1. Navigation, Scrollspy & Header Breadcrumbs
-     ========================================================== */
-
-  const navItems = Array.from(document.querySelectorAll(".nav-item"));
-  const sectionLinks = Array.from(document.querySelectorAll("[data-section]"));
+  // 1. Section Navigation & Unified Header Sync
+  const navItems = Array.from(document.querySelectorAll(".nav-item[data-section]"));
+  const headerSectionTitle = document.getElementById("header-section-title");
   const headerSectionName = document.getElementById("header-section-name");
-  const sections = new Map(
-    navItems.map((item) => {
-      const sectionId = item.dataset.section;
-      const target = sectionId ? document.getElementById(sectionId) : null;
-      return target ? [sectionId, { item, target, title: item.querySelector(".nav-text")?.textContent.trim() || "" }] : null;
-    }).filter(Boolean)
-  );
+  const sections = new Map();
 
-  function showSection(sectionId, updateHash = true) {
-    const entry = sections.get(sectionId) || sections.get("dashboard");
-    if (!entry) return;
+  navItems.forEach((item) => {
+    const id = item.dataset.section;
+    const target = id ? document.getElementById(id) : null;
+    if (target) {
+      const label = item.querySelector(".nav-label") ? item.querySelector(".nav-label").textContent.trim() : id;
+      sections.set(id, { item, target, label });
+    }
+  });
 
-    sections.forEach(({ item, target, title }, id) => {
-      const active = id === sectionId || (sectionId !== entry.target.id && id === "dashboard" && entry.target.id === "dashboard");
+  function showSection(sectionId, pushHash) {
+    if (!sections.size) return;
+    const key = sections.has(sectionId) ? sectionId : "dashboard";
+    sections.forEach(({ item, target, label }, id) => {
+      const active = id === key;
       item.classList.toggle("active", active);
       item.setAttribute("aria-current", active ? "page" : "false");
-      target.classList.toggle("active", id === entry.target.id);
-      if (active && headerSectionName) headerSectionName.textContent = title;
-    });
-
-    if (updateHash && window.location.hash !== `#${entry.target.id}`) {
-      history.replaceState(null, "", `#${entry.target.id}`);
-    }
-
-    if (entry.target.id === "analytics") {
-      requestAnimationFrame(() => {
-        if (barChartInstance) barChartInstance.resize();
-        if (riskChartInstance) riskChartInstance.resize();
-      });
-    }
-  }
-
-  const initialSection = window.location.hash.slice(1);
-  showSection(sections.has(initialSection) ? initialSection : "dashboard", false);
-
-  sectionLinks.forEach((link) => {
-    link.addEventListener("click", (event) => {
-      const sectionId = link.dataset.section;
-      if (!sections.has(sectionId)) return;
-      event.preventDefault();
-      showSection(sectionId);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
-
-  window.addEventListener("hashchange", () => {
-    const sectionId = window.location.hash.slice(1);
-    showSection(sections.has(sectionId) ? sectionId : "dashboard", false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  /* ==========================================================
-     2. Real-time Telemetry HUD Clock
-     ========================================================== */
-
-  const hudClock = document.getElementById("hud-clock");
-  function tickHudClock() {
-    if (!hudClock) return;
-    const now = new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    const h = pad(now.getHours());
-    const m = pad(now.getMinutes());
-    const s = pad(now.getSeconds());
-    hudClock.textContent = `${h}:${m}:${s} LOC`;
-  }
-  tickHudClock();
-  setInterval(tickHudClock, 1000);
-
-  /* ==========================================================
-     3. Table Filtering: Live Search & Category Chips
-     ========================================================== */
-
-  function applyTableFilters() {
-    const rows = document.querySelectorAll(".table-surveillance tbody tr[data-search]");
-    let visibleCount = 0;
-
-    rows.forEach((row) => {
-      const rowSearch = (row.getAttribute("data-search") || "").toLowerCase();
-      const rowCategory = (row.getAttribute("data-category") || "").toLowerCase();
-
-      const matchesCategory = (currentActiveFilter === "all") || (rowCategory === currentActiveFilter);
-      const matchesSearch = !currentSearchQuery || rowSearch.includes(currentSearchQuery);
-
-      if (matchesCategory && matchesSearch) {
-        row.style.display = "";
-        visibleCount++;
-      } else {
-        row.style.display = "none";
+      target.classList.toggle("active", active);
+      if (active) {
+        const meta = SECTION_META[id] || { title: label, crumb: "Operations" };
+        if (headerSectionTitle) headerSectionTitle.textContent = meta.title;
+        if (headerSectionName) headerSectionName.textContent = meta.crumb;
       }
     });
-
-    // Handle empty state notice if all rows are filtered
-    const emptyNotice = document.getElementById("table-empty-notice");
-    if (emptyNotice) {
-      emptyNotice.style.display = visibleCount === 0 && rows.length > 0 ? "flex" : "none";
+    if (pushHash && window.location.hash !== "#" + key) {
+      history.pushState(null, "", "#" + key);
+    }
+    document.title = SECTION_META[key].title + " — CivicGuard AI";
+    if (pushHash) {
+      window.scrollTo(0, 0);
+      if (document.activeElement?.id !== "global-search") document.getElementById("main-content")?.focus({preventScroll:true});
+    }
+    CG.syncLiveFeed?.(key);
+    if ((key === "analytics" || key === "dashboard") && typeof CG.resizeCharts === "function") {
+      requestAnimationFrame(CG.resizeCharts);
+    }
+    if (key === "zones" && typeof CG.resizeZoneCanvas === "function") {
+      requestAnimationFrame(CG.resizeZoneCanvas);
+    }
+    if (typeof CG.onSectionChange === "function") {
+      CG.onSectionChange(key);
     }
   }
 
-  // Global search input in header
+  if (sections.size) {
+    const initialHash = window.location.hash.slice(1);
+    showSection(sections.has(initialHash) ? initialHash : "dashboard", false);
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("[data-section]");
+      if (!link) return;
+      const id = link.dataset.section;
+      if (!sections.has(id)) return;
+      e.preventDefault();
+      showSection(id, true);
+    });
+
+    window.addEventListener("hashchange", () => {
+      showSection(window.location.hash.slice(1), false);
+    });
+  }
+
+  // 2. HUD Clock
+  const hudClock = document.getElementById("hud-clock");
+  function tickClock() {
+    if (!hudClock) return;
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    hudClock.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // 3. Violations Search, Filtering, Sorting & CSV Export
+  function getVisibleIncidentRows() {
+    const tbody = document.querySelector("#violations-table tbody");
+    if (!tbody) return [];
+    return Array.from(tbody.querySelectorAll("tr.table-row-incident")).filter((r) => r.style.display !== "none");
+  }
+
+  function applyTableFilters() {
+    const tbody = document.querySelector("#violations-table tbody");
+    const rows = tbody ? Array.from(tbody.querySelectorAll("tr.table-row-incident")) : [];
+    let visible = 0;
+
+    rows.forEach((row) => {
+      const cat = (row.dataset.category || "").toLowerCase();
+      const cam = (row.dataset.camera || "_unrecorded").toLowerCase();
+      const risk = Number(row.dataset.risk || 0);
+      const search = (row.dataset.search || "").toLowerCase();
+
+      const catOk =
+        activeFilter === "all" ||
+        (activeFilter === "today" && row.dataset.timestamp.startsWith(serverDate)) ||
+        (activeFilter === "highrisk" ? risk >= 70 : cat === activeFilter);
+      const camOk = activeCameraFilter === "all" || cam === activeCameraFilter;
+      const searchOk = !searchQuery || search.includes(searchQuery);
+
+      const show = catOk && camOk && searchOk;
+      row.style.display = show ? "" : "none";
+      if (show) visible++;
+    });
+
+    document.getElementById("reset-filters").classList.toggle("hidden",
+      !searchQuery && activeFilter === "all" && activeCameraFilter === "all");
+    document.getElementById("btn-export-violations-csv").disabled = !visible;
+    const notice = document.getElementById("table-empty-notice");
+    if (notice) notice.classList.toggle("hidden", !(visible === 0 && rows.length > 0));
+
+    const visCount = document.getElementById("violations-visible-count");
+    if (visCount) {
+      visCount.textContent = rows.length ? `${visible} of ${rows.length} shown` : "";
+    }
+  }
+
+  function sortTable(key, direction) {
+    const tbody = document.querySelector("#violations-table tbody");
+    if (!tbody) return;
+    if (direction !== undefined) sortState = { key, asc: direction };
+    else if (sortState.key === key) {
+      sortState.asc = !sortState.asc;
+    } else {
+      sortState.key = key;
+      sortState.asc = key === "category" || key === "timestamp";
+    }
+
+    const rows = Array.from(tbody.querySelectorAll("tr.table-row-incident"));
+    const numeric = key === "id" || key === "confidence" || key === "risk" || key === "persistence";
+    rows.sort((a, b) => {
+      const av = a.dataset[key] || "";
+      const bv = b.dataset[key] || "";
+      const cmp = numeric ? Number(av) - Number(bv) : String(av).localeCompare(String(bv));
+      return sortState.asc ? cmp : -cmp;
+    });
+    rows.forEach((r) => tbody.appendChild(r));
+
+    document.querySelectorAll(".sort-btn").forEach((b) => {
+      b.classList.toggle("is-sorted", b.dataset.sort === key);
+      b.closest("th").setAttribute("aria-sort", b.dataset.sort === key ? (sortState.asc ? "ascending" : "descending") : "none");
+    });
+  }
+
+  function setFilterChip(filter) {
+    activeFilter = filter || "all";
+    document.querySelectorAll(".filter-chip[data-filter]").forEach((c) => {
+      c.classList.toggle("active", c.dataset.filter === activeFilter);
+    });
+    applyTableFilters();
+  }
+
+  CG.drillToViolations = function (filter, cameraId) {
+    searchQuery = "";
+    globalSearch.value = "";
+    activeCameraFilter = vCamFilter.value = "all";
+    setFilterChip(filter || "all");
+    if (cameraId && vCamFilter) {
+      if (!Array.from(vCamFilter.options).some(o => o.value === cameraId)) {
+        vCamFilter.add(new Option("Archived · " + cameraId, cameraId));
+      }
+      vCamFilter.value = cameraId;
+      activeCameraFilter = cameraId.toLowerCase();
+      applyTableFilters();
+    }
+    showSection("violations", true);
+  };
+
+  document.querySelectorAll("[data-drill-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => CG.drillToViolations(btn.dataset.drillFilter));
+  });
+
+  const notifViewAll = document.getElementById("notif-view-all-btn");
+  if (notifViewAll) {
+    notifViewAll.addEventListener("click", () => {
+      const pop = document.getElementById("notif-popover");
+      const btn = document.getElementById("notif-bell");
+      if (pop) pop.classList.remove("open");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      CG.drillToViolations("highrisk");
+    });
+  }
+
+  const vCamFilter = document.getElementById("violations-camera-filter");
+  if (vCamFilter) {
+    vCamFilter.addEventListener("change", () => {
+      activeCameraFilter = (vCamFilter.value || "all").toLowerCase();
+      applyTableFilters();
+    });
+  }
+
+  document.getElementById("mobile-sort").addEventListener("change", e => sortTable(e.target.value, false));
+  document.getElementById("reset-filters").addEventListener("click", () => CG.drillToViolations("all"));
+
+  // Export CSV of currently visible rows
+  const exportCsvBtn = document.getElementById("btn-export-violations-csv");
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", () => {
+      const rows = getVisibleIncidentRows();
+      const header = ["ID", "Timestamp", "Camera", "Violation", "Confidence", "Risk", "Persistence_Frames", "Association"];
+      const esc = v => {
+        const value = String(v ?? "");
+        const safe = /^[\s]*[=+@-]/.test(value) ? "'" + value : value;
+        return '"' + safe.replaceAll('"', '""') + '"';
+      };
+      const lines = [header.join(",")];
+      rows.forEach((r) => {
+        lines.push([
+          esc(r.dataset.id),
+          esc(r.dataset.timestamp),
+          esc(r.dataset.cameraName || "—"),
+          esc(r.dataset.violation),
+          esc(Math.round(Number(r.dataset.confidence || 0) * 100) + "%"),
+          esc(r.dataset.risk),
+          esc(r.dataset.persistence),
+          esc(r.dataset.association || "—"),
+        ].join(","));
+      });
+      const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `civicguard_incidents_${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+
+  // 4. Slide-Over Incident Inspector Drawer (460px)
+  const drawerEl = document.getElementById("incident-drawer");
+  const drawerBackdrop = document.getElementById("drawer-backdrop");
+  const drawerClose = document.getElementById("drawer-close");
+  const drawerImg = document.getElementById("drawer-img");
+  const drawerImgStage = document.getElementById("drawer-img-stage");
+  const drawerTitle = document.getElementById("drawer-title");
+  const drawerEyebrow = document.getElementById("drawer-eyebrow");
+  const drawerBadges = document.getElementById("drawer-badges");
+  const drawerMetaGrid = document.getElementById("drawer-meta-grid");
+  const drawerPrev = document.getElementById("drawer-prev");
+  const drawerNext = document.getElementById("drawer-next");
+  const drawerDownload = document.getElementById("drawer-download");
+  const drawerZoomOpen = document.getElementById("drawer-zoom-open");
+  let drawerRowIndex = -1;
+  let reviewRows = [];
+
+  // Keep the selected incident in context without resetting filters or opening another feed.
+  const trail = document.getElementById("camera-trail");
+  const frames = document.getElementById("trail-frames");
+  function renderCameraTrail(row, rows) {
+    const camera = row.dataset.camera;
+    const related = rows.filter(r => r.dataset.camera === camera)
+      .sort((a,b) => b.dataset.timestamp.localeCompare(a.dataset.timestamp));
+    trail.hidden = !camera || camera === "_unrecorded" || related.length < 2;
+    if (trail.hidden) return;
+    const focusTrail = frames.contains(document.activeElement);
+    const start = Math.max(0, Math.min(related.indexOf(row) - 2, related.length - 5));
+    const items = related.slice(start, start + 5).map(r => {
+      const data = r.dataset;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.title = "#" + data.id + " · " + data.violation + " · " + data.timestamp;
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-current", String(r === row));
+      if (data.inspectorSrc) {
+        const thumb = new Image();
+        thumb.alt = "";
+        thumb.src = data.inspectorSrc;
+        button.append(thumb);
+      }
+      button.append("#" + data.id);
+      button.addEventListener("click", () => openInspectorForRow(r, rows));
+      return button;
+    });
+    frames.replaceChildren(...items);
+    if (focusTrail) frames.querySelector('[aria-current="true"]').focus({ preventScroll: true });
+  }
+
+  drawerImg.addEventListener("error", () => {
+    document.getElementById("drawer-unavailable").hidden = false;
+    for (const el of [drawerImgStage, drawerZoomOpen, drawerDownload]) el.classList.add("hidden");
+  });
+
+  function populateDrawerForRow(row, rows) {
+    if (!drawerEl || !row) return;
+    rows.forEach((r) => r.classList.toggle("is-selected", r === row));
+    const id = row.dataset.id || "";
+    const viol = row.dataset.violation || "INCIDENT";
+    const cat = row.dataset.category || "trespassing";
+    const ts = row.dataset.timestamp || "";
+    const camName = row.dataset.cameraName || "—";
+    const conf = Math.round(Number(row.dataset.confidence || 0) * 100) + "%";
+    const risk = Number(row.dataset.risk || 0);
+    const tier = risk >= 70 ? "high" : risk >= 40 ? "medium" : "low";
+    const pers = row.dataset.persistence || "0";
+    const assoc = row.dataset.association || "—";
+    const clarity = row.dataset.clarity || "—";
+    const tid = row.dataset.trackId ? "#" + row.dataset.trackId : "—";
+    const src = row.dataset.inspectorSrc || "";
+
+    renderCameraTrail(row, rows);
+    document.getElementById("drawer-unavailable").hidden = !!src;
+    if (drawerEyebrow) drawerEyebrow.textContent = `Incident #${String(id).padStart(4, "0")}`;
+    if (drawerTitle) drawerTitle.textContent = `${viol} · ${ts}`;
+    if (drawerImg) {
+      if (src) drawerImg.src = src;
+      else drawerImg.removeAttribute("src");
+      drawerImg.classList.toggle("hidden", !src);
+    }
+    if (drawerImgStage) drawerImgStage.classList.toggle("hidden", !src);
+    if (drawerDownload) {
+      drawerDownload.href = src || "#";
+      drawerDownload.classList.toggle("hidden", !src);
+    }
+    if (drawerZoomOpen) drawerZoomOpen.classList.toggle("hidden", !src);
+
+    if (drawerBadges) {
+      drawerBadges.innerHTML = `
+        <span class="badge-category badge-${CG.escape(cat)}">${CG.escape(viol)}</span>
+        <span class="severity-pill pill-${tier}"><span class="pill-dot"></span><span>Risk ${risk}/100 (${tier.toUpperCase()})</span></span>
+      `;
+    }
+    if (drawerMetaGrid) {
+      const cells = [
+        ["Timestamp", ts],
+        ["Camera Source", camName],
+        ["Confidence", conf],
+        ["Persistence", `${pers} frames`],
+        ["Association", assoc],
+        ["Frame Clarity", clarity],
+        ["Track ID", tid],
+        ["Index", `${drawerRowIndex + 1} of ${rows.length}`],
+      ];
+      drawerMetaGrid.innerHTML = cells
+        .map(
+          ([k, v]) =>
+            `<div class="telemetry-item"><span class="telemetry-label">${k}</span><span class="telemetry-val">${CG.escape(v)}</span></div>`
+        )
+        .join("");
+    }
+    if (drawerPrev) drawerPrev.disabled = drawerRowIndex <= 0;
+    if (drawerNext) drawerNext.disabled = drawerRowIndex >= rows.length - 1;
+    drawerEl.classList.add("open");
+  }
+
+  function openInspectorForRow(row, rows = getVisibleIncidentRows()) {
+    // Freeze adjacent records while polling replaces the ledger underneath.
+    reviewRows = rows;
+    const idx = rows.indexOf(row);
+    if (idx < 0) return;
+    drawerRowIndex = idx;
+    populateDrawerForRow(row, rows);
+  }
+
+  function closeInspector() {
+    if (!drawerEl) return;
+    drawerEl.classList.remove("open");
+    document.querySelectorAll("tr.table-row-incident.is-selected").forEach((r) => r.classList.remove("is-selected"));
+  }
+
+  if (drawerClose) drawerClose.addEventListener("click", closeInspector);
+  if (drawerBackdrop) drawerBackdrop.addEventListener("click", closeInspector);
+  if (drawerPrev) {
+    drawerPrev.addEventListener("click", () => {
+      const rows = reviewRows;
+      if (drawerRowIndex > 0) {
+        drawerRowIndex -= 1;
+        populateDrawerForRow(rows[drawerRowIndex], rows);
+      }
+    });
+  }
+  if (drawerNext) {
+    drawerNext.addEventListener("click", () => {
+      const rows = reviewRows;
+      if (drawerRowIndex < rows.length - 1) {
+        drawerRowIndex += 1;
+        populateDrawerForRow(rows[drawerRowIndex], rows);
+      }
+    });
+  }
+  if (drawerZoomOpen) {
+    drawerZoomOpen.addEventListener("click", () => {
+      const rows = reviewRows;
+      const row = rows[drawerRowIndex];
+      if (row && row.dataset.inspectorSrc && typeof CG.openLightbox === "function") {
+        const photos = rows.filter(r => r.dataset.inspectorSrc).map(({dataset: d}) => ({
+          src: d.inspectorSrc, caption: "#" + d.id + " · " + d.violation + " · " + d.timestamp,
+          meta: "Risk " + d.risk + "/100"
+        }));
+        CG.openLightbox(row.dataset.inspectorSrc, drawerTitle.textContent, "", photos);
+      }
+    });
+  }
+  if (drawerImgStage) {
+    drawerImgStage.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        drawerZoomOpen.click();
+      }
+    });
+    drawerImgStage.addEventListener("click", () => {
+      if (drawerZoomOpen) drawerZoomOpen.click();
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!drawerEl || !drawerEl.classList.contains("open")) return;
+    if (e.key === "Escape") closeInspector();
+    else if (e.key === "ArrowLeft" && drawerPrev && !drawerPrev.disabled) drawerPrev.click();
+    else if (e.key === "ArrowRight" && drawerNext && !drawerNext.disabled) drawerNext.click();
+  });
+
+  // 5. Evidence Dossier Filters & Sorting
+  const evCamFilter = document.getElementById("evidence-camera-filter");
+  const evSortSelect = document.getElementById("evidence-sort-select");
+
+  function applyEvidenceControls() {
+    const camSel = (evCamFilter ? evCamFilter.value : "all").toLowerCase();
+    const sortMode = evSortSelect ? evSortSelect.value : "newest";
+
+    document.querySelectorAll("#evidence-gallery .evidence-category-block").forEach((block) => {
+      const blockCat = (block.dataset.evidenceCat || "").toLowerCase();
+      const catVisible = activeEvidenceFilter === "all" || blockCat === activeEvidenceFilter;
+      block.classList.toggle("hidden", !catVisible);
+
+      const grid = block.querySelector(".evidence-cards-grid");
+      if (grid) {
+        const cards = Array.from(grid.querySelectorAll(".evidence-dossier-card"));
+        cards.sort((a, b) => {
+          if (sortMode === "risk") {
+            return Number(b.dataset.risk || 0) - Number(a.dataset.risk || 0);
+          }
+          return String(b.dataset.timestamp || "").localeCompare(String(a.dataset.timestamp || ""));
+        });
+        let count = 0;
+        cards.forEach((card) => {
+          const cam = (card.dataset.camera || "_unrecorded").toLowerCase();
+          const show = camSel === "all" || cam === camSel;
+          card.style.display = show ? "" : "none";
+          if (show) count++;
+          grid.appendChild(card);
+        });
+        const tag = block.querySelector("[data-cat-count]");
+        if (tag) tag.textContent = count + (count === 1 ? " frame" : " frames");
+        block.querySelector("[data-no-matches]")?.classList.toggle("hidden", count !== 0);
+      }
+    });
+  }
+
+  if (evCamFilter) evCamFilter.addEventListener("change", applyEvidenceControls);
+  if (evSortSelect) evSortSelect.addEventListener("change", applyEvidenceControls);
+
+  // 6. Global Search & Delegated Clicks
   const globalSearch = document.getElementById("global-search");
   if (globalSearch) {
     globalSearch.addEventListener("input", (e) => {
-      currentSearchQuery = e.target.value.trim().toLowerCase();
+      const value = e.target.value;
+      if (!document.querySelector("#violations.active")) {
+        activeCameraFilter = vCamFilter.value = "all";
+        setFilterChip("all");
+        showSection("violations", true);
+      }
+      searchQuery = value.trim().toLowerCase();
+
       applyTableFilters();
     });
-
-    // Keyboard shortcut: '/' focuses search input
     document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && document.activeElement !== globalSearch) {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
         e.preventDefault();
+        if (!globalSearch.getClientRects().length) showSection("violations", true);
         globalSearch.focus();
       }
     });
   }
 
-  // Category filter chips delegation
   document.addEventListener("click", (e) => {
-    const chip = e.target.closest(".filter-chip");
-    if (!chip) return;
-
-    document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
-    chip.classList.add("active");
-
-    currentActiveFilter = chip.getAttribute("data-filter") || "all";
-    applyTableFilters();
-  });
-
-  /* ==========================================================
-     4. High-Resolution Evidence Lightbox Inspector
-     ========================================================== */
-
-  const lightbox = document.getElementById("lightbox");
-  const lightboxImg = document.getElementById("lightbox-img");
-  const lightboxCaption = document.getElementById("lightbox-caption");
-  const lightboxClose = document.getElementById("lightbox-close");
-
-  function openLightbox(src, caption) {
-    if (!lightbox || !src) return;
-    lightboxImg.src = src;
-    if (lightboxCaption) lightboxCaption.textContent = caption || "Forensic Evidence Frame";
-    lightbox.classList.add("open");
-  }
-
-  function closeLightbox() {
-    if (!lightbox) return;
-    lightbox.classList.remove("open");
-    if (lightboxImg) lightboxImg.src = "";
-  }
-
-  // Delegated click handler on document to capture dynamically refreshed elements
-  document.addEventListener("click", (e) => {
-    // 1. Evidence dossier cards
-    const dossierCard = e.target.closest(".evidence-dossier-card");
-    if (dossierCard && dossierCard.dataset.fullsrc) {
-      e.preventDefault();
-      openLightbox(dossierCard.dataset.fullsrc, dossierCard.dataset.caption);
+    const chip = e.target.closest(".filter-chip[data-filter]");
+    if (chip) {
+      setFilterChip(chip.dataset.filter);
       return;
     }
-
-    // 2. Active incident thumbnail
-    const activeCard = e.target.closest(".active-evidence-card");
-    if (activeCard && activeCard.dataset.fullsrc) {
-      e.preventDefault();
-      openLightbox(activeCard.dataset.fullsrc, activeCard.dataset.caption);
+    const evChip = e.target.closest(".filter-chip[data-evidence-filter]");
+    if (evChip) {
+      activeEvidenceFilter = evChip.dataset.evidenceFilter || "all";
+      document.querySelectorAll(".filter-chip[data-evidence-filter]").forEach((c) => {
+        c.classList.toggle("active", c === evChip);
+      });
+      applyEvidenceControls();
       return;
     }
-
-    // 3. Inspect buttons or table thumbnail inspects
-    const inspectBtn = e.target.closest(".btn-evidence-inspect, .evidence-thumb-inspect");
-    if (inspectBtn && inspectBtn.dataset.fullsrc) {
-      e.preventDefault();
-      openLightbox(inspectBtn.dataset.fullsrc, inspectBtn.dataset.caption);
+    const sortBtn = e.target.closest(".sort-btn");
+    if (sortBtn) {
+      sortTable(sortBtn.dataset.sort);
       return;
     }
-
-    // 4. Lightbox backdrop click to dismiss
-    if (e.target.classList.contains("lightbox-backdrop") || e.target === lightbox) {
-      closeLightbox();
+    const row = e.target.closest("tr.table-row-incident");
+    if (row && (!e.target.closest("button") || e.target.closest("[data-incident-details]"))) {
+      openInspectorForRow(row);
     }
   });
 
-  if (lightboxClose) {
-    lightboxClose.addEventListener("click", closeLightbox);
-  }
+  applyTableFilters();
+  applyEvidenceControls();
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && lightbox && lightbox.classList.contains("open")) {
-      closeLightbox();
-    }
-  });
-
-  function makeEvidenceAccessible() {
-    document.querySelectorAll(".evidence-dossier-card, .active-evidence-card").forEach((card) => {
-      card.setAttribute("tabindex", "0");
-      card.setAttribute("role", "button");
+  // 7. Live Status Sync & Heartbeat Polling
+  function updateShares(counts) {
+    const total = Number(counts.total);
+    const byFilter = {...counts, garbage: counts.littering ?? counts.garbage, highrisk: counts.high_risk};
+    const share = n => total ? (100 * n / total).toFixed(1) + "%" : "0%";
+    const values = [byFilter.garbage, byFilter.trespassing, byFilter.noparking];
+    document.querySelectorAll(".total-card .stat-track i").forEach((bar, i) => {
+      bar.style.width = share(values[i]);
+    });
+    document.querySelectorAll(".stats-grid .stat-card:not(.total-card)").forEach(card => {
+      const value = byFilter[card.dataset.drillFilter];
+      card.querySelector(".stat-share").textContent = total ? share(value) : "—";
+      card.querySelector(".stat-track i").style.width = share(value);
     });
   }
-  makeEvidenceAccessible();
-
-  /* ==========================================================
-     5. Chart.js Surveillance Analytics & Risk Modeling
-     ========================================================== */
-
-  function renderCharts(garbage, trespass, noparking, riskLow, riskMedium, riskHigh) {
-    if (!window.Chart) return;
-
-    const styles = getComputedStyle(document.body);
-    const themeColor = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
-    const colors = {
-      garbage: themeColor("--garbage", "#f59e0b"),
-      trespass: themeColor("--trespass", "#f43f5e"),
-      noparking: themeColor("--noparking", "#3b82f6"),
-      low: themeColor("--online", "#10b981"),
-      medium: themeColor("--garbage", "#f59e0b"),
-      high: themeColor("--trespass", "#f43f5e"),
-    };
-
-    const chartText = themeColor("--text-secondary", "#94a3b8");
-    const chartSurface = themeColor("--surface-panel", "#0d131f");
-    const chartBorder = themeColor("--border-medium", "#222e44");
-    const chartGrid = themeColor("--border-subtle", "#192233");
-
-    Chart.defaults.color = chartText;
-    Chart.defaults.font.family = "'JetBrains Mono', monospace";
-    Chart.defaults.font.size = 11;
-
-    const barCtx = document.getElementById("barChart");
-    const riskCtx = document.getElementById("riskChart");
-
-    if (barChartInstance) barChartInstance.destroy();
-    if (riskChartInstance) riskChartInstance.destroy();
-
-    if (barCtx) {
-      barChartInstance = new Chart(barCtx, {
-        type: "bar",
-        data: {
-          labels: ["Littering", "Trespassing", "No Parking"],
-          datasets: [{
-            label: "Verified Incidents",
-            data: [garbage, trespass, noparking],
-            backgroundColor: [colors.garbage, colors.trespass, colors.noparking],
-            borderRadius: 6,
-            maxBarThickness: 54,
-          }],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: chartSurface,
-              borderColor: chartBorder,
-              borderWidth: 1,
-              padding: 10,
-              titleFont: { family: "'Space Grotesk', sans-serif", size: 12 },
-              bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
-            },
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              border: { color: chartGrid },
-              ticks: { font: { weight: "600" } },
-            },
-            y: {
-              beginAtZero: true,
-              ticks: { precision: 0 },
-              grid: { color: chartGrid },
-              border: { color: chartGrid },
-            },
-          },
-        },
-      });
-    }
-
-    if (riskCtx) {
-      riskChartInstance = new Chart(riskCtx, {
-        type: "bar",
-        data: {
-          labels: ["Low (<40)", "Medium (40-69)", "High (≥70)"],
-          datasets: [{
-            label: "Severity Incidents",
-            data: [riskLow, riskMedium, riskHigh],
-            backgroundColor: [colors.low, colors.medium, colors.high],
-            borderRadius: 6,
-            maxBarThickness: 46,
-          }],
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: chartSurface,
-              borderColor: chartBorder,
-              borderWidth: 1,
-              padding: 10,
-              titleFont: { family: "'Space Grotesk', sans-serif", size: 12 },
-              bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
-            },
-          },
-          scales: {
-            x: {
-              beginAtZero: true,
-              ticks: { precision: 0 },
-              grid: { color: chartGrid },
-              border: { color: chartGrid },
-            },
-            y: {
-              grid: { display: false },
-              border: { color: chartGrid },
-              ticks: { font: { weight: "600" } },
-            },
-          },
-        },
-      });
-    }
-  }
-
-  const initialChartData = document.getElementById("chart-data");
-  if (initialChartData) {
-    renderCharts(
-      Number(initialChartData.dataset.garbage || 0),
-      Number(initialChartData.dataset.trespass || 0),
-      Number(initialChartData.dataset.noparking || 0),
-      Number(initialChartData.dataset.riskLow || 0),
-      Number(initialChartData.dataset.riskMedium || 0),
-      Number(initialChartData.dataset.riskHigh || 0)
-    );
-  }
-
-  /* ==========================================================
-     6. KPI Cards & Telemetry Updates
-     ========================================================== */
-
-  function flashHighlight(el) {
-    if (!el) return;
-    el.classList.remove("just-updated");
-    void el.offsetWidth; // Force CSS reflow
-    el.classList.add("just-updated");
-  }
+  updateShares(CG.bootstrap.counts);
 
   function updateCounts(counts) {
     if (!counts) return;
-
-    const countMap = {
+    updateShares(counts);
+    const map = {
       "kpi-total": counts.total,
       "kpi-today": counts.today !== undefined ? counts.today : 0,
       "kpi-garbage": counts.littering,
@@ -445,683 +563,262 @@
       "kpi-highrisk": counts.high_risk,
       "nav-violations-count": counts.total,
       "notif-badge": counts.high_risk,
+      "notif-pop-total": `${counts.high_risk} total`,
       "live-stat-events": counts.total,
       "live-stat-risk": counts.high_risk,
     };
-
-    Object.entries(countMap).forEach(([id, val]) => {
+    Object.entries(map).forEach(([id, val]) => {
       const el = document.getElementById(id);
       if (el && el.textContent !== String(val)) {
         el.textContent = val;
-        flashHighlight(el.closest(".stat-card") || el);
+        const card = el.closest(".stat-card");
+        if (card) {
+          card.classList.remove("just-updated");
+          void card.offsetWidth;
+          card.classList.add("just-updated");
+        }
       }
     });
   }
 
-  function updateLiveStatus(cameraRunning) {
-    // 1. Header status indicator
-    const headerPill = document.getElementById("header-status-pill");
-    const headerText = document.getElementById("header-status-text");
-    if (headerPill) {
-      headerPill.classList.toggle("is-live", cameraRunning);
-      headerPill.classList.toggle("is-offline", !cameraRunning);
-    }
-    if (headerText) {
-      headerText.textContent = cameraRunning ? "SYSTEM ONLINE" : "SYSTEM OFFLINE";
+  function syncRecentIncidentListsFromTable() {
+    const tbody = document.querySelector("#violations-table tbody");
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll("tr.table-row-incident"));
+    const buildHtml = (subset, pillFull) =>
+      subset
+        .map((r) => {
+          const cat = r.dataset.category || "trespassing";
+          const viol = r.dataset.violation || "";
+          const cam = r.dataset.cameraName ? ` · ${r.dataset.cameraName}` : "";
+          const ts = r.dataset.timestamp || "";
+          const idStr = String(r.dataset.id || "").padStart(4, "0");
+          const risk = Number(r.dataset.risk || 0);
+          const tier = risk >= 70 ? "high" : risk >= 40 ? "medium" : "low";
+          return `<a class="overview-incident-row" href="#violations" data-review-id="${Number(r.dataset.id)}">
+            <span class="marker-dot marker-${CG.escape(cat)}"></span>
+            <div style="flex:1;min-width:0;">
+              <strong style="display:block;font-size:12.5px;">${CG.escape(viol)}<small style="font-weight:500;color:var(--text-muted);">${CG.escape(cam)}</small></strong>
+              <small class="mono" style="font-size:10.5px;color:var(--text-muted);">${CG.escape(ts)} · #${CG.escape(idStr)}</small>
+            </div>
+            <span class="severity-pill pill-${tier}">${pillFull ? risk + "/100" : risk}</span>
+          </a>`;
+        })
+        .join("");
+
+    const top5 = rows.slice(0, 5);
+    const ovList = document.getElementById("overview-recent-incidents");
+    if (ovList && top5.length) ovList.innerHTML = buildHtml(top5, true);
+
+    const liveFeed = document.getElementById("live-session-feed");
+    if (liveFeed && top5.length) liveFeed.innerHTML = buildHtml(top5, false);
+    const filmstrip = document.getElementById("live-filmstrip");
+    if (filmstrip) {
+      filmstrip.querySelectorAll(".filmstrip-thumb,span:not(:first-child)").forEach(node => node.remove());
+      rows.filter(r => r.dataset.inspectorSrc).slice(0, 8).forEach(r => {
+        const trigger = r.querySelector("[data-fullsrc]");
+        if (!trigger) return;
+        const frame = document.createElement("button");
+        frame.type = "button";
+        frame.className = "filmstrip-thumb evidence-dossier-card";
+        Object.assign(frame.dataset, trigger.dataset);
+        const img = new Image();
+        img.loading = "lazy";
+        img.alt = trigger.dataset.caption;
+        img.src = trigger.dataset.fullsrc;
+        frame.append(img);
+        filmstrip.append(frame);
+      });
     }
 
-    // 2. Sidebar stream status
-    const sidebarStatus = document.getElementById("sidebar-camera-status");
-    const sidebarDot = document.querySelector(".meta-stream-dot");
-    if (sidebarStatus) {
-      sidebarStatus.textContent = cameraRunning ? "LIVE STREAMING" : "SYSTEM OFFLINE";
+    const hrRows = rows.filter((r) => Number(r.dataset.risk || 0) >= 70).slice(0, 5);
+    const notifList = document.getElementById("notif-pop-list");
+    if (notifList) {
+      if (!hrRows.length) {
+        notifList.innerHTML = '<div class="notif-pop-empty">No high-risk alerts recorded yet.</div>';
+      } else {
+        notifList.innerHTML = hrRows
+          .map((r) => {
+            const cat = r.dataset.category || "trespassing";
+            const viol = r.dataset.violation || "";
+            const cam = r.dataset.cameraName ? ` · ${r.dataset.cameraName}` : "";
+            const ts = r.dataset.timestamp || "";
+            const idStr = String(r.dataset.id || "").padStart(4, "0");
+            const risk = Number(r.dataset.risk || 0);
+            return `<button class="notif-pop-item" type="button" data-notif-event-id="${CG.escape(r.dataset.id)}">
+              <span class="marker-dot marker-${CG.escape(cat)}"></span>
+              <div style="flex:1;min-width:0;">
+                <strong style="display:block;font-size:12.5px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${CG.escape(viol)}${CG.escape(cam)}</strong>
+                <small class="mono" style="font-size:10.5px;color:var(--text-muted);">${CG.escape(ts)} · #${CG.escape(idStr)}</small>
+              </div>
+              <span class="severity-pill pill-high">${risk}</span>
+            </button>`;
+          })
+          .join("");
+      }
     }
-    if (sidebarDot) {
-      sidebarDot.classList.toggle("live", cameraRunning);
-      sidebarDot.classList.toggle("offline", !cameraRunning);
-    }
-
-    // 3. Sidebar nav pill
-    const navLivePill = document.getElementById("nav-live-pill");
-    if (navLivePill) {
-      navLivePill.textContent = cameraRunning ? "REC" : "IDLE";
-      navLivePill.className = `nav-pill ${cameraRunning ? "pill-online" : "pill-offline"}`;
-    }
-
-    // 4. CCTV HUD top telemetry
-    const hudCamStatus = document.getElementById("hud-cam-status");
-    const hudDot = document.querySelector(".hud-dot");
-    if (hudCamStatus) {
-      hudCamStatus.textContent = cameraRunning ? "CAMERA 01 · STREAMING 30 FPS" : "CAMERA 01 · SIGNAL DISCONNECTED";
-    }
-    if (hudDot) {
-      hudDot.classList.toggle("hud-green", cameraRunning);
-      hudDot.classList.toggle("hud-red", !cameraRunning);
-    }
-
-    // 5. Controls telemetry tags
-    const metaCamera = document.getElementById("meta-camera");
-    const metaDetection = document.getElementById("meta-detection");
-    if (metaCamera) {
-      metaCamera.textContent = cameraRunning ? "ONLINE" : "OFFLINE";
-      metaCamera.className = `tag-val ${cameraRunning ? "val-online" : "val-offline"}`;
-    }
-    if (metaDetection) {
-      metaDetection.textContent = cameraRunning ? "PROCESSING" : "STANDBY";
-      metaDetection.className = `tag-val ${cameraRunning ? "val-online" : "val-offline"}`;
-    }
-
-    const overviewDot = document.querySelector(".health-state-dot");
-    const overviewTitle = document.getElementById("overview-health-title");
-    const overviewDetail = document.getElementById("overview-health-detail");
-    const overviewCamera = document.getElementById("overview-camera-state");
-    const overviewVerification = document.getElementById("overview-verification-state");
-    if (overviewDot) {
-      overviewDot.classList.toggle("online", cameraRunning);
-      overviewDot.classList.toggle("offline", !cameraRunning);
-    }
-    if (overviewTitle) overviewTitle.textContent = cameraRunning
-      ? "Camera and verification online"
-      : "Camera ready to start";
-    if (overviewDetail) overviewDetail.textContent = cameraRunning
-      ? (window.__INITIAL_SOURCE_LABEL__ || "Active camera source")
-      : "No active camera source";
-    if (overviewCamera) overviewCamera.textContent = cameraRunning ? "ONLINE" : "OFFLINE";
-    if (overviewVerification) overviewVerification.textContent = cameraRunning ? "ACTIVE" : "STANDBY";
   }
 
-  /* ==========================================================
-     7. Toast Notification Dispatch
-     ========================================================== */
+  document.addEventListener("click", (e) => {
+    const review = e.target.closest("[data-review-id]");
+    if (review) {
+      e.preventDefault();
+      const rows = Array.from(document.querySelectorAll("tr.table-row-incident")).sort((a,b) => Number(b.dataset.id) - Number(a.dataset.id));
+      const selected = rows.find(row => row.dataset.id === review.dataset.reviewId);
+      if (selected) openInspectorForRow(selected, rows);
+      return;
+    }
+    const notifItem = e.target.closest("[data-notif-event-id]");
+    if (!notifItem) return;
+    const targetId = notifItem.getAttribute("data-notif-event-id");
+    const pop = document.getElementById("notif-popover");
+    if (pop) pop.classList.remove("open");
+    document.getElementById("notif-bell").setAttribute("aria-expanded", "false");
+    CG.drillToViolations("all");
+    const row = document.querySelector(`tr.table-row-incident[data-id="${targetId}"]`);
+    if (row) openInspectorForRow(row);
+  });
 
-  function riskTierClass(risk) {
-    // Severity bands match the existing risk distribution: low < 40,
-    // medium 40-69, and high >= 70.
-    if (risk >= 70) return "risk-high";
-    if (risk >= 40) return "risk-medium";
-    return "risk-low";
+  function updateGlobalLiveChrome(data) {
+    const running = !!data.camera_running;
+    const streamStatus = data.stream_status || (running ? "LIVE" : "OFFLINE");
+
+    const hdrPill = document.getElementById("header-status-pill");
+    const hdrDot = document.getElementById("header-status-dot");
+    const hdrText = document.getElementById("header-status-text");
+    if (hdrPill && !(CG.wallOnlineCount > 0)) {
+      hdrPill.className = "header-status-pill " + (streamStatus === "RECONNECTING" ? "is-reconnecting" : streamStatus === "ERROR" ? "is-error" : running ? "is-live" : "is-offline");
+    }
+    if (hdrDot && !(CG.wallOnlineCount > 0)) {
+      hdrDot.className = "status-dot " + (streamStatus === "RECONNECTING" ? "is-reconnecting" : streamStatus === "ERROR" ? "is-error" : running ? "is-live" : "");
+    }
+    if (hdrText && !(CG.wallOnlineCount > 0)) {
+      hdrText.textContent = running ? (streamStatus === "LIVE" ? "ONLINE" : streamStatus) : "STANDBY";
+    }
+
+    const navPill = document.getElementById("nav-live-pill");
+    if (navPill) {
+      navPill.textContent = running && streamStatus === "LIVE" ? "LIVE" : "IDLE";
+      navPill.className = "nav-badge " + (running && streamStatus === "LIVE" ? "is-live" : "");
+    }
+
+    const stepper = document.getElementById("pipeline-stepper");
+    const banner = document.getElementById("sys-overall-banner");
+    const active = !!data.tracking_active && running && streamStatus === "LIVE";
+    banner.className = "callout " + (!data.models_loaded ? "callout-error" : active ? "callout-success" : "callout-info");
+    banner.querySelector("div").textContent = !data.models_loaded ? "Detection models unavailable. Check the model files." :
+      active ? "AI monitoring is active on " + data.source_label + "." :
+      running ? data.source_label + " · " + streamStatus + ". AI monitoring is on standby." :
+      "Models ready. Start monitoring from the camera wall or Live Surveillance.";
+    if (stepper) {
+      const lis = stepper.querySelectorAll("li");
+      if (lis.length === 7) {
+        lis[0].classList.toggle("is-complete", running);
+        lis[1].classList.toggle("is-complete", active);
+        lis[2].classList.toggle("is-complete", active);
+        lis[3].classList.toggle("is-complete", active && data.zones_configured);
+        const hasEv = active && !!data.active_event && data.active_event.camera_id === data.monitored_camera_id;
+        lis[4].classList.toggle("is-complete", hasEv);
+        lis[5].classList.toggle("is-complete", hasEv);
+        lis[6].classList.toggle("is-complete", hasEv && !!data.active_event.evidence);
+      }
+    }
+
+    if (typeof CG.updateSourceTelemetry === "function") CG.updateSourceTelemetry(data);
   }
-
-  function showToast(event) {
-    const stack = document.getElementById("toast-stack");
-    if (!stack || !event) return;
-
-    const toast = document.createElement("div");
-    toast.className = `toast ${riskTierClass(event.risk || 0)}`;
-
-    const confidencePct = Math.round((event.confidence || 0) * 100);
-    const associationLine = (event.association !== undefined && event.association !== null)
-      ? `Object Distance: <b>${Math.round(event.association * 100)}%</b><br>`
-      : "";
-
-    const evidenceFilename = event.evidence
-      ? event.evidence.replace(/\\/g, "/").split("/").pop()
-      : null;
-    const evidenceUrl = event.evidence_url || (evidenceFilename ? `/evidence/${event.category || "garbage"}/${evidenceFilename}` : "");
-
-    toast.innerHTML = `
-      <div class="toast-head">
-        <div class="toast-title">🚨 ${event.violation || "VIOLATION"} VERIFIED</div>
-        <button class="toast-close" aria-label="Dismiss">&times;</button>
-      </div>
-      <div class="toast-body">
-        Confidence: <b>${confidencePct}%</b><br>
-        ${associationLine}
-        Persistence: <b>${event.persistence || 1} frames</b><br>
-        Risk Score: <b>${event.risk || 0}/100</b><br>
-        Timestamp: <b>${event.timestamp || ""}</b>
-      </div>
-      ${evidenceUrl ? `<a class="toast-link" href="${evidenceUrl}" target="_blank" rel="noopener">Inspect Evidence Frame &rarr;</a>` : ""}
-    `;
-
-    stack.appendChild(toast);
-
-    toast.querySelector(".toast-close").addEventListener("click", () => toast.remove());
-
-    setTimeout(() => {
-      if (toast.parentElement) toast.remove();
-    }, 10000);
-  }
-
-  /* ==========================================================
-     8. Reactive Fragment Swapping (/api/events)
-     ========================================================== */
 
   async function refreshFragments() {
     try {
-      const res = await fetch("/api/events");
+      const res = await CG.csrfFetch("/api/events");
       if (!res.ok) return;
       const data = await res.json();
 
-      // 1. Active Incident Partial
-      const incidentBodyWrap = document.getElementById("incident-body-wrap");
-      if (incidentBodyWrap && data.active_event_html) {
-        incidentBodyWrap.innerHTML = data.active_event_html;
-        flashHighlight(incidentBodyWrap.closest(".active-incident-panel") || incidentBodyWrap);
-      }
+      const incWrap = document.getElementById("incident-body-wrap");
+      const ovIncWrap = document.getElementById("overview-active-event-wrap");
+      if (incWrap && data.active_event_html) incWrap.innerHTML = data.active_event_html;
+      if (ovIncWrap && data.active_event_html) ovIncWrap.innerHTML = data.active_event_html;
 
-      // 2. Violations Table Partial
       const tableWrap = document.getElementById("violations-table-wrap");
       if (tableWrap && data.violations_table_html) {
         tableWrap.innerHTML = data.violations_table_html;
+        CG.updateCameraCounts?.();
         applyTableFilters();
-        flashHighlight(tableWrap);
+        syncRecentIncidentListsFromTable();
+        sortTable(sortState.key, sortState.asc);
       }
 
-      // 3. Evidence Gallery Partial
       const gallery = document.getElementById("evidence-gallery");
       if (gallery && data.evidence_gallery_html) {
         gallery.innerHTML = data.evidence_gallery_html;
-        makeEvidenceAccessible();
-        flashHighlight(gallery);
+        applyEvidenceControls();
       }
 
-      // 4. System Diagnostics Partial
-      const statusGrid = document.getElementById("system-status-grid");
-      if (statusGrid && data.system_status_html) {
-        statusGrid.innerHTML = data.system_status_html;
+      const sysGrid = document.getElementById("system-status-grid");
+      if (sysGrid && data.system_status_html) {
+        sysGrid.innerHTML = data.system_status_html;
       }
 
-      // 5. Counts & Chart.js Re-rendering
-      if (data.counts) {
-        updateCounts(data.counts);
-        const rd = data.risk_distribution || { low: 0, medium: 0, high: 0 };
-        renderCharts(
-          data.counts.littering,
-          data.counts.trespassing,
-          data.counts.noparking,
-          rd.low,
-          rd.medium,
-          rd.high
-        );
+      if (data.counts && typeof CG.renderAnalytics === "function") {
+        CG.renderAnalytics(data.counts, data.risk_distribution, data.analytics);
       }
+      return true;
     } catch (err) {
       console.warn("Fragment refresh skipped:", err);
     }
   }
 
-  async function fetchAndToastLatestEvent() {
-    try {
-      const res = await fetch("/api/latest-event");
-      if (!res.ok) return;
-      const event = await res.json();
-      if (event && event.id) {
-        showToast(event);
-      }
-    } catch (err) {
-      console.warn("Toast dispatch skipped:", err);
-    }
-  }
-
-  /* ==========================================================
-     9. Heartbeat Polling Loop (/api/status)
-     ========================================================== */
-
+  let polling = false;
+  let systemSignature = "";
   async function pollStatus() {
+    if (!sections.size || document.hidden || polling) return;
+    polling = true;
+    const warning = document.getElementById("sync-warning");
     try {
-      const res = await fetch("/api/status");
-      if (!res.ok) return;
+      const res = await CG.csrfFetch("/api/status");
+      if (!res.ok) throw new Error("Status unavailable");
       const data = await res.json();
-
+      warning.classList.add("hidden");
+      const date = data.timestamp?.slice(0, 10);
+      if (date && date !== serverDate) {
+        serverDate = date;
+        applyTableFilters();
+      }
+      document.getElementById("footer-updated").textContent = "Updated " + new Date().toLocaleTimeString();
       updateCounts(data.counts);
-      updateLiveStatus(data.camera_running);
-      if (typeof window.updateSourceStatus === "function") window.updateSourceStatus(data);
+      updateGlobalLiveChrome(data);
 
+      const signature = JSON.stringify([data.source_label, data.stream_status, data.tracking_active,
+        data.models_loaded, data.logging_active, data.evidence_storage_active]);
+      if (document.querySelector("#system.active") && systemSignature !== signature) {
+        const response = await CG.csrfFetch("/api/events");
+        if (!response.ok) throw new Error("Diagnostics unavailable");
+        document.getElementById("system-status-grid").innerHTML = (await response.json()).system_status_html;
+        systemSignature = signature;
+      }
       if (data.last_event_id && data.last_event_id !== lastSeenEventId) {
+        if (!await refreshFragments()) throw new Error("Recent incidents unavailable");
         lastSeenEventId = data.last_event_id;
-        await refreshFragments();
-        await fetchAndToastLatestEvent();
+        const evRes = await CG.csrfFetch("/api/latest-event");
+        if (evRes.ok) {
+          const ev = await evRes.json();
+          if (ev && ev.id) {
+            CG.showToast(ev);
+            if (typeof CG.handleWallViolation === "function") {
+              CG.handleWallViolation(ev);
+            }
+          }
+        }
       }
     } catch (err) {
-      console.warn("Status poll error:", err);
+      warning.classList.remove("hidden");
+    } finally {
+      polling = false;
     }
   }
 
-  /* ==========================================================
-     10. Perspective-Aware Zone Calibration Canvas
-     ========================================================== */
-
-  (function initZoneEditor() {
-    const snapshotImg = document.getElementById("zone-snapshot");
-    const canvas = document.getElementById("zone-canvas");
-    if (!snapshotImg || !canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    const statusEl = document.getElementById("zone-editor-status");
-
-    const zonePoints = {
-      trespass_zone: (window.__INITIAL_ZONES__ && window.__INITIAL_ZONES__.trespass_zone) || [],
-      no_parking_zone: (window.__INITIAL_ZONES__ && window.__INITIAL_ZONES__.no_parking_zone) || [],
-    };
-
-    let activeZone = "trespass_zone";
-    let snapshotReady = false;
-
-    const zoneColors = {
-      trespass_zone: "rgba(244, 63, 94, 0.9)",
-      no_parking_zone: "rgba(59, 130, 246, 0.9)",
-    };
-    const zoneFill = {
-      trespass_zone: "rgba(244, 63, 94, 0.2)",
-      no_parking_zone: "rgba(59, 130, 246, 0.2)",
-    };
-
-    function sizeCanvasToImage() {
-      if (!snapshotImg.naturalWidth || !snapshotImg.naturalHeight) return;
-      canvas.width = snapshotImg.naturalWidth;
-      canvas.height = snapshotImg.naturalHeight;
-      canvas.style.width = snapshotImg.clientWidth + "px";
-      canvas.style.height = snapshotImg.clientHeight + "px";
-      snapshotReady = true;
-      redraw();
-    }
-
-    function redraw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ["trespass_zone", "no_parking_zone"].forEach((zoneKey) => {
-        const pts = zonePoints[zoneKey];
-        if (!pts || pts.length === 0) return;
-
-        ctx.beginPath();
-        pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-        if (pts.length >= 3) ctx.closePath();
-
-        ctx.strokeStyle = zoneColors[zoneKey];
-        ctx.lineWidth = Math.max(2, canvas.width / 240);
-        ctx.stroke();
-
-        if (pts.length >= 3) {
-          ctx.fillStyle = zoneFill[zoneKey];
-          ctx.fill();
-        }
-
-        pts.forEach(([x, y]) => {
-          ctx.beginPath();
-          ctx.arc(x, y, Math.max(3, canvas.width / 160), 0, Math.PI * 2);
-          ctx.fillStyle = zoneColors[zoneKey];
-          ctx.fill();
-        });
-      });
-    }
-
-    function setStatus(msg, isError) {
-      if (!statusEl) return;
-      statusEl.textContent = msg;
-      statusEl.style.color = isError ? "var(--trespass)" : "var(--online)";
-    }
-
-    window.addEventListener("resize", () => {
-      if (snapshotReady) sizeCanvasToImage();
-    });
-
-    canvas.addEventListener("click", (e) => {
-      if (!snapshotReady) {
-        setStatus("Camera snapshot is unavailable. Start the camera and refresh.", true);
-        return;
-      }
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      const x = Math.max(0, Math.min(canvas.width - 1, Math.round((e.clientX - rect.left) * scaleX)));
-      const y = Math.max(0, Math.min(canvas.height - 1, Math.round((e.clientY - rect.top) * scaleY)));
-
-      zonePoints[activeZone].push([x, y]);
-      redraw();
-      setStatus(`Added vertex (${x}, ${y}). Total: ${zonePoints[activeZone].length} point(s).`);
-    });
-
-    const btnTrespass = document.getElementById("zone-toggle-trespass");
-    const btnNoParking = document.getElementById("zone-toggle-noparking");
-    const btnUndo = document.getElementById("zone-undo");
-    const btnClear = document.getElementById("zone-clear");
-    const btnRefresh = document.getElementById("zone-refresh");
-    const btnSave = document.getElementById("zone-save");
-
-    if (btnTrespass) {
-      btnTrespass.addEventListener("click", () => {
-        activeZone = "trespass_zone";
-        btnTrespass.classList.add("active");
-        if (btnNoParking) btnNoParking.classList.remove("active");
-        setStatus("Active zone set to: Trespass Restricted Area");
-      });
-    }
-
-    if (btnNoParking) {
-      btnNoParking.addEventListener("click", () => {
-        activeZone = "no_parking_zone";
-        btnNoParking.classList.add("active");
-        if (btnTrespass) btnTrespass.classList.remove("active");
-        setStatus("Active zone set to: No Parking Enforcement Zone");
-      });
-    }
-
-    if (btnUndo) {
-      btnUndo.addEventListener("click", () => {
-        if (zonePoints[activeZone].length > 0) {
-          zonePoints[activeZone].pop();
-          redraw();
-          setStatus(`Undid last point. ${zonePoints[activeZone].length} remaining.`);
-        }
-      });
-    }
-
-    if (btnClear) {
-      btnClear.addEventListener("click", () => {
-        zonePoints[activeZone] = [];
-        redraw();
-        setStatus(`Cleared points for ${activeZone === "trespass_zone" ? "Trespass" : "No Parking"} zone.`);
-      });
-    }
-
-    async function loadSnapshot(statusMessage) {
-      setStatus(statusMessage);
-      snapshotReady = false;
-      try {
-        const res = await fetch("/api/snapshot?ts=" + Date.now(), { cache: "no-store" });
-        if (!res.ok || res.headers.get("X-Camera-Frame") !== "available") {
-          throw new Error("Camera frame unavailable");
-        }
-        const blob = await res.blob();
-        if (!blob.size || !blob.type.startsWith("image/")) throw new Error("Invalid snapshot");
-        const nextUrl = URL.createObjectURL(blob);
-        snapshotImg.onload = () => {
-          URL.revokeObjectURL(nextUrl);
-          sizeCanvasToImage();
-          setStatus("Camera snapshot loaded.");
-        };
-        snapshotImg.src = nextUrl;
-      } catch (err) {
-        setStatus("Snapshot unavailable. Start the camera and try again.", true);
-      }
-    }
-
-    if (btnRefresh) {
-      btnRefresh.addEventListener("click", () => loadSnapshot("Requesting a fresh camera snapshot..."));
-    }
-
-    loadSnapshot("Loading the current camera snapshot...");
-
-    if (btnSave) {
-      btnSave.addEventListener("click", async () => {
-        if (zonePoints[activeZone].length < 3) {
-          setStatus("A valid polygon requires at least 3 points.", true);
-          return;
-        }
-        if (!snapshotReady) {
-          setStatus("Load a valid camera snapshot before saving polygon geometry.", true);
-          return;
-        }
-
-        try {
-          const res = await fetch("/api/zones", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ [activeZone]: zonePoints[activeZone] }),
-          });
-          const data = await res.json();
-
-          if (data.ok) {
-            setStatus(`Successfully persisted ${activeZone === "trespass_zone" ? "Trespass" : "No Parking"} zone geometry.`);
-          } else {
-            setStatus((data.errors && data.errors.join("; ")) || "Failed to save polygon.", true);
-          }
-        } catch (err) {
-          setStatus("Could not connect to server to persist polygon.", true);
-        }
-      });
-    }
-  })();
-
-
-  // ============================================================
-  // VIDEO SOURCE SELECTOR — Multi-Source Panel Logic
-  // ============================================================
-  (function initSourceSelector() {
-    "use strict";
-
-    // DOM references
-    const tabs          = document.querySelectorAll(".source-tab");
-    const panels        = document.querySelectorAll(".source-input-panel");
-    const btnStart      = document.getElementById("btn-source-start");
-    const btnStop       = document.getElementById("btn-source-stop");
-    const presetSelect  = document.getElementById("stream-preset-select");
-    const streamUrlInp  = document.getElementById("stream-url-input");
-    const filePathInp   = document.getElementById("file-path-input");
-    const connLabel     = document.getElementById("conn-label");
-    const connStatus    = document.getElementById("source-conn-status");
-    const statusPill    = document.getElementById("source-status-pill");
-    const presetNotes   = document.getElementById("stream-preset-notes");
-
-    // If the source selector panel is not in the DOM (template variation), bail.
-    if (!btnStart || !btnStop) return;
-
-    // ── Active tab tracking ──────────────────────────────────
-    let activeSource = (window.__INITIAL_SOURCE_TYPE__ || "webcam");
-
-    function showTab(type) {
-      activeSource = type;
-      tabs.forEach(t => {
-        t.classList.toggle("active", t.dataset.source === type);
-      });
-      panels.forEach(p => {
-        const match = p.id === "panel-" + type;
-        p.classList.toggle("hidden", !match);
-      });
-    }
-
-    tabs.forEach(tab => {
-      tab.addEventListener("click", () => showTab(tab.dataset.source));
-    });
-
-    // Initialise to server-rendered source type
-    showTab(activeSource);
-
-    // ── Load camera presets from /api/cameras ────────────────
-    function loadPresets() {
-      if (!presetSelect) return;
-      fetch("/api/cameras")
-        .then(r => r.json())
-        .then(data => {
-          presetSelect.innerHTML = "";
-          const cameras = data.cameras || [];
-          cameras.forEach(cam => {
-            const opt = document.createElement("option");
-            opt.value      = cam.url || "";
-            opt.textContent = cam.name || cam.id || "Camera";
-            opt.dataset.fpsCap = cam.fps_cap || 10;
-            opt.dataset.notes  = cam.notes  || cam.description || "";
-            if (!cam.url) {
-              opt.dataset.custom = "true";
-              opt.textContent += " (Custom URL)";
-            }
-            presetSelect.appendChild(opt);
-          });
-          // Add a blank custom entry at the end
-          const customOpt = document.createElement("option");
-          customOpt.value = "";
-          customOpt.textContent = "— Custom URL —";
-          customOpt.dataset.custom = "true";
-          presetSelect.appendChild(customOpt);
-        })
-        .catch(() => {
-          if (presetSelect) presetSelect.innerHTML = "<option value=''>— Could not load presets —</option>";
-        });
-    }
-
-    // ── Preset selection: auto-fill URL field ────────────────
-    if (presetSelect) {
-      presetSelect.addEventListener("change", () => {
-        const opt = presetSelect.options[presetSelect.selectedIndex];
-        if (!opt) return;
-        if (streamUrlInp) {
-          streamUrlInp.value = opt.value || "";
-          if (!opt.value) streamUrlInp.focus();
-        }
-        if (presetNotes) {
-          presetNotes.textContent = opt.dataset.notes || "";
-        }
-      });
-    }
-
-    loadPresets();
-
-    // ── UI state helper ──────────────────────────────────────
-    function setUIState(running, label, dotClass) {
-      dotClass = dotClass || (running ? "conn-live" : "conn-idle");
-      if (btnStart) btnStart.disabled = running;
-      if (btnStop)  btnStop.disabled  = !running;
-
-      if (connStatus) {
-        const dot = connStatus.querySelector(".conn-dot");
-        if (dot) {
-          dot.className = "conn-dot " + dotClass;
-        }
-      }
-      if (connLabel) {
-        connLabel.textContent = label;
-      }
-      if (statusPill) {
-        const dot = statusPill.querySelector(".pill-dot");
-        if (dot) {
-          dot.className = "pill-dot " + (running ? "pill-dot-live" : "pill-dot-idle");
-        }
-        const txt = statusPill.childNodes[statusPill.childNodes.length - 1];
-        if (txt && txt.nodeType === Node.TEXT_NODE) {
-          txt.textContent = running ? (" " + label) : " NOT CONNECTED";
-        } else {
-          // fallback: set pill innerHTML
-          statusPill.innerHTML = running
-            ? '<span class="pill-dot pill-dot-live"></span> ' + label
-            : '<span class="pill-dot pill-dot-idle"></span> NOT CONNECTED';
-        }
-      }
-    }
-
-    // ── START button ─────────────────────────────────────────
-    if (btnStart) {
-      btnStart.addEventListener("click", async () => {
-        let sourceType = activeSource;
-        let sourceUrl  = "";
-        let cameraName = "";
-        let fpsCap     = 10;
-
-        if (sourceType === "file") {
-          sourceUrl  = filePathInp ? filePathInp.value.trim() : "";
-          cameraName = "Local Video";
-          fpsCap     = 30;
-          if (!sourceUrl) {
-            alert("Please enter a local video file path.");
-            return;
-          }
-        } else if (sourceType === "stream") {
-          sourceUrl = streamUrlInp ? streamUrlInp.value.trim() : "";
-          if (!sourceUrl && presetSelect) {
-            sourceUrl = presetSelect.value;
-          }
-          if (!sourceUrl) {
-            alert("Please enter or select a stream URL.");
-            return;
-          }
-          const selOpt = presetSelect && presetSelect.options[presetSelect.selectedIndex];
-          cameraName = (selOpt && selOpt.textContent && !selOpt.dataset.custom)
-            ? selOpt.textContent.trim()
-            : "Public CCTV";
-          fpsCap = (selOpt && selOpt.dataset.fpsCap) ? parseInt(selOpt.dataset.fpsCap, 10) : 10;
-        } else {
-          // webcam
-          sourceType = "webcam";
-          cameraName = "Laptop Camera";
-          fpsCap     = 30;
-        }
-
-        // Disable button while connecting
-        btnStart.disabled = true;
-        setUIState(false, "Connecting…", "conn-connecting");
-
-        try {
-          const params = new URLSearchParams({
-            source_type:  sourceType,
-            source_url:   sourceUrl,
-            camera_name:  cameraName,
-            fps_cap:      fpsCap,
-          });
-          const res  = await fetch("/start?" + params.toString(), { headers: { "Accept": "application/json" } });
-          const data = await res.json().catch(() => ({ ok: false }));
-
-          if (res.ok && data.ok !== false) {
-            setUIState(true, cameraName + " — LIVE", "conn-live");
-          } else {
-            const errMsg = (data && data.error) ? data.error : "Failed to start source.";
-            setUIState(false, errMsg, "conn-error");
-            btnStart.disabled = false;
-          }
-        } catch (err) {
-          setUIState(false, "Connection error", "conn-error");
-          btnStart.disabled = false;
-        }
-      });
-    }
-
-    // ── STOP button ──────────────────────────────────────────
-    if (btnStop) {
-      btnStop.addEventListener("click", async () => {
-        btnStop.disabled = true;
-        try {
-          await fetch("/stop", { headers: { "Accept": "application/json" } });
-        } catch (_) {}
-        setUIState(false, "Not connected", "conn-idle");
-        btnStart.disabled = false;
-      });
-    }
-
-    // ── Intercept legacy anchor Start/Stop to avoid page reload ─
-    const legacyStart = document.getElementById("btn-start-stream");
-    const legacyStop  = document.getElementById("btn-stop-stream");
-    if (legacyStart) {
-      legacyStart.addEventListener("click", e => {
-        e.preventDefault();
-        if (btnStart && !btnStart.disabled) btnStart.click();
-        else {
-          // fallback: navigate
-          window.location.href = legacyStart.href;
-        }
-      });
-    }
-    if (legacyStop) {
-      legacyStop.addEventListener("click", e => {
-        e.preventDefault();
-        if (btnStop && !btnStop.disabled) btnStop.click();
-        else {
-          window.location.href = legacyStop.href;
-        }
-      });
-    }
-
-    // ── Heartbeat integration: update source status ──────────
-    // Hook into the existing pollStatus() by patching updateLiveStatus
-    const _origUpdateLiveStatus = window.updateLiveStatus;
-    window.updateSourceStatus = function(statusData) {
-      if (!statusData) return;
-      const running     = !!statusData.camera_running;
-      const streamStat  = statusData.stream_status || (running ? "LIVE" : "OFFLINE");
-      const label       = statusData.source_label  || (running ? "Camera" : "Not connected");
-      let dotClass      = "conn-idle";
-
-      if (streamStat === "LIVE")          dotClass = "conn-live";
-      else if (streamStat === "CONNECTING" || streamStat === "RECONNECTING") dotClass = "conn-connecting";
-      else if (streamStat === "ERROR")    dotClass = "conn-error";
-
-      setUIState(running, running ? label + " — " + streamStat : "Not connected", dotClass);
-
-      // Sync active tab to actual running source
-      if (running && statusData.source_type) {
-        showTab(statusData.source_type);
-      }
-    };
-
-  })(); // end initSourceSelector
-
-  // Kick off heartbeat polling loop
-  setInterval(pollStatus, POLL_INTERVAL_MS);
+  if (sections.size) {
+    pollStatus();
+    document.addEventListener("visibilitychange", pollStatus);
+    setInterval(pollStatus, POLL_MS);
+  }
 })();

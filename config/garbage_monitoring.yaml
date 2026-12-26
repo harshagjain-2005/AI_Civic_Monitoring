@@ -1,0 +1,23 @@
+# normalized polygons. Empty monitored_zones forces observation only.
+mode: shadow
+device: auto
+half: false
+detection_floor: 0.10
+high_threshold: 0.25
+new_track_threshold: 0.45
+maximum_observation_gap_seconds: 0.75
+background_warmup_seconds: 10
+minimum_interaction_seconds: 0.4
+minimum_persistence_seconds: 3
+retrieval_grace_seconds: 8
+candidate_expiry_seconds: 30
+enable_scene_change: true
+enable_selective_pose: true
+pre_event_seconds: 6
+post_event_seconds: 10
+buffer_limit_mb: 64
+retention_days: 7
+continuous_cameras: []
+# Opt in by camera ID after budgeting source decoding and bandwidth.
+native_cameras: []
+cameras: {}

@@ -1,0 +1,270 @@
+{
+  "1": {
+    "trespassing_all": {
+      "tp_fp_fn": [
+        3,
+        0,
+        3
+      ],
+      "matches_frame_id_delay_edge": [
+        [
+          62,
+          "gt_jogja_tr_01",
+          2.4822,
+          11.48
+        ],
+        [
+          798,
+          "gt_jogja_tr_06",
+          3.9484,
+          11.54
+        ],
+        [
+          1027,
+          "gt_jogja_tr_05",
+          2.5165,
+          59.63
+        ]
+      ],
+      "missed": [
+        "gt_jogja_tr_02",
+        "gt_jogja_tr_03",
+        "gt_jogja_tr_04"
+      ],
+      "f1": 0.6666666666666666
+    },
+    "trespassing_person": {
+      "tp_fp_fn": [
+        3,
+        0,
+        1
+      ],
+      "matches_frame_id_delay_edge": [
+        [
+          62,
+          "gt_jogja_tr_01",
+          2.4822,
+          11.48
+        ],
+        [
+          798,
+          "gt_jogja_tr_06",
+          3.9484,
+          11.54
+        ],
+        [
+          1027,
+          "gt_jogja_tr_05",
+          2.5165,
+          59.63
+        ]
+      ],
+      "missed": [
+        "gt_jogja_tr_04"
+      ],
+      "f1": 0.8571428571428571
+    },
+    "noparking_all": {
+      "tp_fp_fn": [
+        1,
+        0,
+        2
+      ],
+      "matches_frame_id_delay_edge": [
+        [
+          427,
+          "gt_jogja_np_01",
+          10.8952,
+          3.52
+        ]
+      ],
+      "missed": [
+        "gt_jogja_np_02",
+        "gt_jogja_np_03"
+      ],
+      "f1": 0.5
+    },
+    "car_center_window_ids": {
+      "19": [
+        238,
+        239,
+        2
+      ],
+      "35": [
+        302,
+        901,
+        541
+      ]
+    },
+    "label_counts": {
+      "person": 1128,
+      "car": 1888,
+      "waste": 5,
+      "truck": 1,
+      "bus": 45
+    },
+    "motorcycle_in_parking_region": 0,
+    "waste": [
+      [
+        47,
+        "waste",
+        2,
+        [
+          975,
+          510,
+          1273,
+          680
+        ],
+        0.8285
+      ],
+      [
+        48,
+        "waste",
+        2,
+        [
+          983,
+          516,
+          1271,
+          681
+        ],
+        0.7351
+      ],
+      [
+        794,
+        "waste",
+        5,
+        [
+          926,
+          327,
+          1162,
+          434
+        ],
+        0.6145
+      ],
+      [
+        798,
+        "waste",
+        5,
+        [
+          939,
+          327,
+          1142,
+          419
+        ],
+        0.7568
+      ],
+      [
+        799,
+        "waste",
+        5,
+        [
+          937,
+          326,
+          1146,
+          421
+        ],
+        0.7043
+      ]
+    ]
+  },
+  "3": {
+    "trespassing_all": {
+      "tp_fp_fn": [
+        3,
+        0,
+        3
+      ],
+      "matches_frame_id_delay_edge": [
+        [
+          66,
+          "gt_jogja_tr_01",
+          2.6423,
+          11.72
+        ],
+        [
+          798,
+          "gt_jogja_tr_06",
+          3.9484,
+          11.54
+        ],
+        [
+          1038,
+          "gt_jogja_tr_05",
+          2.9569,
+          81.68
+        ]
+      ],
+      "missed": [
+        "gt_jogja_tr_02",
+        "gt_jogja_tr_03",
+        "gt_jogja_tr_04"
+      ],
+      "f1": 0.6666666666666666
+    },
+    "trespassing_person": {
+      "tp_fp_fn": [
+        3,
+        0,
+        1
+      ],
+      "matches_frame_id_delay_edge": [
+        [
+          66,
+          "gt_jogja_tr_01",
+          2.6423,
+          11.72
+        ],
+        [
+          798,
+          "gt_jogja_tr_06",
+          3.9484,
+          11.54
+        ],
+        [
+          1038,
+          "gt_jogja_tr_05",
+          2.9569,
+          81.68
+        ]
+      ],
+      "missed": [
+        "gt_jogja_tr_04"
+      ],
+      "f1": 0.8571428571428571
+    },
+    "noparking_all": {
+      "tp_fp_fn": [
+        1,
+        0,
+        2
+      ],
+      "matches_frame_id_delay_edge": [
+        [
+          429,
+          "gt_jogja_np_01",
+          10.9753,
+          3.52
+        ]
+      ],
+      "missed": [
+        "gt_jogja_np_02",
+        "gt_jogja_np_03"
+      ],
+      "f1": 0.5
+    },
+    "car_center_window_ids": {
+      "19": [
+        303,
+        900,
+        181
+      ]
+    },
+    "label_counts": {
+      "person": 365,
+      "car": 610,
+      "bus": 10
+    },
+    "motorcycle_in_parking_region": 0,
+    "waste": []
+  }
+}

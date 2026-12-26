@@ -1,0 +1,232 @@
+{% from "_icons.html" import icon %}
+{% set is_admin = (current_user and current_user.role == 'admin') %}
+
+<!-- 6-Tile Commercial Camera Wall -->
+<section class="panel wall-panel" id="camera-wall-root" aria-label="6-Tile Multi-Camera Wall">
+  <div class="wall-toolbar">
+    <div class="wall-title-group">
+      <div id="wall-map" class="wall-map" role="img" aria-label="Camera status">
+        {% for slot in range(6) %}<span></span>{% endfor %}
+      </div>
+      <h2 class="panel-title">Camera wall</h2>
+      <span class="wall-violation-banner hidden" id="wall-violation-banner" role="status" aria-live="polite"></span>
+    </div>
+
+    <div class="wall-controls-group">
+      {% if is_admin %}
+      <button class="btn btn-sm" type="button" id="btn-wall-start-all" title="Start previews on all assigned offline cameras">
+        {{ icon("play", 12) }} <span>Start previews</span>
+      </button>
+      {% endif %}
+      <button class="btn btn-sm" type="button" id="btn-wall-pause-all" title="Pause or resume all live wall tile previews">
+        {{ icon("pause", 12) }} <span>Pause all</span>
+      </button>
+
+      <div class="wall-layout-switch" role="group" aria-label="Wall layout">
+        <button class="layout-btn {{ 'active' if wall_prefs.layout == '3x2' else '' }}" type="button" data-wall-layout="3x2" title="3x2 six-camera grid">{{ icon("grid-six", 15) }}3&times;2</button>
+        <button class="layout-btn {{ 'active' if wall_prefs.layout == '2x2' else '' }}" type="button" data-wall-layout="2x2" title="2x2 quad grid">{{ icon("layout-grid", 15) }}2&times;2</button>
+        <button class="layout-btn {{ 'active' if wall_prefs.layout == 'spotlight' else '' }}" type="button" data-wall-layout="spotlight" title="Spotlight active monitor + 5 preview tiles">{{ icon("spotlight", 15) }}Spotlight</button>
+      </div>
+
+      {% if is_admin %}
+      <button class="btn btn-sm btn-primary" type="button" id="btn-open-cam-registry">
+        {{ icon("plus", 14) }} <span>Manage cameras</span>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="wall-zone-alert hidden" id="wall-zone-warning" role="status" aria-live="polite">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      {{ icon("layers", 14) }}
+      <span id="wall-zone-warning-text">No zones configured — open Zone Configuration</span>
+    </div>
+    {% if is_admin %}
+    <button class="btn btn-sm btn-primary" type="button" id="btn-open-zones-from-wall">Open Zone Configuration</button>
+    {% endif %}
+  </div>
+
+  <!-- Each preview keeps its camera identity and review action outside the footage. -->
+  <div class="wall-grid layout-{{ wall_prefs.layout or '3x2' }}" id="wall-grid">
+    {% for slot_idx in range(6) %}
+    {% set cam_id = wall_prefs.slots[slot_idx] if wall_prefs.slots|length > slot_idx else '' %}
+    <article class="wall-tile" data-slot-index="{{ slot_idx }}" data-camera-id="{{ cam_id }}" draggable="true" tabindex="0" aria-label="Camera tile {{ slot_idx + 1 }}">
+
+        <div class="wall-tile-overlay-top">
+          <div class="wall-tile-pill">
+            <span class="tile-index mono">0{{ slot_idx + 1 }}</span>
+            <select class="select wall-tile-picker" data-role="tile-picker" aria-label="Choose camera for tile {{ slot_idx + 1 }}">
+              <option value="">No camera assigned</option>
+              {% for c in wall_cameras %}
+              <option value="{{ c.id }}" {% if c.id == cam_id %}selected{% endif %}>{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="wall-tile-badges">
+            <span class="wall-mode-badge is-demo hidden" data-role="tile-demo-badge" title="Sample / Local Demo Footage">DEMO</span>
+            <span class="feed-state">
+              <span class="status-dot" data-role="tile-dot"></span>
+              <span class="wall-status-text" data-role="tile-status-text">EMPTY</span>
+            </span>
+          </div>
+        </div>
+
+      <div class="wall-tile-viewport" data-role="tile-viewport">
+        <img class="wall-tile-img hidden" data-role="tile-img" alt="Camera tile stream" draggable="false">
+        <div class="wall-tile-placeholder" data-role="tile-placeholder">
+          <div class="placeholder-icon">{{ icon("video", 24) }}</div>
+          <div class="placeholder-title" data-role="placeholder-title">No camera assigned</div>
+          <div class="placeholder-sub" data-role="placeholder-sub">Select a camera in the controls bar</div>
+          <div class="placeholder-actions" data-role="placeholder-actions"></div>
+        </div>
+
+        <div class="wall-tile-hud-bottom hidden" data-role="tile-hud-bottom">
+          <span class="hud-mini mono" data-role="tile-res"></span>
+          <span class="hud-mini mono" data-role="tile-fps"></span>
+          <span class="hud-mini mono" data-role="tile-ts"></span>
+        </div>
+
+      </div>
+        <footer class="wall-tile-footer">
+          <span class="wall-mode-badge is-preview" data-role="tile-mode-badge" title="Preview mode (No AI analysis)">PREVIEW</span>
+          <div class="wall-tile-actions">
+            <button class="tile-icon-btn" type="button" data-action="pause" title="Pause / Resume preview" aria-label="Pause or resume tile">{{ icon("pause", 13) }}</button>
+            <button class="tile-icon-btn" type="button" data-action="refresh" title="Refresh / Reconnect camera" aria-label="Refresh or reconnect tile">{{ icon("refresh", 13) }}</button>
+            <button class="tile-icon-btn" type="button" data-action="snapshot" title="Save frame snapshot" aria-label="Snapshot">{{ icon("camera", 13) }}</button>
+            {% if is_admin %}
+            <button class="tile-icon-btn tile-ai-btn" type="button" data-action="toggle-ai" title="Toggle AI monitoring on this camera" aria-label="Toggle AI analysis">AI</button>
+            {% endif %}
+            <button class="tile-icon-btn" type="button" data-action="expand" title="Expand live view" aria-label="Expand tile">{{ icon("maximize-2", 13) }}</button>
+          </div>
+          <button type="button" class="tile-icon-btn tile-history" data-action="history" title="Review recent incidents for this camera" aria-label="Review camera incidents">{{ icon("clock", 15) }}<span class="history-count" hidden></span></button>
+        </footer>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="wall-settings">
+    <span>{% if is_admin %}Select a feed to monitor with AI.{% else %}Select a feed to expand it.{% endif %} Use the clock to review recent incidents.</span>
+      <label class="wall-autofocus-toggle" title="Highlight tile automatically when a verified violation occurs">
+        <input type="checkbox" id="wall-autofocus-chk" {% if wall_prefs.auto_focus %}checked{% endif %}>
+        <span>Auto-focus</span>
+      </label>
+
+      <button class="btn btn-sm" type="button" id="btn-wall-reset" title="Restore the 6 default live cameras to wall tiles 1-6">
+        {{ icon("refresh", 13) }} <span>Reset wall</span>
+      </button>
+
+  </div>
+</section>
+<!-- Enlarged Camera Modal (Single Native MJPEG Connection When Open) -->
+<div class="wall-modal hidden" id="wall-expand-modal" role="dialog" aria-modal="true" aria-labelledby="expand-modal-title">
+  <div class="wall-modal-backdrop" data-close-modal="expand"></div>
+  <div class="wall-modal-card wall-modal-lg">
+    <div class="wall-modal-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <span class="status-dot" id="expand-dot"></span>
+        <h3 id="expand-modal-title" style="font-size:15px;font-weight:600;">Camera Feed</h3>
+        <span class="wall-mode-badge" id="expand-mode-badge">PREVIEW</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a class="btn btn-sm btn-primary" href="#live" id="expand-open-live">{{ icon("external-link", 13) }} Open in Live Surveillance</a>
+        <button class="btn btn-sm" type="button" data-close-modal="expand" aria-label="Close modal">{{ icon("x", 15) }}</button>
+      </div>
+    </div>
+    <div class="wall-expand-stage">
+      <img id="expand-mjpeg-img" alt="Enlarged live camera feed">
+      <div class="wall-tile-placeholder hidden" id="expand-placeholder">
+        <div class="placeholder-icon">{{ icon("video", 28) }}</div>
+        <div class="placeholder-title" id="expand-ph-title">Feed Offline</div>
+        <div class="placeholder-sub" id="expand-ph-sub">Start the camera to view the stream.</div>
+      </div>
+    </div>
+    <div class="wall-expand-footer">
+      <div class="mono" id="expand-meta-line" style="font-size:12px;color:var(--text-secondary);">Resolution: &mdash; &middot; FPS: &mdash;</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm" type="button" id="expand-snapshot-btn">{{ icon("camera", 13) }} Snapshot</button>
+        {% if is_admin %}
+        <button class="btn btn-sm btn-success" type="button" id="expand-monitor-btn">{{ icon("shield-check", 13) }} Set AI Monitoring</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if is_admin %}
+<!-- Admin Camera Registry Modal -->
+<div class="wall-modal hidden" id="camera-registry-modal" role="dialog" aria-modal="true" aria-labelledby="registry-modal-title">
+  <div class="wall-modal-backdrop" data-close-modal="registry"></div>
+  <div class="wall-modal-card wall-modal-lg">
+    <div class="wall-modal-header">
+      <h3 id="registry-modal-title" style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;">{{ icon("sliders", 16) }} Manage Registered Cameras</h3>
+      <button class="btn btn-sm" type="button" data-close-modal="registry" aria-label="Close modal">{{ icon("x", 15) }}</button>
+    </div>
+    <div class="registry-modal-body">
+      <div class="registry-list-pane">
+        <div class="panel-eyebrow" style="margin-bottom:8px;">Configured Cameras (<span id="registry-count">{{ wall_cameras | length }}</span>)</div>
+        <div id="registry-camera-list" class="registry-camera-list"></div>
+      </div>
+      <form id="registry-camera-form" class="registry-form-pane">
+        <div class="panel-eyebrow" id="registry-form-mode">Add New Camera</div>
+        <input type="hidden" id="reg-edit-id" value="">
+        <div>
+          <label class="field-label" for="reg-id">Camera ID (slug)</label>
+          <input class="input input-mono" id="reg-id" type="text" placeholder="e.g. cam_east_gate" pattern="(?:[a-z0-9_]|-){2,48}" required>
+        </div>
+        <div>
+          <label class="field-label" for="reg-name">Display Name</label>
+          <input class="input" id="reg-name" type="text" placeholder="e.g. East Gate Security" required>
+        </div>
+        <div>
+          <label class="field-label" for="reg-location">Location Tag</label>
+          <input class="input" id="reg-location" type="text" placeholder="e.g. Sector A">
+        </div>
+        <div class="registry-form-row">
+          <div>
+            <label class="field-label" for="reg-type">Source Type</label>
+            <select class="select" id="reg-type">
+              <option value="file">Local Video (videos/)</option>
+              <option value="stream">Public Stream (HLS/RTSP/MJPEG)</option>
+              <option value="webcam">Laptop Webcam</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="reg-fps">FPS Cap</label>
+            <input class="input input-mono" id="reg-fps" type="number" min="0" max="120" value="10">
+          </div>
+        </div>
+        <div id="reg-preset-row" class="hidden">
+          <label class="field-label" for="reg-stream-preset">Fill from Public Preset</label>
+          <select class="select" id="reg-stream-preset"></select>
+        </div>
+        <div>
+          <label class="field-label" for="reg-uri">Source URI / Filename (Admin Only)</label>
+          <input class="input input-mono" id="reg-uri" type="text" placeholder="videos/cam1_gate_north.avi" required>
+        </div>
+        <div id="reg-test-result" role="status" class="callout hidden" style="font-size:12px;"></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <button class="btn btn-sm" type="button" id="reg-test-btn">{{ icon("activity", 13) }} Test Connection</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" type="button" id="reg-reset-btn">New Entry</button>
+            <button class="btn btn-sm btn-primary" type="submit" id="reg-save-btn">{{ icon("save", 13) }} Save Camera</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- AI Slot Budget Swap Modal -->
+<div class="wall-modal hidden" id="ai-swap-modal" role="dialog" aria-modal="true" aria-labelledby="swap-modal-title">
+  <div class="wall-modal-backdrop" data-close-modal="swap"></div>
+  <div class="wall-modal-card" style="max-width:460px;">
+    <div class="wall-modal-header">
+      <h3 id="swap-modal-title" style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;">{{ icon("cpu", 16) }} AI Slot Budget Full</h3>
+      <button class="btn btn-sm" type="button" data-close-modal="swap" aria-label="Close modal">{{ icon("x", 15) }}</button>
+    </div>
+    <p id="swap-modal-desc" style="font-size:13px;color:var(--text-secondary);">
+      Maximum concurrent AI slots reached. Choose an analyzed camera to downgrade to Preview so the selected camera can run AI monitoring:
+    </p>
+    <div id="swap-candidates-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+{% endif %}

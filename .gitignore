@@ -4,6 +4,11 @@ __pycache__/
 *.pyo
 
 # Virtual Environment
+.venv-garbage-gpu/
+models/garbage_monitoring/
+config/garbage_policies.json
+evidence/garbage/*.jpg
+evaluation/local/
 venv/
 .env/
 
@@ -54,3 +59,15 @@ runs/detect/train/
 runs/detect/train/weights/last.pt
 runs/detect/runs/parking_test-2/parking_test.avi
 runs/detect/runs/parking_test/parking_test.avi
+
+
+# Auth, secrets & runtime security files
+.env
+config/.secret_key
+config/users.db*
+logs/auth_audit.log
+
+.md
+*.md
+baseline_evaluation/_run_sandbox/
+kernel.errors.txt

@@ -1,24 +1,24 @@
+{% from "_icons.html" import icon %}
 {% if active_event %}
 <div class="active-incident-card">
-  <!-- Incident Banner -->
   <div class="incident-alert-banner severity-{{ 'high' if active_event.risk >= 70 else ('medium' if active_event.risk >= 40 else 'low') }}">
-    <div class="alert-icon-pulse">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-        <line x1="12" y1="9" x2="12" y2="13"/>
-        <line x1="12" y1="17" x2="12.01" y2="17"/>
-      </svg>
-    </div>
-    <div class="alert-banner-text">
+    {{ icon("alert-triangle", 18) }}
+    <div>
       <div class="alert-primary-tag">{{ active_event.violation }} VERIFIED</div>
-      <div class="alert-timestamp-tag">CONFIRMED AT {{ active_event.timestamp }}</div>
+      <div class="alert-timestamp-tag">{{ active_event.timestamp }} &middot; #{{ '%04d' % active_event.id if active_event.id is number else active_event.id }}</div>
     </div>
   </div>
 
-  <!-- Risk Score Progress Meter -->
+  <!-- 3-Stage Verification Pipeline Stepper -->
+  <div class="verify-mini-stepper" aria-label="Verification status">
+    <div class="verify-step">{{ icon("check-circle", 12) }} Detected</div>
+    <div class="verify-step">{{ icon("check-circle", 12) }} Tracked</div>
+    <div class="verify-step">{{ icon("check-circle", 12) }} Verified</div>
+  </div>
+
   <div class="risk-meter-container">
     <div class="risk-meter-labels">
-      <span class="meter-title">Calculated Threat & Risk Score</span>
+      <span>Risk Severity</span>
       <span class="meter-score-badge severity-{{ 'high' if active_event.risk >= 70 else ('medium' if active_event.risk >= 40 else 'low') }}">
         {{ active_event.risk }} / 100 &middot; {{ 'HIGH' if active_event.risk >= 70 else ('MEDIUM' if active_event.risk >= 40 else 'LOW') }}
       </span>
@@ -28,57 +28,53 @@
     </div>
   </div>
 
-  <!-- Metrics Grid -->
   <div class="incident-telemetry-grid">
     <div class="telemetry-item">
-      <span class="telemetry-label">Model Confidence</span>
-      <span class="telemetry-val mono-font">{{ '%.1f'|format(active_event.confidence * 100) }}%</span>
+      <span class="telemetry-label">Confidence</span>
+      <span class="telemetry-val">{{ '%.1f'|format(active_event.confidence * 100) }}%</span>
+    </div>
+
+    <div class="telemetry-item">
+      <span class="telemetry-label">Persistence</span>
+      <span class="telemetry-val">{{ active_event.persistence }} frames</span>
     </div>
 
     {% if active_event.association is defined and active_event.association is not none %}
     <div class="telemetry-item">
-      <span class="telemetry-label">Object Association</span>
-      <span class="telemetry-val mono-font">{{ '%.1f'|format(active_event.association * 100) }}%</span>
+      <span class="telemetry-label">Association</span>
+      <span class="telemetry-val">{{ '%.1f'|format(active_event.association * 100) }}%</span>
     </div>
     {% endif %}
-
-    <div class="telemetry-item">
-      <span class="telemetry-label">Zone Persistence</span>
-      <span class="telemetry-val mono-font">{{ active_event.persistence }} frames</span>
-    </div>
 
     {% if active_event.evidence_quality is defined and active_event.evidence_quality is not none %}
     <div class="telemetry-item">
-      <span class="telemetry-label">Evidence Clarity</span>
-      <span class="telemetry-val mono-font">{{ '%.1f'|format(active_event.evidence_quality * 100) }}%</span>
+      <span class="telemetry-label">Frame Clarity</span>
+      <span class="telemetry-val">{{ '%.1f'|format(active_event.evidence_quality * 100) }}%</span>
     </div>
     {% endif %}
 
     <div class="telemetry-item">
-      <span class="telemetry-label">Verification State</span>
-      <span class="telemetry-val text-green mono-font">VERIFIED &middot; AUDITED</span>
+      <span class="telemetry-label">Camera Source</span>
+      <span class="telemetry-val" {% if not active_event.camera_name %}title="Legacy record — camera not logged"{% endif %}>{{ active_event.camera_name or '—' }}</span>
     </div>
 
     <div class="telemetry-item">
-      <span class="telemetry-label">Camera / Zone / Track</span>
-      <span class="telemetry-val mono-font">NOT AVAILABLE</span>
+      <span class="telemetry-label">Track ID</span>
+      <span class="telemetry-val">{{ ('#' ~ active_event.track_id) if active_event.track_id is defined and active_event.track_id is not none else '—' }}</span>
     </div>
   </div>
 
-  <!-- Evidence Preview & Action Button -->
   {% if active_event.evidence %}
-  <div class="incident-evidence-preview">
-    <div class="evidence-thumbnail-frame">
-      <img src="{{ active_event | evidence_url }}" alt="Verified Incident Evidence Thumbnail" loading="lazy">
-      <div class="thumb-overlay">
-        <a class="btn-inspect-evidence" href="{{ active_event | evidence_url }}" target="_blank" rel="noopener">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-          <span>Inspect Full Resolution Evidence</span>
-        </a>
-      </div>
+  {% set ev_url = active_event | evidence_url %}
+  <div class="evidence-thumbnail-frame active-evidence-card"
+       tabindex="0"
+       role="button"
+       data-fullsrc="{{ ev_url }}"
+       data-caption="{{ active_event.violation }} &middot; {{ active_event.timestamp }} &middot; Risk {{ active_event.risk }}/100"
+       data-meta="Confidence {{ '%.1f'|format(active_event.confidence * 100) }}% &middot; Persistence {{ active_event.persistence }} frames">
+    <img src="{{ ev_url }}" alt="Verified incident evidence snapshot" decoding="async">
+    <div class="thumb-overlay">
+      <span class="btn-inspect-evidence">{{ icon("zoom-in", 13) }} Inspect Evidence</span>
     </div>
   </div>
   {% endif %}
@@ -88,12 +84,11 @@
   <div class="radar-scan-graphic">
     <div class="radar-ring r1"></div>
     <div class="radar-ring r2"></div>
-    <div class="radar-ring r3"></div>
     <div class="radar-sweep"></div>
   </div>
-  <div class="empty-title">{{ last_alert }}</div>
+  <div class="empty-title">{{ last_alert or 'No Active Alerts' }}</div>
   <p class="empty-desc">
-    Surveillance verification pipeline is actively monitoring all zones. Intermediate detection states (associating, stabilizing, verifying) are processed continuously in the background and surface here upon full verification.
+    Verified incidents appear here after the camera checks movement and location over time.
   </p>
 </div>
 {% endif %}

@@ -1,0 +1,265 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}CivicGuard AI — Operations Console{% endblock %}</title>
+  <link rel="icon" href="{{ asset_url('mark.svg') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/layout.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/components.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/pages.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/console.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="theme-dark {% block body_class %}{% endblock %}">
+{% block shell %}
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="app-shell">
+  <aside id="primary-nav" class="sidebar" aria-label="Primary navigation">
+    <a class="sidebar-brand" href="{{ url_for('home') }}#dashboard">
+      <img width="34" height="38" src="{{ asset_url('mark.svg') }}" alt="">
+      <div class="brand-text">
+        <span class="brand-name">CivicGuard <span>AI</span></span>
+        <span class="brand-sub">Operations Console</span>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Monitoring</div>
+      <a class="nav-item" href="{{ url_for('home') }}#dashboard" data-section="dashboard" title="Overview">
+        {{ icon("layout-grid", 18) }}
+        <span class="nav-label">Overview</span>
+      </a>
+      <a class="nav-item" href="{{ url_for('home') }}#live" data-section="live" title="Live Surveillance">
+        {{ icon("video", 18) }}
+        <span class="nav-label">Live view</span>
+        <span class="nav-badge {{ 'is-live' if camera_running else '' }}" id="nav-live-pill">{{ 'LIVE' if camera_running else 'IDLE' }}</span>
+      </a>
+      <a class="nav-item" href="{{ url_for('home') }}#violations" data-section="violations" title="Violations">
+        {{ icon("alert-triangle", 18) }}
+        <span class="nav-label">Violations</span>
+        {% if total_violations is defined %}<span class="nav-badge" id="nav-violations-count">{{ total_violations }}</span>{% endif %}
+      </a>
+      <a class="nav-item" href="{{ url_for('home') }}#evidence" data-section="evidence" title="Evidence Dossier">
+        {{ icon("image", 18) }}
+        <span class="nav-label">Evidence Dossier</span>
+      </a>
+      <a class="nav-item" href="{{ url_for('home') }}#analytics" data-section="analytics" title="Analytics & Risk">
+        {{ icon("bar-chart", 18) }}
+        <span class="nav-label">Analytics &amp; Risk</span>
+      </a>
+
+      <div class="nav-group-label">Administration</div>
+      <a class="nav-item" href="{{ url_for('home') }}#zones" data-section="zones" title="Zone Configuration">
+        {{ icon("layers", 18) }}
+        <span class="nav-label">Zone Configuration</span>
+      </a>
+      <a class="nav-item" href="{{ url_for('home') }}#system" data-section="system" title="System Status">
+        {{ icon("cpu", 18) }}
+        <span class="nav-label">System Status</span>
+      </a>
+      {% if current_user and current_user.role == 'admin' %}
+      <a class="nav-item {% if request.path == '/admin/disposal' %}active{% endif %}" href="/admin/disposal" title="Disposal review">
+        {{ icon("layers", 18) }} <span class="nav-label">Disposal review</span>
+      </a>
+      <a class="nav-item {% if request.path == '/admin/users' %}active{% endif %}" href="{{ url_for('admin_users') }}" title="User Management">
+        {{ icon("users", 18) }}
+        <span class="nav-label">User Management</span>
+      </a>
+      {% endif %}
+    </nav>
+    {% block sidebar_extra %}{% endblock %}
+  </aside>
+
+  <div class="main-column">
+    <header class="top-header">
+      <div class="header-left">
+        <button type="button" class="icon-btn" id="nav-toggle" aria-expanded="false" aria-label="Navigation" aria-controls="primary-nav">{{ icon("menu", 21) }}</button>
+        <h1 class="header-title" id="header-section-title">{% block page_title %}Overview{% endblock %}</h1>
+        <div class="breadcrumbs" aria-label="Breadcrumb">
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current" id="header-section-name">{% block breadcrumb %}Camera Wall &amp; Telemetry{% endblock %}</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        {% block header_search %}
+        <div class="search-box">
+          {{ icon("search", 14) }}
+          <input type="search" id="global-search" placeholder="Search incidents…" aria-label="Search recent incidents by ID, camera, category or date">
+          <span class="kbd-hint">/</span>
+        </div>
+        {% endblock %}
+
+        <div class="header-status-pill {{ 'is-live' if camera_running else 'is-offline' }}" id="header-status-pill" {% if request.endpoint != "home" %}hidden{% endif %}>
+          <span class="status-dot {{ 'is-live' if camera_running else '' }}" id="header-status-dot"></span>
+          <span id="header-status-text">{{ 'ONLINE' if camera_running else 'STANDBY' }}</span>
+        </div>
+
+        <label class="theme-switcher" for="theme-select" title="Color theme">
+          <span class="sr-only">Theme</span>
+          <select id="theme-select" aria-label="Select color theme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="system">System</option>
+          </select>
+        </label>
+
+        {% if request.endpoint == 'home' and total_violations is defined %}
+        <div class="notif-wrap">
+          <button class="icon-btn" id="notif-bell" type="button" title="High-risk verified alerts" aria-label="High-risk alerts" aria-expanded="false">
+            {{ icon("bell", 16) }}
+            <span class="notif-count" id="notif-badge">{{ high_risk_count | default(0) }}</span>
+          </button>
+          <div class="notif-popover" id="notif-popover" role="region" aria-label="Recent high-risk alerts">
+            <div class="notif-pop-head">
+              <span>High-Risk Alerts (&ge;70)</span>
+              <span class="mono" style="font-size:11px;color:var(--text-muted);" id="notif-pop-total">{{ high_risk_count | default(0) }} total</span>
+            </div>
+            <div class="notif-pop-list" id="notif-pop-list">
+              {% set hr_list = [] %}
+              {% if recent_events is defined %}
+                {% for ev in recent_events %}
+                  {% if ev.risk >= 70 and hr_list|length < 5 %}
+                    {% set _ = hr_list.append(ev) %}
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+              {% for ev in hr_list %}
+              <button class="notif-pop-item" type="button" data-notif-event-id="{{ ev.id }}">
+                <span class="marker-dot marker-{{ ev.category }}"></span>
+                <div style="flex:1;min-width:0;">
+                  <strong style="display:block;font-size:12.5px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ev.violation }}{% if ev.camera_name %} &middot; {{ ev.camera_name }}{% endif %}</strong>
+                  <small class="mono" style="font-size:10.5px;color:var(--text-muted);">{{ ev.timestamp }} &middot; #{{ '%04d' % ev.id if ev.id is number else ev.id }}</small>
+                </div>
+                <span class="severity-pill pill-high">{{ ev.risk }}</span>
+              </button>
+              {% else %}
+              <div class="notif-pop-empty">No high-risk alerts recorded yet.</div>
+              {% endfor %}
+            </div>
+            <div class="notif-pop-foot">
+              <button class="btn btn-sm btn-primary" type="button" id="notif-view-all-btn">Review high-risk incidents</button>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if current_user %}
+        <div class="account-menu">
+          <button class="account-trigger" aria-label="Account for {{ current_user.username }}" id="account-menu-btn" type="button" aria-expanded="false">
+            <span class="user-avatar-sm">{{ current_user.username[:2] | upper }}</span>
+            <span>{{ current_user.username }}</span>
+            <span class="role-chip {{ 'is-operator' if current_user.role != 'admin' else '' }}">{{ current_user.role }}</span>
+            {{ icon("chevron-down", 14) }}
+          </button>
+          <div class="account-dropdown" id="account-dropdown">
+            <div class="dropdown-header">
+              <strong>{{ current_user.username }}</strong>
+              <span>{{ current_user.role }} account</span>
+            </div>
+            <a class="dropdown-item" href="{{ url_for('change_password') }}" >
+              {{ icon("key", 15) }}
+              <span>Change Password</span>
+            </a>
+            {% if current_user.role == 'admin' %}
+            <a class="dropdown-item" href="{{ url_for('admin_users') }}" >
+              {{ icon("users", 15) }}
+              <span>Manage Users</span>
+            </a>
+            {% endif %}
+            <form method="post" action="{{ url_for('logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="dropdown-item is-danger" type="submit" >
+                {{ icon("log-out", 15) }}
+                <span>Sign Out</span>
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="page-container" id="main-content" tabindex="-1">
+      <div class="callout callout-warn hidden" role="status" id="sync-warning">Updates interrupted. Displayed data may be stale. Retrying…</div>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+      <span>CivicGuard AI &middot; Operations console</span>
+      <span class="mono" id="footer-updated"></span>
+    </footer>
+  </div>
+</div>
+{% endblock %}
+
+<!-- Slide-Over Incident Inspector Drawer (460px) -->
+<div class="inspector-drawer" id="incident-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="inspector-backdrop" id="drawer-backdrop"></div>
+  <aside class="inspector-panel">
+    <div class="inspector-head">
+      <div style="min-width:0;">
+        <span class="panel-eyebrow" id="drawer-eyebrow">Incident Dossier</span>
+        <h3 class="panel-title" id="drawer-title" aria-live="polite">Incident Details</h3>
+      </div>
+      <button class="btn btn-sm" type="button" id="drawer-close" aria-label="Close inspector">{{ icon("x", 15) }}</button>
+    </div>
+    <div class="inspector-body" id="drawer-body">
+      <p class="section-desc" id="drawer-unavailable" hidden>Snapshot unavailable for this incident.</p>
+      <div class="inspector-img-stage" id="drawer-img-stage" tabindex="0" role="button" aria-label="Enlarge evidence" title="Click to open full zoomable viewer">
+        <img id="drawer-img" src="" alt="Incident evidence snapshot">
+      </div>
+      <div id="drawer-badges" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"></div>
+      <div class="incident-telemetry-grid" id="drawer-meta-grid"></div>
+      <section id="camera-trail" hidden aria-labelledby="trail-title">
+        <h4 id="trail-title">Same camera in these results</h4>
+        <div id="trail-frames"></div>
+      </section>
+    </div>
+    <div class="inspector-foot">
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" type="button" id="drawer-prev">{{ icon("chevron-left", 14) }} Prev</button>
+        <button class="btn btn-sm" type="button" id="drawer-next">Next {{ icon("chevron-right", 14) }}</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <a class="btn btn-sm" id="drawer-download" href="#" download>{{ icon("download", 14) }} Save</a>
+        <button class="btn btn-sm btn-primary" type="button" id="drawer-zoom-open">{{ icon("zoom-in", 14) }} Full View</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Lightbox Forensic Modal -->
+<div class="lightbox-modal" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+  <div class="lightbox-backdrop"></div>
+  <div class="lightbox-container">
+    <div class="lightbox-header">
+      <div class="lightbox-title-text" id="lightbox-caption">Forensic Evidence Inspection</div>
+      <div class="lightbox-toolbar">
+        <button class="btn btn-sm" id="lightbox-prev" type="button" title="Previous evidence" aria-label="Previous evidence">{{ icon("chevron-left", 15) }}</button>
+        <button class="btn btn-sm" id="lightbox-next" type="button" title="Next evidence" aria-label="Next evidence">{{ icon("chevron-right", 15) }}</button>
+        <button class="btn btn-sm" id="lightbox-zoom" type="button" title="Toggle zoom" aria-label="Toggle zoom">{{ icon("zoom-in", 15) }} Zoom</button>
+        <a class="btn btn-sm" id="lightbox-download" href="#" download>{{ icon("download", 15) }} Save</a>
+        <a class="btn btn-sm" aria-label="Open original in a new tab" id="lightbox-open" href="#" target="_blank" rel="noopener">{{ icon("external-link", 15) }}</a>
+        <button class="btn btn-sm" id="lightbox-close" type="button" aria-label="Close dialog">{{ icon("x", 15) }}</button>
+      </div>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightbox-img" src="" alt="Forensic Evidence Snapshot">
+    </div>
+    <div class="lightbox-meta-bar" id="lightbox-meta-bar">Click Zoom or press Left/Right arrow keys to inspect adjacent evidence.</div>
+  </div>
+</div>
+
+<!-- Toast Notification Stack -->
+<div class="toast-viewport" id="toast-stack" aria-live="polite"></div>
+
+{% block scripts %}
+<script src="{{ asset_url('js/core.js') }}"></script>
+{% endblock %}
+</body>
+</html>

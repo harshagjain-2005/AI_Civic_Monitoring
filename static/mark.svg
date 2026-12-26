@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <title>CivicGuard AI</title>
+  <defs>
+    <linearGradient id="upper" x1="8" y1="61" x2="76" y2="5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6558f7"/>
+      <stop offset=".55" stop-color="#8a82ff"/>
+      <stop offset="1" stop-color="#b5afff"/>
+    </linearGradient>
+    <linearGradient id="lower" x1="9" y1="72" x2="93" y2="49" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4734ce"/>
+      <stop offset=".45" stop-color="#6255f5"/>
+      <stop offset="1" stop-color="#55b6ff"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="39" y1="62" x2="61" y2="37" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6155fa"/>
+      <stop offset="1" stop-color="#6bcaff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#upper)" d="M3 54C3 28 24 7 50 7C73 7 91 20 98 40C67 14 40 19 16 65Z"/>
+  <path fill="url(#lower)" d="M97 46C97 72 76 93 50 93C27 93 9 80 2 60C33 86 60 81 84 35Z"/>
+  <circle cx="50" cy="50" r="14.5" fill="url(#lens)"/>
+</svg>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}403 Access Denied — CivicGuard AI{% endblock %}
+{% block shell %}
+<div class="error-shell">
+  <div class="panel error-card">
+    <div class="error-code">403</div>
+    <h1 style="font-size:18px;font-weight:700;">Access Denied</h1>
+    <p style="font-size:13px;color:var(--text-secondary);">
+      {{ error_message or "Your account role does not have permission to perform this administrative action." }}
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('home') }}">{{ icon("layout-grid", 15) }} Return to Operations Console</a>
+  </div>
+</div>
+{% endblock %}

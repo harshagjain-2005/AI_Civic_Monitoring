@@ -1,0 +1,98 @@
+{
+  "mock_outage": [
+    [
+      false,
+      "RECONNECTING",
+      1,
+      1,
+      false
+    ],
+    [
+      false,
+      "RECONNECTING",
+      1,
+      1,
+      false
+    ],
+    [
+      false,
+      "RECONNECTING",
+      1,
+      1,
+      false
+    ],
+    [
+      false,
+      "RECONNECTING",
+      1,
+      1,
+      false
+    ],
+    [
+      false,
+      "RECONNECTING",
+      1,
+      1,
+      false
+    ]
+  ],
+  "stages": [
+    {
+      "wall_s": 15.000478700001622,
+      "cpu_pct": 64.98333333333333,
+      "rss_mib": 537.94921875,
+      "sources": {
+        "cam_demo_jogja_margo": {
+          "mode": "ai_active",
+          "status": "LIVE",
+          "configured": false,
+          "display": 155,
+          "processed": 154,
+          "source_span": 6.127002288329519,
+          "ai_hz": 10.266339033565865,
+          "display_hz": 10.333003572744865,
+          "ui_fps": 10.4,
+          "ms": 77.20489870130282,
+          "jpg": true
+        }
+      }
+    },
+    {
+      "wall_s": 15.001375900001221,
+      "cpu_pct": 86.05,
+      "rss_mib": 716.47265625,
+      "sources": {
+        "cam_demo_jogja_margo": {
+          "mode": "ai_active",
+          "status": "LIVE",
+          "configured": false,
+          "display": 158,
+          "processed": 96,
+          "source_span": 6.207093821510298,
+          "ai_hz": 6.3994130031760745,
+          "display_hz": 10.532367234393956,
+          "ui_fps": 10.5,
+          "ms": 155.3633072916417,
+          "jpg": true
+        },
+        "cam_demo_pasar_beas": {
+          "mode": "ai_active",
+          "status": "LIVE",
+          "configured": false,
+          "display": 153,
+          "processed": 106,
+          "source_span": 6.08,
+          "ai_hz": 7.066018524340248,
+          "display_hz": 10.199064473811868,
+          "ui_fps": 10.2,
+          "ms": 140.85639150953455,
+          "jpg": true
+        }
+      }
+    }
+  ],
+  "after_viewer_left": [
+    "off",
+    "off"
+  ]
+}

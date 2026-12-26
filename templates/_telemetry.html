@@ -1,0 +1,51 @@
+{% from "_icons.html" import icon %}
+<!-- Camera and system telemetry -->
+<div class="wall-telemetry-strip" aria-label="Wall telemetry summary">
+  <div class="strip-card">
+    <div class="strip-icon">{{ icon("clock", 15) }}</div>
+    <div style="min-width:0;">
+      <span class="strip-label">Local time</span>
+      <strong class="strip-val mono" id="wall-strip-clock">--:--:--</strong>
+      <small class="strip-sub mono" id="wall-strip-date">---</small>
+    </div>
+  </div>
+
+  <div class="strip-card">
+    <div class="strip-icon">{{ icon("video", 15) }}</div>
+    <div style="min-width:0;">
+      <span class="strip-label">Cameras online</span>
+      <strong class="strip-val mono" id="wall-strip-online">0 / 6</strong>
+      <small class="strip-sub" id="wall-strip-monitored">
+        {% if monitored_camera_id %}Monitored: {{ monitored_camera_id }}{% else %}Click a tile to monitor{% endif %}
+      </small>
+    </div>
+  </div>
+
+  <div class="strip-card">
+    <div class="strip-icon">{{ icon("cpu", 15) }}</div>
+    <div style="min-width:0;">
+      <span class="strip-label">AI slots in use</span>
+      <strong class="strip-val mono" id="wall-strip-ai-budget">{{ active_ai_count }} / {{ max_analyzed_cameras }}</strong>
+      <div class="budget-dots" id="wall-budget-dots" aria-hidden="true">
+        {% for i in range(max_analyzed_cameras) %}
+        <span class="budget-dot {{ 'is-used' if i < active_ai_count else '' }}"></span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="strip-card">
+    <div class="strip-icon">{{ icon("activity", 15) }}</div>
+    <div style="min-width:0;">
+      <span class="strip-label">Server uptime</span>
+      <strong class="strip-val mono" id="wall-strip-uptime">{{ telemetry.uptime_seconds | default(0) }}s</strong>
+      <small class="strip-sub mono" id="wall-strip-resources">
+        {% if telemetry.cpu_percent is not none %}CPU {{ telemetry.cpu_percent }}% &middot; {{ telemetry.rss_mb }} MB{% else %}&mdash;{% endif %}
+      </small>
+    </div>
+    <svg class="strip-spark" id="wall-cpu-spark" viewBox="0 0 72 24" aria-hidden="true"></svg>
+  </div>
+</div>
+
+
+

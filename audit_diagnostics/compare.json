@@ -1,0 +1,71 @@
+{
+  "registry": {
+    "n": 450,
+    "elapsed": 63.53114060000007,
+    "events": [],
+    "configured": false
+  },
+  "projected": {
+    "n": 450,
+    "elapsed": 38.85177349999867,
+    "events": [
+      [
+        105,
+        4.204,
+        "trespassing",
+        9,
+        68,
+        9
+      ],
+      [
+        425,
+        17.015,
+        "noparking",
+        11,
+        97,
+        79
+      ],
+      [
+        784,
+        31.388,
+        "trespassing",
+        43,
+        68,
+        11
+      ],
+      [
+        1027,
+        41.117,
+        "trespassing",
+        51,
+        70,
+        12
+      ]
+    ],
+    "configured": true
+  },
+  "ov_version": "2026.5.0-23836-f36b4c17f38-releases/2026/5",
+  "devices": [
+    "CPU",
+    "GPU.0",
+    "GPU.1"
+  ],
+  "torch": {
+    "first_ms": 202.50799999848823,
+    "warm_median_ms": 66.94700000025477,
+    "warm_p95_ms": 74.74506999951699,
+    "boxes": [
+      0,
+      112
+    ]
+  },
+  "ov": {
+    "first_ms": 994.9477999998635,
+    "warm_median_ms": 107.20690000016475,
+    "warm_p95_ms": 181.0384549995432,
+    "boxes": [
+      0,
+      115
+    ]
+  }
+}

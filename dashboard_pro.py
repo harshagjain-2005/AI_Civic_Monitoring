@@ -28,18 +28,32 @@ homography/perspective transform could be added later (see
 POLYGON CONFIGURATION section) but is not implemented here.
 """
 
-from flask import Flask, Response, send_from_directory, redirect, render_template, jsonify, request
+from flask import Flask, Response, send_from_directory, redirect, render_template, jsonify, request, url_for
 import cv2
+import atexit
 import os
 import time
 import math
 import json
 import threading
+import re
 import tempfile
 from collections import deque
 from datetime import datetime
 
 import numpy as np
+import auth
+from garbage_monitoring.pipeline import Service as DisposalService
+from garbage_monitoring.web import register_reviews
+from camera_manager import (
+    CameraManager,
+    MODE_OFF,
+    MODE_PREVIEW,
+    MODE_AI,
+    sanitize_stream_url,
+    validate_stream_url,
+    validate_video_file_path,
+)
 
 # ============================================================
 # VIDEO SOURCE ABSTRACTION (video_source.py)
@@ -87,6 +101,205 @@ except Exception as _e:                                   # pragma: no cover
 
 
 app = Flask(__name__)
+auth.configure_security(app)
+
+_ASSET_BOOT_VERSION = str(int(time.time()))
+
+
+@app.context_processor
+def inject_asset_helpers():
+    """Appends file mtime cache-busters to static CSS/JS assets."""
+    def asset_url(filename):
+        clean = str(filename or "").lstrip("/")
+        fpath = os.path.join(app.static_folder or "static", clean)
+        try:
+            ver = str(int(os.stat(fpath).st_mtime_ns))
+        except OSError:
+            ver = _ASSET_BOOT_VERSION
+        return url_for("static", filename=clean, v=ver)
+    return {"asset_url": asset_url}
+
+
+# ============================================================
+# ERROR HANDLERS & AUTHENTICATION / ACCOUNT ROUTES
+# ============================================================
+
+@app.errorhandler(401)
+def handle_401(_err):
+    if auth.wants_json_response():
+        return jsonify({"ok": False, "error": "Authentication required."}), 401
+    return render_template("errors/401.html"), 401
+
+
+@app.errorhandler(403)
+def handle_403(_err):
+    if auth.wants_json_response():
+        return jsonify({"ok": False, "error": "Administrator privileges required."}), 403
+    return render_template("errors/403.html"), 403
+
+
+@app.errorhandler(404)
+def handle_404(_err):
+    if auth.wants_json_response():
+        return jsonify({"ok": False, "error": "Resource not found."}), 404
+    return render_template("errors/404.html"), 404
+
+
+@app.errorhandler(500)
+def handle_500(_err):
+    if auth.wants_json_response():
+        return jsonify({"ok": False, "error": "Internal server error."}), 500
+    return render_template("errors/500.html"), 500
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    next_url = auth.is_safe_next_url(request.args.get("next") or request.form.get("next") or "/")
+    if auth.get_current_user() is not None:
+        return redirect(next_url)
+
+    no_users_yet = auth.count_active_admins() == 0
+    error = None
+    username_val = ""
+    status_code = 200
+
+    if request.method == "POST":
+        username_val = (request.form.get("username") or "").strip()
+        password = request.form.get("password") or ""
+        user, err_msg, code = auth.authenticate_user(username_val, password)
+        if user is not None:
+            auth.login_user_session(user)
+            return redirect(next_url)
+        error = err_msg
+        status_code = code
+
+    return render_template(
+        "login.html",
+        error=error,
+        username=username_val,
+        next_url=next_url,
+        no_users_yet=no_users_yet,
+        is_locked=(status_code == 429),
+    ), status_code
+
+
+@app.route("/logout", methods=["POST"])
+@auth.login_required
+def logout():
+    user = auth.get_current_user()
+    if user:
+        camera_manager.on_viewer_left(f"user:{user['id']}")
+    auth.logout_user_session()
+    return redirect(url_for("login"))
+
+
+@app.route("/account/password", methods=["GET", "POST"])
+@auth.login_required
+def change_password():
+    user = auth.get_current_user()
+    error = None
+    success = None
+
+    if request.method == "POST":
+        current_pw = request.form.get("current_password") or ""
+        new_pw = request.form.get("new_password") or ""
+        confirm_pw = request.form.get("confirm_password") or ""
+
+        if not auth.verify_user_password(user["id"], current_pw):
+            error = "Current password is incorrect."
+        elif new_pw != confirm_pw:
+            error = "New password and confirmation do not match."
+        else:
+            ok, err = auth.update_user_password(user["id"], new_pw, actor=user["username"])
+            if ok:
+                refreshed = auth.get_user_by_id(user["id"])
+                auth.login_user_session(refreshed)
+                success = "Password updated and active sessions rotated."
+            else:
+                error = err
+
+    return render_template(
+        "change_password.html",
+        error=error,
+        success=success,
+        camera_running=camera_running,
+        source_label=current_source_label,
+        total_violations=len(violation_history),
+    )
+
+
+@app.route("/admin/users", methods=["GET", "POST"])
+@auth.admin_required
+def admin_users():
+    actor = auth.get_current_user()
+    error = None
+    success = None
+
+    if request.method == "POST":
+        action = (request.form.get("action") or "").strip()
+
+        if action == "create":
+            uname = request.form.get("username") or ""
+            role = request.form.get("role") or "operator"
+            pw = request.form.get("password") or ""
+            created, err = auth.create_user(uname, pw, role=role)
+            if created:
+                success = f"Created {created['role']} user '{created['username']}'."
+            else:
+                error = err
+
+        elif action == "toggle_active":
+            try:
+                uid = int(request.form.get("user_id") or 0)
+                active = (request.form.get("active") == "1")
+                ok, err = auth.set_user_active(uid, active, actor_id=actor["id"])
+                if ok:
+                    success = "User status updated."
+                else:
+                    error = err
+            except ValueError:
+                error = "Invalid user ID."
+
+        elif action == "change_role":
+            try:
+                uid = int(request.form.get("user_id") or 0)
+                new_role = request.form.get("role") or ""
+                ok, err = auth.set_user_role(uid, new_role, actor_id=actor["id"])
+                if ok:
+                    success = "User role updated."
+                else:
+                    error = err
+            except ValueError:
+                error = "Invalid user ID."
+
+        elif action == "unlock":
+            uname = (request.form.get("username") or "").strip()
+            auth.unlock_user_attempts(uname)
+            success = f"Cleared login lockout for '{uname}'."
+
+        elif action == "reset_password":
+            try:
+                uid = int(request.form.get("user_id") or 0)
+                new_pw = request.form.get("new_password") or ""
+                ok, err = auth.update_user_password(uid, new_pw, actor=actor["username"])
+                if ok:
+                    success = "Password reset and user sessions invalidated."
+                else:
+                    error = err
+            except ValueError:
+                error = "Invalid user ID."
+        else:
+            error = "Unknown action."
+
+    return render_template(
+        "admin_users.html",
+        users=auth.list_users(),
+        error=error,
+        success=success,
+        camera_running=camera_running,
+        source_label=current_source_label,
+        total_violations=len(violation_history),
+    )
 
 
 # ============================================================
@@ -135,6 +348,20 @@ HIGH_RISK_THRESHOLD = 70           # risk >= this value counts toward the "High-
 
 TRACK_GRACE_FRAMES = 8             # frames a tracked person/vehicle may vanish (occlusion/track-ID
                                     # flicker) before its zone-persistence state is reset to "left"
+
+# Phase 1: Time-based dwell, spatial deduplication, boundary hysteresis & entity filtering
+TRESPASS_DWELL_SECONDS = float(os.environ.get("CIVICGUARD_TRESPASS_DWELL_SEC", "1.2"))
+TRESPASS_GRACE_SECONDS = float(os.environ.get("CIVICGUARD_TRESPASS_GRACE_SEC", "2.0"))
+NOPARK_DWELL_SECONDS = float(os.environ.get("CIVICGUARD_NOPARK_DWELL_SEC", "5.0"))
+NOPARK_GRACE_SECONDS = float(os.environ.get("CIVICGUARD_NOPARK_GRACE_SEC", "3.0"))
+TRESPASS_INCLUDE_VEHICLES = os.environ.get("CIVICGUARD_TRESPASS_INCLUDE_VEHICLES", "").lower() in ("1", "true", "yes", "on")
+ZONE_EXIT_HYSTERESIS_PX = 10.0      # dist >= 0 enters; must drop below -10px to exit
+SPATIAL_DEDUP_IOU = 0.50
+SPATIAL_DEDUP_GROUND_RATIO = 0.15
+SPATIAL_DEDUP_TTL_SECONDS = 45.0
+STATIC_LITTER_AGE_SECONDS = 10.0
+STATIC_LITTER_RADIUS_PX = 15.0
+TRACK_EVICTION_TTL_SECONDS = 60.0
 
 # ============================================================
 # CONFIGURATION — PERSPECTIVE-AWARE GROUND POLYGONS
@@ -234,26 +461,74 @@ os.makedirs(LOGS_DIR, exist_ok=True)
 # trapezoids above. Saved to zones_config.json so it survives
 # restarts. Never touches logs/evidence — a completely separate file.
 
-def load_zones_config():
-    """Loads a saved zone calibration, if any. Never raises — a
-    missing or corrupt file just means the module-level defaults
-    (TRESPASS_ZONE / NO_PARKING_ZONE) stay in effect."""
+_zones_lock = threading.RLock()
+_zones_store = {
+    "version": 2,
+    "default": {
+        "reference_width": 1280,
+        "reference_height": 720,
+        "trespass_zone": TRESPASS_ZONE.tolist(),
+        "no_parking_zone": NO_PARKING_ZONE.tolist(),
+    },
+    "cameras": {},
+}
 
+
+def _parse_poly(pts):
+    if isinstance(pts, list) and len(pts) >= 3:
+        return np.array([[int(round(float(p[0]))), int(round(float(p[1])))] for p in pts], dtype=np.int32)
+    return None
+
+
+def _poly_to_norm(poly: np.ndarray, ref_w: int, ref_h: int) -> list:
+    w = max(1.0, float(ref_w))
+    h = max(1.0, float(ref_h))
+    return [[round(float(x) / w, 6), round(float(y) / h, 6)] for x, y in poly.tolist()]
+
+
+def _norm_to_poly(norm_pts: list, frame_w: int, frame_h: int):
+    if not isinstance(norm_pts, list) or len(norm_pts) < 3:
+        return None
+    w = max(1.0, float(frame_w))
+    h = max(1.0, float(frame_h))
+    return np.array(
+        [[int(round(float(p[0]) * w)), int(round(float(p[1]) * h))] for p in norm_pts],
+        dtype=np.int32,
+    )
+
+
+def load_zones_config():
+    """Loads saved zone calibration (supports legacy flat format and v2 per-camera format)."""
     if not os.path.exists(ZONES_CONFIG_FILE):
         return None
 
     try:
         with open(ZONES_CONFIG_FILE, "r", encoding="utf-8") as file:
             data = json.load(file)
+        if not isinstance(data, dict):
+            return None
 
         result = {}
-
+        default_block = data.get("default") if isinstance(data.get("default"), dict) else data
         for key in ("trespass_zone", "no_parking_zone"):
-            pts = data.get(key)
-            if isinstance(pts, list) and len(pts) >= 3:
-                result[key] = np.array(
-                    [[int(p[0]), int(p[1])] for p in pts], dtype=np.int32
-                )
+            arr = _parse_poly(default_block.get(key))
+            if arr is not None:
+                result[key] = arr
+
+        with _zones_lock:
+            _zones_store["default"]["trespass_zone"] = (
+                result["trespass_zone"].tolist() if "trespass_zone" in result else TRESPASS_ZONE.tolist()
+            )
+            _zones_store["default"]["no_parking_zone"] = (
+                result["no_parking_zone"].tolist() if "no_parking_zone" in result else NO_PARKING_ZONE.tolist()
+            )
+            if isinstance(default_block.get("reference_width"), (int, float)):
+                _zones_store["default"]["reference_width"] = int(default_block["reference_width"])
+            if isinstance(default_block.get("reference_height"), (int, float)):
+                _zones_store["default"]["reference_height"] = int(default_block["reference_height"])
+
+            cams_in = data.get("cameras")
+            _zones_store["cameras"] = cams_in if isinstance(cams_in, dict) else {}
 
         return result or None
 
@@ -263,12 +538,92 @@ def load_zones_config():
         return None
 
 
-def save_zones_config():
+def has_camera_zones(camera_id: str) -> bool:
+    """Returns True if `camera_id` has explicitly calibrated per-camera zones
+    (or if querying 'default'). New cameras start with NO zones."""
+    cid = str(camera_id or "").strip().lower()
+    if not cid or cid == "default":
+        return True
+    with _zones_lock:
+        cam_entry = _zones_store.get("cameras", {}).get(cid)
+        if not isinstance(cam_entry, dict):
+            return False
+        norm = cam_entry.get("normalized") if isinstance(cam_entry.get("normalized"), dict) else {}
+        return bool(
+            _parse_poly(cam_entry.get("trespass_zone")) is not None
+            or _parse_poly(cam_entry.get("no_parking_zone")) is not None
+            or (isinstance(norm.get("trespass_zone"), list) and len(norm["trespass_zone"]) >= 3)
+            or (isinstance(norm.get("no_parking_zone"), list) and len(norm["no_parking_zone"]) >= 3)
+        )
+
+
+def get_zones_for_camera(camera_id: str = None, frame_w: int = None, frame_h: int = None) -> dict:
+    """Returns {'trespass_zone': np.ndarray|None, 'no_parking_zone': np.ndarray|None, 'configured': bool}.
+    - When `camera_id` is None or 'default': returns default calibrated polygons (legacy compatibility).
+    - When `camera_id` is a specific camera without explicit calibration: returns None for unconfigured
+      zones and configured=False so zero false TRESPASSING or NO PARKING alerts fire."""
+    cid = str(camera_id or "").strip().lower()
+    if not cid or cid == "default":
+        return {
+            "trespass_zone": TRESPASS_ZONE.copy(),
+            "no_parking_zone": NO_PARKING_ZONE.copy(),
+            "configured": True,
+        }
+
+    with _zones_lock:
+        cam_entry = _zones_store.get("cameras", {}).get(cid)
+        if not isinstance(cam_entry, dict):
+            return {"trespass_zone": None, "no_parking_zone": None, "configured": False}
+        norm = cam_entry.get("normalized") if isinstance(cam_entry.get("normalized"), dict) else {}
+        t_poly = None
+        n_poly = None
+        if frame_w and frame_h and norm:
+            t_poly = _norm_to_poly(norm.get("trespass_zone"), frame_w, frame_h)
+            n_poly = _norm_to_poly(norm.get("no_parking_zone"), frame_w, frame_h)
+        if t_poly is None:
+            t_poly = _parse_poly(cam_entry.get("trespass_zone"))
+        if n_poly is None:
+            n_poly = _parse_poly(cam_entry.get("no_parking_zone"))
+        return {
+            "trespass_zone": t_poly,
+            "no_parking_zone": n_poly,
+            "configured": (t_poly is not None or n_poly is not None),
+        }
+
+
+def save_zones_config(camera_id: str = None, trespass_arr=None, nopark_arr=None, ref_w: int = 1280, ref_h: int = 720):
     try:
-        atomic_json_dump(ZONES_CONFIG_FILE, {
-            "trespass_zone": TRESPASS_ZONE.tolist(),
-            "no_parking_zone": NO_PARKING_ZONE.tolist(),
-        }, indent=2)
+        with _zones_lock:
+            # Publish an edited copy only after the atomic write succeeds.
+            from copy import deepcopy
+            pending = deepcopy(_zones_store)
+            default = pending["default"]
+            cid = str(camera_id or "").strip().lower()
+            if cid and cid != "default":
+                entry = pending["cameras"].setdefault(cid, {})
+                w_use = max(1, int(ref_w or 1280))
+                h_use = max(1, int(ref_h or 720))
+                entry["reference_width"] = w_use
+                entry["reference_height"] = h_use
+                norm_block = entry.setdefault("normalized", {})
+                if trespass_arr is not None:
+                    entry["trespass_zone"] = trespass_arr.tolist()
+                    norm_block["trespass_zone"] = _poly_to_norm(trespass_arr, w_use, h_use)
+                if nopark_arr is not None:
+                    entry["no_parking_zone"] = nopark_arr.tolist()
+                    norm_block["no_parking_zone"] = _poly_to_norm(nopark_arr, w_use, h_use)
+            else:
+                default["trespass_zone"] = (trespass_arr if trespass_arr is not None else TRESPASS_ZONE).tolist()
+                default["no_parking_zone"] = (nopark_arr if nopark_arr is not None else NO_PARKING_ZONE).tolist()
+            payload = {
+                "version": 2,
+                "trespass_zone": default["trespass_zone"],
+                "no_parking_zone": default["no_parking_zone"],
+                "default": default,
+                "cameras": pending["cameras"],
+            }
+            atomic_json_dump(ZONES_CONFIG_FILE, payload, indent=2)
+            _zones_store.update(pending)
         return True
     except Exception as e:
         print(f"[WARN] failed to save {ZONES_CONFIG_FILE}: {e}")
@@ -384,7 +739,24 @@ def normalize_event_record(record):
     else:
         ev["risk"] = 0
 
-    # 4. Normalize evidence path and filename safely for Windows & POSIX
+    # 4. Normalize optional camera/track metadata (backward compatible)
+    if ev.get("camera_id"):
+        ev["camera_id"] = str(ev["camera_id"]).strip()
+    else:
+        ev["camera_id"] = None
+    if ev.get("camera_name"):
+        ev["camera_name"] = str(ev["camera_name"]).strip()
+    else:
+        ev["camera_name"] = None
+    if ev.get("track_id") is not None:
+        try:
+            ev["track_id"] = int(ev["track_id"])
+        except (ValueError, TypeError):
+            ev["track_id"] = None
+    else:
+        ev["track_id"] = None
+
+    # 5. Normalize evidence path and filename safely for Windows & POSIX
     if ev.get("evidence"):
         ev_path = str(ev["evidence"]).replace("\\", "/")
         filename = os.path.basename(ev_path)
@@ -512,6 +884,10 @@ def save_history(event_without_id):
 # now reads violation_history.json rather than parsing this file, so
 # format differences between old and new lines cannot break the UI.
 
+_alerts_lock = threading.Lock()
+_evidence_lock = threading.Lock()
+
+
 def log_alert(violation, confidence, risk, evidence, extra=""):
 
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -528,11 +904,12 @@ def log_alert(violation, confidence, risk, evidence, extra=""):
 
     print(message)
 
-    try:
-        with open(ALERTS_FILE, "a", encoding="utf-8") as file:
-            file.write(message + "\n")
-    except Exception as e:
-        print(f"[WARN] failed to write {ALERTS_FILE}: {e}")
+    with _alerts_lock:
+        try:
+            with open(ALERTS_FILE, "a", encoding="utf-8") as file:
+                file.write(message + "\n")
+        except Exception as e:
+            print(f"[WARN] failed to write {ALERTS_FILE}: {e}")
 
     return timestamp
 
@@ -680,6 +1057,116 @@ def point_in_zone(point, zone_polygon):
     return result >= 0
 
 
+def polygon_signed_distance(point, zone_polygon) -> float:
+    """Signed Euclidean distance to polygon edge (>0 inside, 0 on edge, <0 outside)."""
+    return float(cv2.pointPolygonTest(zone_polygon, (float(point[0]), float(point[1])), True))
+
+
+def point_in_zone_with_hysteresis(
+    point,
+    zone_polygon,
+    currently_inside: bool = False,
+    hysteresis_px: float = ZONE_EXIT_HYSTERESIS_PX,
+) -> bool:
+    """Requires dist >= 0 to enter, and dist < -hysteresis_px to exit."""
+    dist = polygon_signed_distance(point, zone_polygon)
+    if currently_inside:
+        return dist >= -abs(float(hysteresis_px))
+    return dist >= 0.0
+
+
+def bbox_iou(box_a, box_b) -> float:
+    if not box_a or not box_b:
+        return 0.0
+    ax1, ay1, ax2, ay2 = box_a
+    bx1, by1, bx2, by2 = box_b
+    ix1, iy1 = max(ax1, bx1), max(ay1, by1)
+    ix2, iy2 = min(ax2, bx2), min(ay2, by2)
+    iw, ih = max(0, ix2 - ix1), max(0, iy2 - iy1)
+    inter = iw * ih
+    if inter <= 0:
+        return 0.0
+    area_a = max(1, (ax2 - ax1) * (ay2 - ay1))
+    area_b = max(1, (bx2 - bx1) * (by2 - by1))
+    return float(inter) / float(area_a + area_b - inter)
+
+
+def _matches_spatial_record(rec: dict, bbox, ground_point) -> bool:
+    if bbox and rec.get("bbox"):
+        if bbox_iou(bbox, rec["bbox"]) >= SPATIAL_DEDUP_IOU:
+            return True
+    if ground_point and rec.get("ground_point") and bbox:
+        diag = math.hypot(max(1, bbox[2] - bbox[0]), max(1, bbox[3] - bbox[1]))
+        if distance(ground_point, rec["ground_point"]) <= max(8.0, SPATIAL_DEDUP_GROUND_RATIO * diag):
+            return True
+    return False
+
+
+def is_spatially_deduped(dedup_store: dict, category: str, bbox, ground_point, now_ts: float) -> bool:
+    """Returns True if an equivalent physical object in `category` was recently verified
+    and remains active/overlapping (suppresses duplicate alerts on ID switch)."""
+    records = dedup_store.get(category) or []
+    kept = []
+    matched = False
+    for rec in records:
+        age = now_ts - rec.get("last_seen_ts", rec.get("ts", now_ts))
+        if age > SPATIAL_DEDUP_TTL_SECONDS:
+            continue
+        if _matches_spatial_record(rec, bbox, ground_point):
+            rec["last_seen_ts"] = now_ts
+            rec["bbox"] = bbox
+            rec["ground_point"] = ground_point
+            matched = True
+        kept.append(rec)
+    dedup_store[category] = kept
+    return matched
+
+
+def record_spatial_verified(dedup_store: dict, category: str, bbox, ground_point, track_id, now_ts: float) -> None:
+    records = dedup_store.setdefault(category, [])
+    records.append({
+        "bbox": bbox,
+        "ground_point": ground_point,
+        "track_id": track_id,
+        "ts": now_ts,
+        "last_seen_ts": now_ts,
+    })
+
+
+def refresh_spatial_dedup(dedup_store: dict, category: str, inside_objects: list, now_ts: float, exit_grace_seconds: float) -> None:
+    """Updates `last_seen_ts` for verified targets still present inside the zone and expires
+    entries once the physical object has left for `exit_grace_seconds`."""
+    records = dedup_store.get(category)
+    if not records:
+        return
+    kept = []
+    for rec in records:
+        still_present = False
+        for obj in inside_objects:
+            if _matches_spatial_record(rec, obj.get("bbox"), obj.get("ground_point")):
+                rec["last_seen_ts"] = now_ts
+                rec["bbox"] = obj.get("bbox")
+                rec["ground_point"] = obj.get("ground_point")
+                still_present = True
+                break
+        absent_for = now_ts - rec.get("last_seen_ts", rec.get("ts", now_ts))
+        ttl = min(SPATIAL_DEDUP_TTL_SECONDS, max(float(exit_grace_seconds) * 1.5, 4.5))
+        if still_present or absent_for <= ttl:
+            kept.append(rec)
+    dedup_store[category] = kept
+
+
+def evict_stale_tracks(track_state: dict, now_ts: float, ttl_seconds: float = TRACK_EVICTION_TTL_SECONDS) -> int:
+    """Removes unseen track entries older than `ttl_seconds` to bound memory."""
+    removed = 0
+    for tid, entry in list(track_state.items()):
+        last_seen = entry.get("last_seen_ts")
+        if last_seen is not None and (now_ts - float(last_seen)) > ttl_seconds:
+            del track_state[tid]
+            removed += 1
+    return removed
+
+
 # ============================================================
 # GARBAGE TRACK STATE — LITTERING VERIFICATION STATE MACHINE
 # ============================================================
@@ -696,11 +1183,15 @@ def point_in_zone(point, zone_polygon):
 #   ASSOCIATING / SEPARATION DETECTED / STABILIZING / VERIFYING
 
 garbage_tracks = {}
+_recent_verified_zones = {}
+_static_litter_registry = {}
 
 
-def create_garbage_track(track_id, center, confidence):
+def create_garbage_track(track_id, center, confidence, tracks_dict=None, now_ts=None):
 
-    garbage_tracks[track_id] = {
+    now_t = float(now_ts) if now_ts is not None else time.time()
+    store = garbage_tracks if tracks_dict is None else tracks_dict
+    store[track_id] = {
         "center_history": deque(maxlen=30),
         "confidence_history": deque(maxlen=30),
         "association_frames": 0,
@@ -709,15 +1200,17 @@ def create_garbage_track(track_id, center, confidence):
         "person_near": False,
         "person_left": False,
         "associated_person": None,
-        "first_seen": time.time(),
+        "first_seen": now_t,
+        "last_seen_ts": now_t,
         "separation_time": None,
         "verified": False,
+        "is_static_background": False,
         "last_event_time": 0,
         "last_center": center,
     }
 
-    garbage_tracks[track_id]["center_history"].append(center)
-    garbage_tracks[track_id]["confidence_history"].append(confidence)
+    store[track_id]["center_history"].append(center)
+    store[track_id]["confidence_history"].append(confidence)
 
 
 def garbage_track_stage(state):
@@ -725,6 +1218,8 @@ def garbage_track_stage(state):
     purposes only. This label is informational — it is NEVER treated
     as a verified violation; only state["verified"] == True is."""
 
+    if state.get("is_static_background"):
+        return "STATIC BACKGROUND"
     if state["verified"]:
         return "VERIFIED"
     if state["separation_frames"] > 0 and state["stationary_frames"] >= MIN_STATIONARY_FRAMES:
@@ -738,27 +1233,49 @@ def garbage_track_stage(state):
     return "DETECTED"
 
 
-def process_garbage_relation(track_id, garbage_center, garbage_confidence, persons, frame_width):
+def _update_static_litter_registry(static_registry: dict, garbage_center, person_near: bool, now_t: float) -> bool:
+    """Marks stationary garbage present >= STATIC_LITTER_AGE_SECONDS without any prior
+    person association as pre-existing static background trash."""
+    spots = static_registry.setdefault("spots", [])
+    matched_spot = None
+    kept = []
+    for sp in spots:
+        if (now_t - sp["last_seen_ts"]) > TRACK_EVICTION_TTL_SECONDS:
+            continue
+        if matched_spot is None and distance(garbage_center, sp["center"]) <= STATIC_LITTER_RADIUS_PX:
+            matched_spot = sp
+            sp["last_seen_ts"] = now_t
+            if person_near:
+                sp["person_associated"] = True
+        kept.append(sp)
+    if matched_spot is None:
+        matched_spot = {
+            "center": garbage_center,
+            "first_seen_ts": now_t,
+            "last_seen_ts": now_t,
+            "person_associated": bool(person_near),
+        }
+        kept.append(matched_spot)
+    static_registry["spots"] = kept
+    if matched_spot["person_associated"]:
+        return False
+    return (now_t - matched_spot["first_seen_ts"]) >= STATIC_LITTER_AGE_SECONDS
+
+
+def process_garbage_relation(track_id, garbage_center, garbage_confidence, persons, frame_width, tracks_dict=None, now_ts=None, static_registry=None):
     """Updates one garbage track's state machine for the current
     frame. Returns the track's state dict (verified flag, frame
     counters, etc.) for the caller to act on."""
 
-    if track_id not in garbage_tracks:
-        create_garbage_track(track_id, garbage_center, garbage_confidence)
+    now_t = float(now_ts) if now_ts is not None else time.time()
+    store = garbage_tracks if tracks_dict is None else tracks_dict
+    if track_id not in store:
+        create_garbage_track(track_id, garbage_center, garbage_confidence, tracks_dict=store, now_ts=now_t)
 
-    state = garbage_tracks[track_id]
-
+    state = store[track_id]
+    state["last_seen_ts"] = now_t
     state["center_history"].append(garbage_center)
     state["confidence_history"].append(garbage_confidence)
-
-    # -------------------- FIND CLOSEST PERSON --------------------
-    # Uses distance from the garbage center to the NEAREST EDGE of
-    # each person's bounding box (point_to_bbox_distance), not
-    # center-to-center distance. See point_to_bbox_distance's
-    # docstring: this fixes missed associations on tall/close people
-    # without loosening the distance threshold itself. Falls back to
-    # center-to-center only if a person dict has no "bbox" (keeps
-    # this function safe to call with older/minimal person records).
 
     closest_person = None
     closest_distance = float("inf")
@@ -775,24 +1292,37 @@ def process_garbage_relation(track_id, garbage_center, garbage_confidence, perso
     association_distance = frame_width * PERSON_GARBAGE_DISTANCE_RATIO
     separation_distance = frame_width * SEPARATION_DISTANCE_RATIO
 
+    # Check static-background registry before advancing association/separation
+    stat_reg = _static_litter_registry if static_registry is None else static_registry
+    currently_near = (closest_person is not None and closest_distance <= association_distance)
+    if not state["person_near"] and _update_static_litter_registry(stat_reg, garbage_center, currently_near, now_t):
+        state["is_static_background"] = True
+        state["littering_verified_this_frame"] = False
+        return state
+
     # -------------------- STAGE 1: ASSOCIATION --------------------
 
-    if closest_person is not None and closest_distance <= association_distance:
+    if currently_near:
         state["association_frames"] += 1
         state["person_near"] = True
         state["associated_person"] = closest_person["id"]
-    else:
-        # Do not immediately erase association — separation requires
-        # the person to have first been near, then move clearly away.
-        if state["person_near"]:
-            if closest_person is None or closest_distance >= separation_distance:
-                state["separation_frames"] += 1
-                state["person_left"] = True
-                if state["separation_time"] is None:
-                    state["separation_time"] = time.time()
+        # Reset separation cleanly if person returns to hold/pick up object
+        state["separation_frames"] = 0
+        state["person_left"] = False
+        state["separation_time"] = None
+    elif state["person_near"]:
+        if closest_person is None or closest_distance >= separation_distance:
+            state["separation_frames"] += 1
+            state["person_left"] = True
+            if state["separation_time"] is None:
+                state["separation_time"] = now_t
+        else:
+            # Deadband (0.18*W < d < 0.25*W): require consecutive clean separation
+            state["separation_frames"] = 0
+            state["person_left"] = False
+            state["separation_time"] = None
 
     # -------------------- STAGE 3: STABILITY --------------------
-    # (garbage must stop moving; large jumps reset the counter)
 
     last_center = state["last_center"]
     movement = distance(garbage_center, last_center)
@@ -807,11 +1337,12 @@ def process_garbage_relation(track_id, garbage_center, garbage_confidence, perso
     # -------------------- STAGE 4/5: FINAL VERIFICATION --------------------
 
     if (
-        state["association_frames"] >= MIN_ASSOCIATION_FRAMES
+        not state.get("is_static_background")
+        and state["association_frames"] >= MIN_ASSOCIATION_FRAMES
         and state["separation_frames"] >= MIN_SEPARATION_FRAMES
         and state["stationary_frames"] >= MIN_STATIONARY_FRAMES
         and state["separation_time"] is not None
-        and (time.time() - state["separation_time"]) >= MIN_GARBAGE_PERSISTENCE
+        and (now_t - state["separation_time"]) >= MIN_GARBAGE_PERSISTENCE
     ):
         state["littering_verified_this_frame"] = not state["verified"]
         state["verified"] = True
@@ -844,18 +1375,20 @@ def update_zone_track(
     evidence_cooldown_ok,
     reference_point=None,
     require_stationary=False,
+    now_ts=None,
+    dwell_seconds=None,
+    grace_seconds=None,
+    bbox=None,
 ):
     """Advances one tracked object's zone-persistence state machine
     for the current frame. Returns (verified_now, entry) where
     verified_now is True only on the single frame verification is
     first reached for this continuous stay (duplicate-prevention).
 
-    When requested, ``reference_point`` is tracked across frames and
-    verification additionally requires the object to remain within the
-    configured movement threshold. This is used for No Parking so a
-    moving vehicle passing through the zone is not treated as parked.
+    Supports monotonic `now_ts` + time-based `dwell_seconds`/`grace_seconds`
+    alongside frame-count defaults, and scales stationary tolerance by `bbox` diagonal.
     """
-
+    now_t = float(now_ts) if now_ts is not None else time.time()
     if track_id not in track_state:
         track_state[track_id] = {
             "frames_inside": 0,
@@ -866,13 +1399,21 @@ def update_zone_track(
             "stationary_frames": 0,
             "last_movement": None,
             "last_event_time": 0,
+            "first_inside_ts": None,
+            "stationary_since_ts": None,
+            "first_outside_ts": None,
+            "last_seen_ts": now_t,
         }
 
     entry = track_state[track_id]
+    entry["last_seen_ts"] = now_t
 
     if inside:
         entry["frames_inside"] += 1
         entry["missed_frames"] = 0
+        entry["first_outside_ts"] = None
+        if entry["first_inside_ts"] is None:
+            entry["first_inside_ts"] = now_t
         entry["confidence_history"].append(confidence)
 
         if reference_point is not None:
@@ -891,26 +1432,56 @@ def update_zone_track(
                 distance(tuple(position), tuple(anchor))
                 for position in recent_positions
             )
-            if envelope_radius <= STATIONARY_MOVEMENT_PIXELS:
+            if bbox is not None:
+                diag = math.hypot(max(1, bbox[2] - bbox[0]), max(1, bbox[3] - bbox[1]))
+                tol_px = max(8.0, min(35.0, 0.08 * diag))
+            else:
+                tol_px = float(STATIONARY_MOVEMENT_PIXELS)
+
+            if envelope_radius <= tol_px:
                 entry["stationary_frames"] += 1
+                if entry["stationary_since_ts"] is None:
+                    entry["stationary_since_ts"] = now_t
             else:
                 entry["stationary_frames"] = 0
+                entry["stationary_since_ts"] = None
     else:
-        entry["frames_inside"] = 0
-        entry["verified"] = False
-        entry["stationary_frames"] = 0
-        entry["last_movement"] = None
-        entry["position_history"].clear()
+        should_reset = True
+        if now_ts is not None and grace_seconds is not None and entry["frames_inside"] > 0:
+            if entry["first_outside_ts"] is None:
+                entry["first_outside_ts"] = now_t
+            if (now_t - entry["first_outside_ts"]) < float(grace_seconds):
+                should_reset = False
+
+        if should_reset:
+            entry["frames_inside"] = 0
+            entry["verified"] = False
+            entry["stationary_frames"] = 0
+            entry["last_movement"] = None
+            entry["first_inside_ts"] = None
+            entry["stationary_since_ts"] = None
+            entry["first_outside_ts"] = None
+            entry["position_history"].clear()
 
     verified_now = False
 
-    stationary_ok = (
-        not require_stationary
-        or entry["stationary_frames"] >= MIN_STATIONARY_FRAMES
-    )
+    if now_ts is not None and dwell_seconds is not None:
+        dwell_elapsed = (now_t - entry["first_inside_ts"]) if entry["first_inside_ts"] is not None else 0.0
+        dwell_ok = dwell_elapsed >= float(dwell_seconds) and entry["frames_inside"] >= 3
+        if not require_stationary:
+            stationary_ok = True
+        else:
+            st_elapsed = (now_t - entry["stationary_since_ts"]) if entry["stationary_since_ts"] is not None else 0.0
+            stationary_ok = st_elapsed >= float(dwell_seconds) * 0.8 and entry["stationary_frames"] >= 3
+    else:
+        dwell_ok = entry["frames_inside"] >= VERIFY_FRAMES
+        stationary_ok = (
+            not require_stationary
+            or entry["stationary_frames"] >= MIN_STATIONARY_FRAMES
+        )
 
     if (
-        entry["frames_inside"] >= VERIFY_FRAMES
+        dwell_ok
         and stationary_ok
         and not entry["verified"]
     ):
@@ -920,12 +1491,10 @@ def update_zone_track(
     return verified_now, entry
 
 
-def decay_missing_tracks(track_state, seen_ids):
+def decay_missing_tracks(track_state, seen_ids, now_ts=None, grace_seconds=None):
     """Called once per frame with the set of track IDs actually
     detected this frame. Any tracked object absent this frame is
-    given a short grace period (TRACK_GRACE_FRAMES) to survive brief
-    occlusion / track-ID flicker before its zone-persistence state is
-    reset, as if it had left the polygon."""
+    given a short grace period before its zone-persistence state is reset."""
 
     for track_id, entry in list(track_state.items()):
         if track_id in seen_ids:
@@ -933,11 +1502,20 @@ def decay_missing_tracks(track_state, seen_ids):
 
         entry["missed_frames"] += 1
 
-        if entry["missed_frames"] > TRACK_GRACE_FRAMES:
+        if now_ts is not None and grace_seconds is not None:
+            last_seen = entry.get("last_seen_ts", now_ts)
+            expired = (float(now_ts) - float(last_seen)) > float(grace_seconds)
+        else:
+            expired = entry["missed_frames"] > TRACK_GRACE_FRAMES
+
+        if expired:
             entry["frames_inside"] = 0
             entry["verified"] = False
             entry["stationary_frames"] = 0
             entry["last_movement"] = None
+            entry["first_inside_ts"] = None
+            entry["stationary_since_ts"] = None
+            entry["first_outside_ts"] = None
             entry["position_history"].clear()
 
 
@@ -980,6 +1558,24 @@ garbage_model = None
 coco_model = None
 models_loaded = False
 model_load_error = None
+INFERENCE_BACKEND = os.environ.get("CIVICGUARD_INFERENCE_BACKEND", "auto").strip().lower()
+
+
+def load_yolo_model(pt_path: str, openvino_dir: str = None):
+    """Loads a YOLO model using the configured inference backend.
+    Benchmarks on i5-12450H CPU (torch 2.14.1+cpu vs openvino 2026.5.0)
+    show PyTorch `.pt` (~88ms combined) outperforms OpenVINO LATENCY (~410ms),
+    so `auto` prefers `.pt` while honoring `CIVICGUARD_INFERENCE_BACKEND=openvino`
+    with automatic `.pt` fallback."""
+    if YOLO is None:
+        raise RuntimeError(_ULTRALYTICS_IMPORT_ERROR or "ultralytics unavailable")
+    if INFERENCE_BACKEND == "openvino" and openvino_dir and os.path.isdir(openvino_dir):
+        try:
+            return YOLO(openvino_dir, task="detect")
+        except Exception as exc:
+            print(f"[WARN] OpenVINO load failed for {openvino_dir}, falling back to {pt_path}: {exc}")
+    return YOLO(pt_path)
+
 
 if YOLO is None:
     model_load_error = f"ultralytics import failed: {_ULTRALYTICS_IMPORT_ERROR}"
@@ -988,10 +1584,13 @@ if YOLO is None:
 else:
     try:
         print("Loading garbage detection model...")
-        garbage_model = YOLO("runs/detect/train/weights/best.pt")
+        garbage_model = load_yolo_model(
+            "runs/detect/train/weights/best.pt",
+            "runs/detect/train/weights/best_openvino_model",
+        )
 
         print("Loading YOLOv8 COCO model...")
-        coco_model = YOLO("yolov8n.pt")
+        coco_model = load_yolo_model("yolov8n.pt", "yolov8n_openvino_model")
 
         models_loaded = True
         print("Models loaded successfully.")
@@ -1038,6 +1637,10 @@ last_trespass_save = 0
 last_nopark_save = 0
 
 
+disposal = DisposalService(os.path.join(LOGS_DIR, "disposal.sqlite3"))
+_direct_disposal = {}
+
+
 def _reset_tracking_state():
     """Clears all per-track state. Called on /start so each camera
     session begins with a clean verification state rather than
@@ -1045,18 +1648,33 @@ def _reset_tracking_state():
 
     global last_garbage_save, last_trespass_save, last_nopark_save
 
+    _direct_disposal["disposal_epoch"] = _direct_disposal.get("disposal_epoch", 0) + 1
+    _direct_disposal.pop("disposal_stream", None)
     garbage_tracks.clear()
     trespass_tracks.clear()
     nopark_tracks.clear()
+    _recent_verified_zones.clear()
+    _static_litter_registry.clear()
     last_garbage_save = 0
     last_trespass_save = 0
     last_nopark_save = 0
 
 
 def _live_processing_loop():
-    """Processes only the newest pending stream frame."""
+    """Processes only the newest pending stream frame while updating cached overlays."""
     global _live_input_frame, _live_output_frame
 
+    stream_t0 = time.monotonic()
+    live_overlay_ctx = {
+        "garbage_tracks": garbage_tracks,
+        "trespass_tracks": trespass_tracks,
+        "nopark_tracks": nopark_tracks,
+        "use_global_models": True,
+        "last_garbage_save": last_garbage_save,
+        "last_trespass_save": last_trespass_save,
+        "last_nopark_save": last_nopark_save,
+        "latest_overlays": None,
+    }
     while not _live_processing_stop.is_set():
         if not _live_frame_event.wait(0.5):
             continue
@@ -1070,13 +1688,14 @@ def _live_processing_loop():
             continue
 
         try:
-            processed = process_frame(frame)
+            live_overlay_ctx["disposal_epoch"] = getattr(video_source_obj, "connection_generation", 0)
+            processed = process_frame(frame, ctx=live_overlay_ctx, video_ts_sec=(time.monotonic() - stream_t0))
         except Exception as e:
             print(f"[WARN] live frame processing error: {e}")
             processed = frame
 
         with _live_frame_lock:
-            _live_output_frame = processed
+            _live_output_frame = live_overlay_ctx.get("latest_overlays") or processed
 
 
 def _start_live_processing():
@@ -1145,18 +1764,19 @@ def load_cameras_config():
 # DETECTION HELPERS
 # ============================================================
 
-def run_garbage_detection(frame):
+def run_garbage_detection(frame, model=None):
     """Runs the custom garbage model with ByteTrack. Returns a list
     of dicts: {id, bbox, center, confidence}. Falls back to a
     synthetic ID (position-derived) only if tracking briefly fails to
     assign one, matching main1.py's fallback behavior."""
 
     detections = []
+    active_model = model if model is not None else garbage_model
 
-    if garbage_model is None:
+    if active_model is None:
         return detections
 
-    results = garbage_model.track(
+    results = active_model.track(
         frame,
         conf=GARBAGE_CONFIDENCE,
         persist=True,
@@ -1192,7 +1812,7 @@ def run_garbage_detection(frame):
     return detections
 
 
-def run_person_vehicle_detection(frame):
+def run_person_vehicle_detection(frame, model=None):
     """Runs the COCO model with ByteTrack for persons and vehicles.
     Applies the coarse call-level threshold (min of the two
     thresholds) and then re-filters each detection against its own
@@ -1203,13 +1823,15 @@ def run_person_vehicle_detection(frame):
     {id, bbox, center, ground_point, confidence, label}."""
 
     persons, vehicles = [], []
+    active_model = model if model is not None else coco_model
 
-    if coco_model is None:
+    if active_model is None:
         return persons, vehicles
 
-    results = coco_model.track(
+    results = active_model.track(
         frame,
         conf=_COCO_CALL_CONFIDENCE,
+        **({"device": disposal.cfg["device"]} if disposal.mode in ("review","shadow") else {}),
         persist=True,
         tracker="bytetrack.yaml",
         verbose=False,
@@ -1222,7 +1844,7 @@ def run_person_vehicle_detection(frame):
 
         for box in boxes:
             cls = int(box.cls[0])
-            label = coco_model.names[cls]
+            label = active_model.names[cls]
             confidence = float(box.conf[0])
 
             x1, y1, x2, y2 = map(int, box.xyxy[0])
@@ -1235,6 +1857,7 @@ def run_person_vehicle_detection(frame):
                 if confidence < PERSON_CONFIDENCE:
                     continue
                 persons.append({
+                    "tracked": track_id is not None,
                     "id": track_id if track_id is not None else center[0] * 10000 + center[1],
                     "bbox": bbox,
                     "center": center,
@@ -1258,6 +1881,7 @@ def run_person_vehicle_detection(frame):
                         )
                     continue
                 vehicles.append({
+                    "tracked": track_id is not None,
                     "id": track_id if track_id is not None else center[0] * 10000 + center[1],
                     "track_source": "bytetrack" if track_id is not None else "fallback_position",
                     "bbox": bbox,
@@ -1274,25 +1898,29 @@ def run_person_vehicle_detection(frame):
 # EVIDENCE SAVING
 # ============================================================
 
-def save_evidence(category, frame):
+def save_evidence(category, frame, camera_id=None):
     """Saves the current frame to evidence/<category>/ with a
-    microsecond-precision timestamped filename (collision-safe even
-    under rapid consecutive events). The frontend's evidence
-    timestamp parser supports this exact format (see
-    templates/index.html / dashboard.py context helpers)."""
+    microsecond-precision timestamped filename (plus optional camera tag
+    so concurrent AI cameras never collide)."""
 
-    filename = datetime.now().strftime("%Y%m%d_%H%M%S_%f") + ".jpg"
+    ts_part = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    cam_slug = re.sub(r"[^a-z0-9_-]", "", str(camera_id or "").lower())[:16]
+    filename = f"{ts_part}_{cam_slug}.jpg" if cam_slug else f"{ts_part}.jpg"
     cat_dir = os.path.join(EVIDENCE_DIR, category)
     os.makedirs(cat_dir, exist_ok=True)
-    full_path = os.path.join(cat_dir, filename)
-    rel_path = f"{EVIDENCE_DIR}/{category}/{filename}".replace("\\", "/")
+    with _evidence_lock:
+        full_path = os.path.join(cat_dir, filename)
+        if os.path.exists(full_path):
+            filename = f"{ts_part}_{cam_slug}_{int(time.perf_counter_ns() % 10000)}.jpg" if cam_slug else f"{ts_part}_{int(time.perf_counter_ns() % 10000)}.jpg"
+            full_path = os.path.join(cat_dir, filename)
+        rel_path = f"{EVIDENCE_DIR}/{category}/{filename}".replace("\\", "/")
 
-    try:
-        cv2.imwrite(full_path, frame)
-        return rel_path
-    except Exception as e:
-        print(f"[WARN] failed to save evidence to {full_path}: {e}")
-        return None
+        try:
+            cv2.imwrite(full_path, frame)
+            return rel_path
+        except Exception as e:
+            print(f"[WARN] failed to save evidence to {full_path}: {e}")
+            return None
 
 
 # ============================================================
@@ -1304,7 +1932,8 @@ def save_evidence(category, frame):
 # stay (trespassing / no-parking) calls this.
 
 def create_verified_event(violation, category, confidence, risk, frame, bbox,
-                           persistence, association=None, evidence_dir=None):
+                           persistence, association=None, evidence_dir=None,
+                           camera_id=None, camera_name=None, track_id=None):
 
     global last_alert, active_event
 
@@ -1312,9 +1941,13 @@ def create_verified_event(violation, category, confidence, risk, frame, bbox,
         frame, bbox, confidence, association if association is not None else 1.0
     )
 
-    evidence_path = save_evidence(evidence_dir, frame)
+    evidence_path = save_evidence(evidence_dir, frame, camera_id=camera_id)
 
     extra_parts = []
+    if camera_id:
+        extra_parts.append(f"camera={camera_id}")
+    if track_id is not None:
+        extra_parts.append(f"track_id={track_id}")
     if association is not None:
         extra_parts.append(f"association={association:.2f}")
     extra_parts.append(f"persistence={persistence}")
@@ -1335,11 +1968,26 @@ def create_verified_event(violation, category, confidence, risk, frame, bbox,
 
     if association is not None:
         event_payload["association"] = round(float(association), 3)
+    if camera_id:
+        event_payload["camera_id"] = str(camera_id)
+    if camera_name:
+        event_payload["camera_name"] = str(camera_name)
+    if track_id is not None:
+        try:
+            event_payload["track_id"] = int(track_id)
+        except (TypeError, ValueError):
+            pass
 
     saved_event = save_history(event_payload)
 
-    last_alert = f"{violation} VERIFIED"
+    last_alert = f"{violation} VERIFIED" + (f" ({camera_name})" if camera_name else "")
     active_event = saved_event
+
+    if camera_id and "camera_manager" in globals() and camera_manager is not None:
+        try:
+            camera_manager.record_event_on_camera(camera_id, saved_event)
+        except Exception:
+            pass
 
     return saved_event
 
@@ -1352,52 +2000,199 @@ def create_verified_event(violation, category, confidence, risk, frame, bbox,
 # frames/detections without needing a live camera or real model
 # weights.
 
-def process_frame(frame):
+def render_cached_overlays(frame, ctx=None, t_zone_override=None, n_zone_override=None):
+    """Draws the most recent zones, AI bounding boxes, and verification labels onto
+    a live display frame without blocking on synchronous YOLO inference."""
+    if frame is None:
+        return frame
+
+    overlay = ctx.get("latest_overlays") if isinstance(ctx, dict) else None
+    fh, fw = frame.shape[:2]
+
+    t_zone = t_zone_override
+    n_zone = n_zone_override
+    if overlay is not None:
+        t_zone = overlay.get("trespass_zone", t_zone)
+        n_zone = overlay.get("no_parking_zone", n_zone)
+    elif isinstance(ctx, dict):
+        zones_dict = ctx.get("zones") or get_zones_for_camera(ctx.get("camera_id"), fw, fh)
+        if zones_dict:
+            t_zone = zones_dict.get("trespass_zone")
+            n_zone = zones_dict.get("no_parking_zone")
+
+    if t_zone is not None or n_zone is not None:
+        zone_overlay = frame.copy()
+        if t_zone is not None:
+            cv2.fillPoly(zone_overlay, [t_zone], (0, 0, 255))
+        if n_zone is not None:
+            cv2.fillPoly(zone_overlay, [n_zone], (255, 0, 0))
+        cv2.addWeighted(zone_overlay, 0.15, frame, 0.85, 0, frame)
+
+        if t_zone is not None:
+            cv2.polylines(frame, [t_zone], True, (0, 0, 255), 2)
+            cv2.putText(frame, "TRESPASS RESTRICTED AREA",
+                        (int(t_zone[:, 0].min()), max(20, int(t_zone[:, 1].min()) - 10)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
+
+        if n_zone is not None:
+            cv2.polylines(frame, [n_zone], True, (255, 0, 0), 2)
+            cv2.putText(frame, "NO PARKING AREA",
+                        (int(n_zone[:, 0].min()), max(20, int(n_zone[:, 1].min()) - 10)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 2)
+    else:
+        cv2.rectangle(frame, (12, 12), (460, 42), (18, 24, 36), -1)
+        cv2.putText(frame, "No zones configured - open Zone Configuration",
+                    (20, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (56, 189, 248), 1)
+
+    if not overlay:
+        return frame
+
+    ow, oh = overlay.get("frame_size") or (fw, fh)
+    sx = float(fw) / float(max(1, ow))
+    sy = float(fh) / float(max(1, oh))
+
+    for p in overlay.get("persons", ()):
+        x1, y1, x2, y2 = p["bbox"]
+        bx1, by1, bx2, by2 = int(x1 * sx), int(y1 * sy), int(x2 * sx), int(y2 * sy)
+        cv2.rectangle(frame, (bx1, by1), (bx2, by2), (0, 255, 0), 2)
+        gx, gy = p["ground_point"]
+        cv2.circle(frame, (int(gx * sx), int(gy * sy)), 4, (0, 255, 0), -1)
+        if p.get("inside_label"):
+            cv2.putText(frame, p["inside_label"], (bx1, max(16, by1 - 10)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
+
+    for v in overlay.get("vehicles", ()):
+        x1, y1, x2, y2 = v["bbox"]
+        bx1, by1, bx2, by2 = int(x1 * sx), int(y1 * sy), int(x2 * sx), int(y2 * sy)
+        cv2.rectangle(frame, (bx1, by1), (bx2, by2), (255, 255, 0), 2)
+        gx, gy = v["ground_point"]
+        cv2.circle(frame, (int(gx * sx), int(gy * sy)), 4, (255, 255, 0), -1)
+        if v.get("inside_label"):
+            cv2.putText(frame, v["inside_label"], (bx1, max(16, by1 - 10)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 2)
+
+    for g in overlay.get("garbage", ()):
+        x1, y1, x2, y2 = g["bbox"]
+        bx1, by1, bx2, by2 = int(x1 * sx), int(y1 * sy), int(x2 * sx), int(y2 * sy)
+        cv2.rectangle(frame, (bx1, by1), (bx2, by2), (0, 255, 255), 2)
+        cv2.putText(frame, g["conf_label"], (bx1, by2 + 18),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 2)
+        cv2.putText(frame, g["stage_label"], (bx1, max(16, by1 - 10)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 2)
+
+    for banner_txt, pos, col in overlay.get("banners", ()):
+        cv2.putText(frame, banner_txt, pos, cv2.FONT_HERSHEY_SIMPLEX, 0.9, col, 3)
+
+    return frame
+
+
+def process_frame(frame, ctx=None, video_ts_sec=None):
     """Runs detection + verification for one frame, draws overlays,
-    and creates verified events as appropriate. Returns the annotated
-    frame. Safe to call even if models failed to load (skips
-    detection, still draws zones so the operator can see the feed).
-    The camera/source layer may provide a read-only NumPy view, while
-    the overlay pipeline performs in-place OpenCV operations."""
+    and creates verified events as appropriate. When `ctx` is supplied,
+    uses per-camera isolated tracks, zones, models, and cooldowns."""
 
     global last_garbage_save, last_trespass_save, last_nopark_save
 
-    # OpenCV drawing and compositing functions below write into `frame`.
-    # Normalize the source boundary once so webcam, file, and stream
-    # frames all have the same writable behavior.
+    clean_frame = frame.copy()
     frame = frame.copy()
     frame_height, frame_width = frame.shape[:2]
-    now = time.time()
+    wall_now = time.time()
+
+    if ctx is not None:
+        g_tracks = ctx["garbage_tracks"]
+        t_tracks = ctx["trespass_tracks"]
+        n_tracks = ctx["nopark_tracks"]
+        zones_dict = ctx.get("zones") or get_zones_for_camera(ctx.get("camera_id"), frame_width, frame_height)
+        t_zone = zones_dict.get("trespass_zone", TRESPASS_ZONE)
+        n_zone = zones_dict.get("no_parking_zone", NO_PARKING_ZONE)
+        g_model = ctx.get("garbage_model")
+        c_model = ctx.get("coco_model")
+        cam_id = ctx.get("camera_id")
+        cam_name = ctx.get("camera_name")
+        l_g_save = float(ctx.get("last_garbage_save", 0.0) or 0.0)
+        l_t_save = float(ctx.get("last_trespass_save", 0.0) or 0.0)
+        l_n_save = float(ctx.get("last_nopark_save", 0.0) or 0.0)
+        dedup_store = ctx.setdefault("recent_verified", {})
+        static_reg = ctx.setdefault("static_litter", {})
+        ts_arg = video_ts_sec if video_ts_sec is not None else ctx.get("video_ts_sec")
+        if ctx.get("use_global_models") and g_model is None:
+            g_model = garbage_model
+        if ctx.get("use_global_models") and c_model is None:
+            c_model = coco_model
+        has_models = (g_model is not None or c_model is not None)
+    else:
+        g_tracks = garbage_tracks
+        t_tracks = trespass_tracks
+        n_tracks = nopark_tracks
+        t_zone = TRESPASS_ZONE
+        n_zone = NO_PARKING_ZONE
+        g_model = garbage_model
+        c_model = coco_model
+        cam_id = None
+        cam_name = None
+        l_g_save = float(last_garbage_save or 0.0)
+        l_t_save = float(last_trespass_save or 0.0)
+        l_n_save = float(last_nopark_save or 0.0)
+        dedup_store = _recent_verified_zones
+        static_reg = _static_litter_registry
+        ts_arg = video_ts_sec
+        has_models = models_loaded
+
+    use_time_dwell = (ts_arg is not None)
+    now_t = float(ts_arg) if use_time_dwell else wall_now
 
     # -------------------- DRAW ZONES --------------------
-    # Semi-transparent fill + outline so the two restricted areas are
-    # immediately visually distinct from each other on the live feed,
-    # not just by an outline color that's easy to miss at a glance.
 
-    zone_overlay = frame.copy()
-    cv2.fillPoly(zone_overlay, [TRESPASS_ZONE], (0, 0, 255))
-    cv2.fillPoly(zone_overlay, [NO_PARKING_ZONE], (255, 0, 0))
-    cv2.addWeighted(zone_overlay, 0.15, frame, 0.85, 0, frame)
+    if t_zone is not None or n_zone is not None:
+        zone_overlay = frame.copy()
+        if t_zone is not None:
+            cv2.fillPoly(zone_overlay, [t_zone], (0, 0, 255))
+        if n_zone is not None:
+            cv2.fillPoly(zone_overlay, [n_zone], (255, 0, 0))
+        cv2.addWeighted(zone_overlay, 0.15, frame, 0.85, 0, frame)
 
-    cv2.polylines(frame, [TRESPASS_ZONE], True, (0, 0, 255), 2)
-    cv2.putText(frame, "TRESPASS RESTRICTED AREA",
-                (int(TRESPASS_ZONE[:, 0].min()), max(20, int(TRESPASS_ZONE[:, 1].min()) - 10)),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
+        if t_zone is not None:
+            cv2.polylines(frame, [t_zone], True, (0, 0, 255), 2)
+            cv2.putText(frame, "TRESPASS RESTRICTED AREA",
+                        (int(t_zone[:, 0].min()), max(20, int(t_zone[:, 1].min()) - 10)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
 
-    cv2.polylines(frame, [NO_PARKING_ZONE], True, (255, 0, 0), 2)
-    cv2.putText(frame, "NO PARKING AREA",
-                (int(NO_PARKING_ZONE[:, 0].min()), max(20, int(NO_PARKING_ZONE[:, 1].min()) - 10)),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 2)
+        if n_zone is not None:
+            cv2.polylines(frame, [n_zone], True, (255, 0, 0), 2)
+            cv2.putText(frame, "NO PARKING AREA",
+                        (int(n_zone[:, 0].min()), max(20, int(n_zone[:, 1].min()) - 10)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 2)
+    else:
+        cv2.rectangle(frame, (12, 12), (460, 42), (18, 24, 36), -1)
+        cv2.putText(frame, "No zones configured - open Zone Configuration",
+                    (20, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (56, 189, 248), 1)
 
-    if not models_loaded:
+    if not has_models:
         cv2.putText(frame, "DETECTION UNAVAILABLE (model load failed)",
                     (20, frame_height - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
         return frame
 
-    # -------------------- DETECTION --------------------
+    # -------------------- DETECTION (on raw un-tinted frame) --------------------
+    adaptive_g_stride = int(os.environ.get("CIVICGUARD_GARBAGE_STRIDE", "1") or 1)
+    if ctx is not None:
+        ai_tick = int(ctx.get("ai_tick", 0))
+        ctx["ai_tick"] = ai_tick + 1
+        last_ms = float(ctx.get("last_inference_ms") or 0.0)
+        eff_g_stride = max(adaptive_g_stride, 2 if last_ms > 200.0 else 1)
+        run_g_now = (ai_tick % eff_g_stride) == 0
+    else:
+        run_g_now = True
 
-    garbage_detections = run_garbage_detection(frame)
-    persons, vehicles = run_person_vehicle_detection(frame)
+    garbage_detections = (run_garbage_detection(clean_frame, model=g_model)
+                          if disposal.mode == "legacy" and run_g_now else [])
+    persons, vehicles = run_person_vehicle_detection(clean_frame, model=c_model)
+
+    overlay_persons = [{"bbox": p["bbox"], "ground_point": p["ground_point"], "inside_label": None} for p in persons]
+    overlay_vehicles = [{"bbox": v["bbox"], "ground_point": v["ground_point"], "inside_label": None} for v in vehicles]
+    overlay_garbage = []
+    overlay_banners = []
+    person_idx_map = {p["id"]: idx for idx, p in enumerate(persons)}
+    vehicle_idx_map = {v["id"]: idx for idx, v in enumerate(vehicles)}
 
     # -------------------- DRAW PERSON / VEHICLE BOXES --------------------
 
@@ -1415,26 +2210,45 @@ def process_frame(frame):
 
     # -------------------- LITTERING PIPELINE --------------------
 
+    if disposal.mode in ("shadow", "review"):
+        context = ctx if ctx is not None else _direct_disposal
+        stamp = float(ts_arg) if ts_arg is not None else time.monotonic()
+        if context.get("disposal_pts") is not None:
+            stamp = context["disposal_pts"]
+        run_g_now = True
+        observed = disposal.process(context, cam_id or "direct", stamp, clean_frame,
+                                    persons + vehicles, g_model)
+        for item, stage in observed:
+            bbox = tuple(map(int, item["bbox"]))
+            label = f"{item['label']} {item['confidence']:.2f}"
+            cv2.rectangle(frame, bbox[:2], bbox[2:], (0, 190, 245), 2)
+            cv2.putText(frame, f"{label} {stage}", (bbox[0], max(16, bbox[1]-7)),
+                        cv2.FONT_HERSHEY_SIMPLEX, .48, (0, 190, 245), 1)
+            overlay_garbage.append(dict(bbox=bbox, conf_label=label, stage_label=stage.upper()))
+
     for g in garbage_detections:
         x1, y1, x2, y2 = g["bbox"]
         cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 255), 2)
-
-        # Always-visible label: what was detected and how confident
-        # the model is, independent of verification stage — required
-        # so raw garbage detections are clearly shown as detections,
-        # not as violations.
         cv2.putText(frame, f"GARBAGE {g['confidence']:.2f}", (x1, y2 + 18),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 2)
 
         state = process_garbage_relation(
-            g["id"], g["center"], g["confidence"], persons, frame_width
+            g["id"], g["center"], g["confidence"], persons, frame_width,
+            tracks_dict=g_tracks, now_ts=(now_t if use_time_dwell else None),
+            static_registry=static_reg,
         )
 
         stage_label = garbage_track_stage(state)
         cv2.putText(frame, stage_label, (x1, y1 - 10),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 2)
+        overlay_garbage.append({
+            "bbox": g["bbox"],
+            "conf_label": f"GARBAGE {g['confidence']:.2f}",
+            "stage_label": stage_label,
+        })
 
-        if state.get("littering_verified_this_frame") and (now - last_garbage_save) >= EVIDENCE_COOLDOWN:
+        cooldown_ok = (l_g_save <= 0.0) or ((now_t - l_g_save) >= EVIDENCE_COOLDOWN)
+        if state.get("littering_verified_this_frame") and cooldown_ok:
             avg_confidence = (
                 sum(state["confidence_history"]) / len(state["confidence_history"])
                 if state["confidence_history"] else g["confidence"]
@@ -1452,161 +2266,360 @@ def process_frame(frame):
                 persistence=state["stationary_frames"],
                 association=association_score,
                 evidence_dir="garbage",
+                camera_id=cam_id,
+                camera_name=cam_name,
+                track_id=g.get("id"),
             )
 
-            last_garbage_save = now
-            state["last_event_time"] = now
+            l_g_save = max(now_t, 1e-6)
+            state["last_event_time"] = now_t
 
             cv2.putText(frame, "LITTERING VERIFIED", (30, 50),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 3)
+            overlay_banners.append(("LITTERING VERIFIED", (30, 50), (0, 0, 255)))
 
     # -------------------- TRESPASSING PIPELINE --------------------
-    # Both tracked people and vehicles use their ground-contact point
-    # for the restricted-zone test. This keeps trespassing independent
-    # from the no-parking stationary requirement.
 
     seen_trespass_ids = set()
+    inside_trespass_objs = []
+    trespass_candidates = (persons + vehicles) if TRESPASS_INCLUDE_VEHICLES else persons
 
-    for trespass_object in persons + vehicles:
-        seen_trespass_ids.add(trespass_object["id"])
-        inside = point_in_zone(trespass_object["ground_point"], TRESPASS_ZONE)
-
-        verified_now, entry = update_zone_track(
-            trespass_tracks,
-            trespass_object["id"],
-            inside,
-            trespass_object["confidence"],
-            None,
-        )
-
-        if inside:
-            cv2.putText(frame, f"IN ZONE ({entry['frames_inside']})",
-                        (trespass_object["bbox"][0], trespass_object["bbox"][1] - 10),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
-
-        if verified_now and (now - last_trespass_save) >= EVIDENCE_COOLDOWN:
-            avg_confidence = (
-                sum(entry["confidence_history"]) / len(entry["confidence_history"])
-                if entry["confidence_history"] else trespass_object["confidence"]
+    if t_zone is not None:
+        for trespass_object in trespass_candidates:
+            tid = trespass_object["id"]
+            seen_trespass_ids.add(tid)
+            prev_inside = tid in t_tracks and t_tracks[tid].get("frames_inside", 0) > 0
+            inside = point_in_zone_with_hysteresis(
+                trespass_object["ground_point"], t_zone, currently_inside=prev_inside
             )
-            risk = calculate_risk(avg_confidence, entry["frames_inside"], context_score=1.0)
+            if inside:
+                inside_trespass_objs.append(trespass_object)
 
-            create_verified_event(
-                violation="TRESPASSING",
-                category="trespassing",
-                confidence=avg_confidence,
-                risk=risk,
-                frame=frame,
+            verified_now, entry = update_zone_track(
+                t_tracks,
+                tid,
+                inside,
+                trespass_object["confidence"],
+                None,
+                now_ts=(now_t if use_time_dwell else None),
+                dwell_seconds=(TRESPASS_DWELL_SECONDS if use_time_dwell else None),
+                grace_seconds=(TRESPASS_GRACE_SECONDS if use_time_dwell else None),
                 bbox=trespass_object["bbox"],
-                persistence=entry["frames_inside"],
-                association=None,
-                evidence_dir="trespassing",
             )
 
-            last_trespass_save = now
-            entry["last_event_time"] = now
+            if inside:
+                t_lbl = f"IN ZONE ({entry['frames_inside']})"
+                cv2.putText(frame, t_lbl,
+                            (trespass_object["bbox"][0], trespass_object["bbox"][1] - 10),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
+                if tid in person_idx_map:
+                    overlay_persons[person_idx_map[tid]]["inside_label"] = t_lbl
+                elif tid in vehicle_idx_map:
+                    overlay_vehicles[vehicle_idx_map[tid]]["inside_label"] = t_lbl
 
-            cv2.putText(frame, "TRESPASSING VERIFIED", (30, 90),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 3)
+            cooldown_ok = (l_t_save <= 0.0) or ((now_t - l_t_save) >= EVIDENCE_COOLDOWN)
+            if verified_now and cooldown_ok:
+                if is_spatially_deduped(dedup_store, "trespassing", trespass_object["bbox"], trespass_object["ground_point"], now_t):
+                    continue
+                record_spatial_verified(dedup_store, "trespassing", trespass_object["bbox"], trespass_object["ground_point"], tid, now_t)
 
-    decay_missing_tracks(trespass_tracks, seen_trespass_ids)
+                avg_confidence = (
+                    sum(entry["confidence_history"]) / len(entry["confidence_history"])
+                    if entry["confidence_history"] else trespass_object["confidence"]
+                )
+                risk = calculate_risk(avg_confidence, entry["frames_inside"], context_score=1.0)
+
+                create_verified_event(
+                    violation="TRESPASSING",
+                    category="trespassing",
+                    confidence=avg_confidence,
+                    risk=risk,
+                    frame=frame,
+                    bbox=trespass_object["bbox"],
+                    persistence=entry["frames_inside"],
+                    association=None,
+                    evidence_dir="trespassing",
+                    camera_id=cam_id,
+                    camera_name=cam_name,
+                    track_id=tid,
+                )
+
+                l_t_save = max(now_t, 1e-6)
+                entry["last_event_time"] = now_t
+
+                cv2.putText(frame, "TRESPASSING VERIFIED", (30, 90),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 3)
+                overlay_banners.append(("TRESPASSING VERIFIED", (30, 90), (0, 0, 255)))
+
+    decay_missing_tracks(
+        t_tracks, seen_trespass_ids,
+        now_ts=(now_t if use_time_dwell else None),
+        grace_seconds=(TRESPASS_GRACE_SECONDS if use_time_dwell else None),
+    )
+    refresh_spatial_dedup(dedup_store, "trespassing", inside_trespass_objs, now_t, TRESPASS_GRACE_SECONDS)
 
     # -------------------- NO-PARKING PIPELINE --------------------
 
     seen_vehicle_ids = set()
+    inside_nopark_objs = []
 
-    for v in vehicles:
-        seen_vehicle_ids.add(v["id"])
-        inside = point_in_zone(v["ground_point"], NO_PARKING_ZONE)
-
-        verified_now, entry = update_zone_track(
-            nopark_tracks,
-            v["id"],
-            inside,
-            v["confidence"],
-            None,
-            reference_point=v["ground_point"],
-            require_stationary=True,
-        )
-        log_nopark_debug(v, inside, entry, verified_now)
-
-        if inside:
-            cv2.putText(
-                frame,
-                f"IN ZONE ({entry['frames_inside']}) "
-                f"STILL ({entry['stationary_frames']})",
-                (v["bbox"][0], v["bbox"][1] - 10),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 2,
+    if n_zone is not None:
+        for v in vehicles:
+            vid = v["id"]
+            seen_vehicle_ids.add(vid)
+            prev_inside = vid in n_tracks and n_tracks[vid].get("frames_inside", 0) > 0
+            inside = point_in_zone_with_hysteresis(
+                v["ground_point"], n_zone, currently_inside=prev_inside
             )
+            if inside:
+                inside_nopark_objs.append(v)
 
-        # `verified` is per ByteTrack ID, so a global evidence cooldown
-        # must not suppress a different vehicle's first verified event.
-        if verified_now:
-            avg_confidence = (
-                sum(entry["confidence_history"]) / len(entry["confidence_history"])
-                if entry["confidence_history"] else v["confidence"]
-            )
-            risk = calculate_risk(avg_confidence, entry["frames_inside"], context_score=1.0)
-
-            create_verified_event(
-                violation="NO PARKING",
-                category="noparking",
-                confidence=avg_confidence,
-                risk=risk,
-                frame=frame,
+            verified_now, entry = update_zone_track(
+                n_tracks,
+                vid,
+                inside,
+                v["confidence"],
+                None,
+                reference_point=v["ground_point"],
+                require_stationary=True,
+                now_ts=(now_t if use_time_dwell else None),
+                dwell_seconds=(NOPARK_DWELL_SECONDS if use_time_dwell else None),
+                grace_seconds=(NOPARK_GRACE_SECONDS if use_time_dwell else None),
                 bbox=v["bbox"],
-                persistence=entry["frames_inside"],
-                association=None,
-                evidence_dir="noparking",
             )
+            log_nopark_debug(v, inside, entry, verified_now)
 
-            last_nopark_save = now
-            entry["last_event_time"] = now
+            if inside:
+                n_lbl = f"IN ZONE ({entry['frames_inside']}) STILL ({entry['stationary_frames']})"
+                cv2.putText(
+                    frame,
+                    n_lbl,
+                    (v["bbox"][0], v["bbox"][1] - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 2,
+                )
+                if vid in vehicle_idx_map:
+                    overlay_vehicles[vehicle_idx_map[vid]]["inside_label"] = n_lbl
 
-            cv2.putText(frame, "NO PARKING VERIFIED", (30, 130),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 0, 0), 3)
+            if verified_now:
+                if is_spatially_deduped(dedup_store, "noparking", v["bbox"], v["ground_point"], now_t):
+                    continue
+                record_spatial_verified(dedup_store, "noparking", v["bbox"], v["ground_point"], vid, now_t)
 
-    decay_missing_tracks(nopark_tracks, seen_vehicle_ids)
+                avg_confidence = (
+                    sum(entry["confidence_history"]) / len(entry["confidence_history"])
+                    if entry["confidence_history"] else v["confidence"]
+                )
+                risk = calculate_risk(avg_confidence, entry["frames_inside"], context_score=1.0)
+
+                create_verified_event(
+                    violation="NO PARKING",
+                    category="noparking",
+                    confidence=avg_confidence,
+                    risk=risk,
+                    frame=frame,
+                    bbox=v["bbox"],
+                    persistence=entry["frames_inside"],
+                    association=None,
+                    evidence_dir="noparking",
+                    camera_id=cam_id,
+                    camera_name=cam_name,
+                    track_id=vid,
+                )
+
+                l_n_save = max(now_t, 1e-6)
+                entry["last_event_time"] = now_t
+
+                cv2.putText(frame, "NO PARKING VERIFIED", (30, 130),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 0, 0), 3)
+                overlay_banners.append(("NO PARKING VERIFIED", (30, 130), (255, 0, 0)))
+
+    decay_missing_tracks(
+        n_tracks, seen_vehicle_ids,
+        now_ts=(now_t if use_time_dwell else None),
+        grace_seconds=(NOPARK_GRACE_SECONDS if use_time_dwell else None),
+    )
+    refresh_spatial_dedup(dedup_store, "noparking", inside_nopark_objs, now_t, NOPARK_GRACE_SECONDS)
+
+    # Evict stale unseen tracks (> 60s) to bound long-running memory
+    evict_stale_tracks(g_tracks, now_t)
+    evict_stale_tracks(t_tracks, now_t)
+    evict_stale_tracks(n_tracks, now_t)
+
+    if ctx is not None:
+        ctx["last_garbage_save"] = l_g_save
+        ctx["last_trespass_save"] = l_t_save
+        ctx["last_nopark_save"] = l_n_save
+        ctx["latest_overlays"] = {
+            "trespass_zone": t_zone,
+            "no_parking_zone": n_zone,
+            "persons": overlay_persons,
+            "vehicles": overlay_vehicles,
+            "garbage": overlay_garbage if run_g_now else list((ctx.get("latest_overlays") or {}).get("garbage", ())),
+            "banners": overlay_banners,
+            "frame_size": (frame_width, frame_height),
+        }
+    else:
+        last_garbage_save = l_g_save
+        last_trespass_save = l_t_save
+        last_nopark_save = l_n_save
 
     return frame
+
+
+def _create_isolated_model_pair():
+    """Creates a dedicated (garbage_model, coco_model) pair per AI camera so
+    Ultralytics ByteTrack predictor state never leaks across cameras."""
+    if YOLO is None or not models_loaded:
+        return None, None, model_load_error or "Models not loaded"
+    try:
+        g_mod = load_yolo_model("runs/detect/train/weights/best.pt", "runs/detect/train/weights/best_openvino_model")
+        c_mod = load_yolo_model("yolov8n.pt", "yolov8n_openvino_model")
+        return g_mod, c_mod, ""
+    except Exception as exc:
+        return None, None, str(exc)
+
+
+camera_manager = CameraManager(
+    config_path_getter=lambda: CAMERAS_CONFIG_FILE,
+    process_frame_fn=process_frame,
+    zones_getter_fn=get_zones_for_camera,
+    model_factory_fn=_create_isolated_model_pair,
+    zones_configured_fn=has_camera_zones,
+    render_overlays_fn=render_cached_overlays,
+)
+atexit.register(camera_manager.stop_all)
+camera_manager.continuous_cameras = set(disposal.cfg["continuous_cameras"])
+camera_manager.native_cameras = set(disposal.cfg.get("native_cameras", []))
+
+
+def _publish_review(event, jpeg):
+    """Project confirmed SQLite rows idempotently. JSON is durable before UI visibility."""
+    global _next_event_id, active_event, last_alert
+    with _history_lock:
+        if any(row.get("review_id") == event["id"] for row in violation_history):
+            return
+        path = os.path.join(EVIDENCE_DIR, "garbage", "review_" + event["id"] + ".jpg")
+        with tempfile.NamedTemporaryFile(dir=os.path.dirname(path), delete=False) as tmp:
+            tmp.write(jpeg)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        os.replace(tmp.name, path)
+        record = normalize_event_record(dict(
+            id=_next_event_id, review_id=event["id"], reviewer=event["reviewer"],
+            category="garbage", violation="LITTERING", action=event["action"],
+            timestamp=event["timestamp"], camera_id=event["camera_id"], camera_name=event["camera_id"],
+            track_id=event["track_id"], confidence=event["confidence"], risk=0,
+            persistence=event["observations"], evidence=path))
+        atomic_json_dump(HISTORY_FILE, violation_history + [record], indent=2)
+        violation_history.append(record)
+        _next_event_id += 1
+        active_event = record
+        last_alert = "LITTERING REVIEWED (" + event["camera_id"] + ")"
+
+
+register_reviews(app, disposal, _publish_review)
 
 
 # ============================================================
 # CAMERA CONTROL
 # ============================================================
 
-@app.route("/start")
+@app.route("/start", methods=["POST"])
+@auth.admin_required
 def start_monitoring():
     """Start monitoring from the selected video source.
 
-    Query parameters (all optional):
+    Parameters (JSON body, form, or query string):
       source_type  : "webcam" | "file" | "stream"  (default: "webcam")
-      source_url   : file path or stream URL        (default: "" → webcam 0)
+      source_url   : file path or stream URL        (default: "" -> webcam 0)
       camera_name  : display label                  (default: auto)
       fps_cap      : int, frames/sec cap for streams (default: 10)
     """
     global camera_running, cap, video_source_obj, _latest_camera_frame
     global current_source_type, current_source_label, current_source_url
 
-    src_type  = request.args.get("source_type",  SOURCE_WEBCAM).strip()
-    src_url   = request.args.get("source_url",   "").strip()
-    cam_name  = request.args.get("camera_name",  "").strip()
-    fps_cap   = int(request.args.get("fps_cap",  10))
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        payload = {}
+
+    def _param(key, default=""):
+        if key in payload and payload[key] is not None:
+            return str(payload[key]).strip()
+        if key in request.form and request.form.get(key) is not None:
+            return request.form.get(key, "").strip()
+        return request.args.get(key, default).strip()
+
+    src_type = _param("source_type", SOURCE_WEBCAM)
+    src_url = _param("source_url", "")
+    cam_name = _param("camera_name", "")
+    raw_fps_cap = _param("fps_cap", "10")
+
+    try:
+        fps_cap = int(raw_fps_cap)
+        if fps_cap < 0 or fps_cap > 120:
+            raise ValueError("fps_cap out of range")
+    except (ValueError, TypeError):
+        if auth.wants_json_response():
+            return jsonify({"ok": False, "error": "Invalid fps_cap value (must be 0-120)."}), 400
+        return redirect("/")
 
     # Validate source_type
     if src_type not in (SOURCE_WEBCAM, SOURCE_FILE, SOURCE_STREAM):
         src_type = SOURCE_WEBCAM
 
+    if src_type == SOURCE_FILE and not src_url:
+        if auth.wants_json_response():
+            return jsonify({"ok": False, "error": "Please enter a local video file path."}), 400
+        return redirect("/")
+
+    if src_type == SOURCE_FILE:
+        rel_uri, resolved_file, file_err = validate_video_file_path(src_url)
+        if file_err:
+            if auth.wants_json_response():
+                return jsonify({"ok": False, "error": file_err}), 400
+            return redirect("/")
+        src_url = resolved_file
+
+    if src_type == SOURCE_STREAM and not src_url:
+        if auth.wants_json_response():
+            return jsonify({"ok": False, "error": "Please enter or select a stream URL."}), 400
+        return redirect("/")
+
+    if src_type == SOURCE_STREAM:
+        safe_url, url_err = validate_stream_url(src_url)
+        if url_err:
+            if auth.wants_json_response():
+                return jsonify({"ok": False, "error": url_err}), 400
+            return redirect("/")
+        src_url = safe_url
+
+    req_cam_id = _param("camera_id", "")
+    if req_cam_id and camera_manager.get_pipeline(req_cam_id) is not None:
+        ok, err_msg, code = camera_manager.switch_monitored_camera(req_cam_id)
+        if auth.wants_json_response():
+            return jsonify({
+                "ok": ok,
+                "camera_running": ok,
+                "camera_id": req_cam_id,
+                "error": err_msg if not ok else "",
+            }), code
+        return redirect("/")
+
     # Build the VideoSource (or fall back to bare cv2.VideoCapture)
     with _camera_lock:
         if camera_running:
+            if auth.wants_json_response():
+                return jsonify({
+                    "ok": False,
+                    "already_running": True,
+                    "error": "Monitoring is already running. Stop the current feed first.",
+                }), 409
             return redirect("/")
 
         with _live_frame_lock:
             _latest_camera_frame = None
 
         if _VIDEO_SOURCE_AVAILABLE:
-            # Determine the URI to pass to make_video_source
             if src_type == SOURCE_WEBCAM:
                 uri = 0
                 label = cam_name or "Webcam [0]"
@@ -1623,8 +2636,6 @@ def start_monitoring():
             max_reconnects = int(
                 cams_cfg.get("default_max_reconnects", 20))
 
-            # Set FFmpeg low-latency flags for stream sources BEFORE
-            # creating VideoCapture — reduces buffering delay on HLS
             if src_type == SOURCE_STREAM:
                 os.environ.setdefault(
                     "OPENCV_FFMPEG_CAPTURE_OPTIONS",
@@ -1639,55 +2650,67 @@ def start_monitoring():
                     fps_cap=fps_cap if src_type == SOURCE_STREAM else 0,
                     reconnect_interval=reconnect_interval,
                     max_reconnects=max_reconnects,
+                    loop=(src_type == SOURCE_FILE),
                 )
             except Exception as e:
                 print(f"[WARN] Could not create VideoSource: {e}")
-                if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.accept_mimetypes.best == "application/json":
-                    return jsonify(ok=False, error="Could not create VideoSource"), 500
+                if auth.wants_json_response():
+                    return jsonify({"ok": False, "error": "Could not initialize video source."}), 500
                 return redirect("/")
 
             opened = src.open()
             if not opened:
-                print(f"[WARN] VideoSource '{label}' could not be opened.")
+                err_detail = getattr(src, "status_detail", "") or "Source could not be opened."
+                print(f"[WARN] VideoSource '{label}' could not be opened ({err_detail}).")
                 src.release()
-                if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.accept_mimetypes.best == "application/json":
-                    return jsonify(ok=False, error="Stream could not be opened"), 500
+                if auth.wants_json_response():
+                    msg = (
+                        "Webcam device unavailable."
+                        if src_type == SOURCE_WEBCAM else
+                        (f"Video file could not be opened: {os.path.basename(str(uri))}" if src_type == SOURCE_FILE else f"Stream offline or unreachable: {err_detail}")
+                    )
+                    return jsonify({"ok": False, "error": msg}), 500
                 return redirect("/")
 
             _reset_tracking_state()
             video_source_obj = src
             cap = src._cap   # keep cap alias for snapshot endpoint
             camera_running = True
-            current_source_type  = src_type
+            current_source_type = src_type
             current_source_label = label
-            current_source_url   = str(uri)
+            current_source_url = str(uri)
             if src_type == SOURCE_STREAM:
                 _start_live_processing()
 
         else:
-            # Fallback: original bare cv2.VideoCapture(0) if
-            # video_source.py is missing
             new_cap = cv2.VideoCapture(0)
             if not new_cap.isOpened():
                 print("[WARN] Camera could not be opened (device unavailable).")
                 new_cap.release()
+                if auth.wants_json_response():
+                    return jsonify({"ok": False, "error": "Webcam device unavailable."}), 500
                 return redirect("/")
             cap = new_cap
             camera_running = True
-            current_source_type  = SOURCE_WEBCAM
+            current_source_type = SOURCE_WEBCAM
             current_source_label = "Webcam [0]"
-            current_source_url   = ""
+            current_source_url = ""
 
         if not _VIDEO_SOURCE_AVAILABLE:
             _reset_tracking_state()
 
-    # Return JSON for AJAX callers; redirect for legacy link navigation
-    if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.accept_mimetypes.best == "application/json":
-        return jsonify(ok=True, source_type=current_source_type, source_label=current_source_label)
+    if auth.wants_json_response():
+        return jsonify({
+            "ok": True,
+            "camera_running": True,
+            "source_type": current_source_type,
+            "source_label": current_source_label,
+        })
     return redirect("/")
 
 
-@app.route("/stop")
+@app.route("/stop", methods=["POST"])
+@auth.admin_required
 def stop_monitoring():
 
     global camera_running, cap, video_source_obj, _latest_camera_frame
@@ -1707,8 +2730,14 @@ def stop_monitoring():
         with _live_frame_lock:
             _latest_camera_frame = None
 
-    if request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.accept_mimetypes.best == "application/json":
-        return jsonify(ok=True)
+    mon_id = camera_manager.get_monitored_camera_id()
+    if mon_id:
+        pipe = camera_manager.get_pipeline(mon_id)
+        if pipe and pipe.mode != MODE_OFF:
+            camera_manager.stop_camera(mon_id)
+
+    if auth.wants_json_response():
+        return jsonify({"ok": True, "camera_running": False})
     return redirect("/")
 
 
@@ -1762,27 +2791,63 @@ def template_evidence_url(event_or_path, category=None):
 # VIDEO FEED
 # ============================================================
 
-def generate_frames():
+def _dark_placeholder_jpeg(title: str, subtitle: str = "") -> bytes:
+    """Renders a dark-themed placeholder JPEG (never harsh white)."""
+    blank = np.full((360, 640, 3), (22, 17, 11), dtype="uint8")  # BGR ~ #0B1116
+    cv2.putText(blank, str(title), (40, 170),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.78, (226, 232, 240), 2)
+    if subtitle:
+        cv2.putText(blank, str(subtitle)[:58], (40, 208),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (148, 163, 184), 1)
+    _, buffer = cv2.imencode(".jpg", blank, [cv2.IMWRITE_JPEG_QUALITY, 80])
+    return buffer.tobytes()
+
+
+def generate_frames(camera_id=None):
     """MJPEG frame generator.
 
-    Uses VideoSource.read() when available — this handles
-    automatic reconnection for stream sources internally.
-    Falls back to direct cap.read() if VideoSource is not loaded.
+    If `camera_id` is supplied (or if legacy single-source isn't running while a
+    CameraManager monitored feed is active), streams pre-encoded JPEGs directly
+    from the isolated CameraPipeline worker.
     """
     global cap, camera_running, video_source_obj, _latest_camera_frame
 
+    last_seq = -1
+    stream_t0 = time.monotonic()
+    file_frame_idx = 0
     while True:
+        # 1. Explicit camera_id stream OR fallback to active CameraManager monitored feed
+        target_id = camera_id
+        if target_id is None and not camera_running:
+            target_id = camera_manager.get_monitored_camera_id()
+
+        pipe = camera_manager.get_pipeline(target_id) if target_id else None
+        if pipe is not None and (camera_id is not None or not camera_running):
+            st = pipe.to_status_dict()
+            if st["running"]:
+                seq, jpg = pipe.get_snapshot_jpeg(thumbnail=False)
+                if jpg is not None and seq != last_seq:
+                    last_seq = seq
+                    yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg + b"\r\n")
+                    continue
+                time.sleep(0.03)
+                continue
+            if st["status"] == "RECONNECTING":
+                frame_bytes = _dark_placeholder_jpeg("STREAM RECONNECTING...", st.get("status_detail", ""))
+            elif st["status"] == "VIDEO_MISSING":
+                frame_bytes = _dark_placeholder_jpeg("VIDEO FILE NOT FOUND", st.get("status_detail", ""))
+            elif st["status"] == "ERROR":
+                frame_bytes = _dark_placeholder_jpeg("CAMERA ERROR", st.get("status_detail", ""))
+            else:
+                frame_bytes = _dark_placeholder_jpeg("FEED OFFLINE", st.get("name", ""))
+            yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame_bytes + b"\r\n")
+            time.sleep(0.35)
+            continue
 
         if not camera_running:
-            blank = 255 * np.ones((480, 640, 3), dtype="uint8")
-            cv2.putText(blank, "CAMERA OFFLINE", (170, 240),
-                        cv2.FONT_HERSHEY_SIMPLEX, 1, (60, 60, 60), 2)
-            cv2.putText(blank, "Select a source and click Start", (130, 280),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.55, (100, 100, 100), 1)
-            ret, buffer = cv2.imencode(".jpg", blank)
-            frame_bytes = buffer.tobytes()
+            frame_bytes = _dark_placeholder_jpeg("FEED OFFLINE", "Select a source and click Start Monitoring")
             yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame_bytes + b"\r\n")
-            time.sleep(0.3)
+            time.sleep(0.35)
             continue
 
         # --- Read next frame ---
@@ -1792,6 +2857,9 @@ def generate_frames():
         if video_source_obj is not None:
             # VideoSource path: handles reconnect internally
             success, frame = video_source_obj.read()
+            if success and getattr(video_source_obj, "did_loop", False):
+                file_frame_idx = 0
+                _direct_disposal["disposal_epoch"] = _direct_disposal.get("disposal_epoch", 0) + 1
 
             if not success or frame is None:
                 vs_status = getattr(video_source_obj, "status", "ERROR")
@@ -1851,13 +2919,22 @@ def generate_frames():
                 _latest_camera_frame = frame.copy()
             _submit_live_frame(frame)
             processed_frame = _latest_live_output()
-            if processed_frame is not None:
+            if isinstance(processed_frame, dict):
+                frame = render_cached_overlays(frame, {"latest_overlays": processed_frame})
+            elif processed_frame is not None:
                 frame = processed_frame
         else:
             with _live_frame_lock:
                 _latest_camera_frame = frame.copy()
             try:
-                frame = process_frame(frame)
+                if current_source_type == SOURCE_FILE and video_source_obj is not None:
+                    vinfo = video_source_obj.get_info() or {}
+                    src_fps = float(vinfo.get("fps") or 24.0)
+                    v_ts = float(file_frame_idx) / max(1.0, src_fps)
+                    file_frame_idx += 1
+                else:
+                    v_ts = time.monotonic() - stream_t0
+                frame = process_frame(frame, video_ts_sec=v_ts)
             except Exception as e:
                 print(f"[WARN] frame processing error: {e}")
 
@@ -1869,6 +2946,13 @@ def generate_frames():
 @app.route("/video_feed")
 def video_feed():
     return Response(generate_frames(), mimetype="multipart/x-mixed-replace; boundary=frame")
+
+
+@app.route("/video_feed/<camera_id>")
+def video_feed_camera(camera_id):
+    if camera_manager.get_pipeline(camera_id) is None:
+        return jsonify({"ok": False, "error": f"Unknown camera '{camera_id}'."}), 404
+    return Response(generate_frames(camera_id=camera_id), mimetype="multipart/x-mixed-replace; boundary=frame")
 
 
 # ============================================================
@@ -1913,32 +2997,23 @@ def _recent_events(limit=30):
 
 
 def _evidence_timestamp(filename):
-    """Parses the evidence filename timestamp. Supports both the new
-    microsecond-precision format written by this integrated pipeline
-    (YYYYMMDD_HHMMSS_ffffff) and the older seconds-only format from
-    earlier dashboard versions (YYYYMMDD_HHMMSS), for evidence files
-    that already existed before this integration."""
+    """Parses evidence timestamp across legacy (%Y%m%d_%H%M%S),
+    microsecond (%Y%m%d_%H%M%S_%f), and camera-tagged (%Y%m%d_%H%M%S_%f_<cam>) formats."""
 
     name = os.path.splitext(os.path.basename(filename))[0]
+    m = re.match(r"^(\d{8}_\d{6}(?:_\d{6})?)", name)
+    ts_part = m.group(1) if m else name
 
     for fmt in ("%Y%m%d_%H%M%S_%f", "%Y%m%d_%H%M%S"):
         try:
-            return datetime.strptime(name, fmt).strftime("%Y-%m-%d %H:%M:%S")
+            return datetime.strptime(ts_part, fmt).strftime("%Y-%m-%d %H:%M:%S")
         except ValueError:
             continue
 
     return None
 
 
-def _evidence_gallery(limit_per_category=4):
-    """Builds the evidence gallery from violation_history (rich
-    metadata: confidence/risk/timestamp all real, from the verified
-    event itself) rather than re-scanning the evidence directories
-    blind. Falls back to directory listing only if an event's
-    evidence field is missing evidence (e.g. save failed) —
-    directory-listed items get no confidence/risk metadata, which is
-    displayed honestly as unavailable rather than guessed."""
-
+def _evidence_gallery(limit_per_category=12):
     gallery = {"garbage": [], "trespassing": [], "noparking": []}
 
     for raw_ev in reversed(violation_history):
@@ -1957,6 +3032,8 @@ def _evidence_gallery(limit_per_category=4):
             "confidence": ev.get("confidence"),
             "risk": ev.get("risk"),
             "violation": ev.get("violation"),
+            "camera_id": ev.get("camera_id"),
+            "camera_name": ev.get("camera_name"),
         })
 
     return gallery
@@ -1981,38 +3058,177 @@ def _risk_distribution():
     return bands
 
 
+def _analytics_summary_and_timeline():
+    """Computes genuine summary metrics, daily timeline buckets, and per-camera
+    breakdown directly from violation_history without fabricating synthetic values."""
+    by_day = {}
+    by_camera = {}
+    risk_sum = 0.0
+    quality_sum = 0.0
+    quality_count = 0
+    total = 0
+    high_risk = 0
+
+    for raw_ev in violation_history:
+        ev = normalize_event_record(raw_ev)
+        total += 1
+        risk = ev.get("risk", 0)
+        risk_sum += risk
+        if risk >= HIGH_RISK_THRESHOLD:
+            high_risk += 1
+        eq = ev.get("evidence_quality")
+        if isinstance(eq, (int, float)):
+            quality_sum += float(eq)
+            quality_count += 1
+
+        ts = str(ev.get("timestamp") or "")
+        day = ts[:10] if len(ts) >= 10 and ts[4:5] == "-" else "Unknown"
+        if day not in by_day:
+            by_day[day] = {"garbage": 0, "trespassing": 0, "noparking": 0, "total": 0}
+        cat = ev.get("category")
+        if cat in by_day[day]:
+            by_day[day][cat] += 1
+        by_day[day]["total"] += 1
+
+        cam_key = ev.get("camera_id") or "_unrecorded"
+        cam_label = ev.get("camera_name") or ("Legacy / Unrecorded" if cam_key == "_unrecorded" else cam_key)
+        if cam_key not in by_camera:
+            by_camera[cam_key] = {"camera_id": cam_key, "camera_name": cam_label, "total": 0, "high_risk": 0}
+        by_camera[cam_key]["total"] += 1
+        if risk >= HIGH_RISK_THRESHOLD:
+            by_camera[cam_key]["high_risk"] += 1
+
+    days_sorted = sorted(d for d in by_day if d != "Unknown")
+    if "Unknown" in by_day:
+        days_sorted.append("Unknown")
+
+    return {
+        "summary": {
+            "total": total,
+            "high_risk": high_risk,
+            "high_risk_pct": round((high_risk / total) * 100.0, 1) if total else 0.0,
+            "avg_risk": round(risk_sum / total, 1) if total else None,
+            "avg_quality": round((quality_sum / quality_count) * 100.0, 1) if quality_count else None,
+        },
+        "timeline": [
+            {"date": day, **by_day[day]}
+            for day in days_sorted
+        ],
+        "by_camera": sorted(by_camera.values(), key=lambda x: (-x["total"], x["camera_name"])),
+    }
+
+
+def _is_admin_viewer() -> bool:
+    user = auth.get_current_user()
+    return bool(user and user.get("role") == "admin")
+
+
 def _system_status():
-    vs_status = ""
-    vs_detail = ""
-    if video_source_obj is not None:
-        vs_status = getattr(video_source_obj, "status", "")
-        vs_detail = getattr(video_source_obj, "status_detail", "")
+    is_adm = _is_admin_viewer()
+    mon_id = camera_manager.get_monitored_camera_id() if camera_manager else ""
+    mon_pipe = camera_manager.get_pipeline(mon_id) if (camera_manager and mon_id) else None
+    mon_dict = mon_pipe.to_status_dict(is_monitored=True, include_uri=is_adm) if mon_pipe else None
+
+    if not camera_running and mon_dict and mon_dict.get("running"):
+        return {
+            "camera_running": True,
+            "monitored_camera_id": mon_dict["id"],
+            "models_loaded": models_loaded,
+            "garbage_model_loaded": garbage_model is not None,
+            "coco_model_loaded": coco_model is not None,
+            "model_load_error": model_load_error,
+            "tracking_active": models_loaded and mon_dict.get("is_ai", False),
+            "verification_active": models_loaded and mon_dict.get("is_ai", False),
+            "logging_active": os.path.exists(ALERTS_FILE) or os.path.isdir(LOGS_DIR),
+            "evidence_storage_active": os.path.isdir(EVIDENCE_DIR),
+            "source_type": mon_dict["source_type"],
+            "source_label": mon_dict["name"],
+            "source_url": mon_dict["source_uri"] if (is_adm and mon_dict["source_type"] != SOURCE_WEBCAM) else "",
+            "stream_status": mon_dict["status"],
+            "stream_status_detail": mon_dict["status_detail"],
+            "reconnect_count": mon_dict.get("reconnect_count", 0),
+            "source_width": mon_dict.get("width"),
+            "source_height": mon_dict.get("height"),
+            "source_fps": mon_dict.get("actual_fps"),
+            "source_fps_cap": mon_dict.get("fps_cap"),
+            "zones_configured": bool(mon_dict.get("zones_configured", False)),
+        }
+
+    vs_info = {}
+    if video_source_obj is not None and hasattr(video_source_obj, "get_info"):
+        try:
+            vs_info = video_source_obj.get_info() or {}
+        except Exception:
+            vs_info = {}
+    vs_status = vs_info.get("status") or (getattr(video_source_obj, "status", "") if video_source_obj else ("LIVE" if camera_running else (mon_dict.get("status", "OFFLINE") if mon_dict else "OFFLINE")))
+    vs_detail = vs_info.get("status_detail") or (getattr(video_source_obj, "status_detail", "") if video_source_obj else (mon_dict.get("status_detail", "") if mon_dict else ""))
+    width = vs_info.get("width")
+    height = vs_info.get("height")
+    fps = vs_info.get("fps")
+    fps_val = round(float(fps), 1) if isinstance(fps, (int, float)) and fps > 0 else None
+    fps_cap = getattr(video_source_obj, "fps_cap", None) if video_source_obj else None
+
+    raw_source_url = ""
+    if is_adm and current_source_type != SOURCE_WEBCAM:
+        raw_source_url = sanitize_stream_url(current_source_url) if current_source_type == SOURCE_STREAM else current_source_url
+
     return {
         "camera_running": camera_running,
+        "direct_source_running": bool(camera_running),
+        "monitored_camera_id": mon_id,
         "models_loaded": models_loaded,
         "garbage_model_loaded": garbage_model is not None,
         "coco_model_loaded": coco_model is not None,
         "model_load_error": model_load_error,
         "tracking_active": camera_running and models_loaded,
         "verification_active": camera_running and models_loaded,
-        "logging_active": os.path.exists("logs/alerts.txt") or os.path.isdir("logs"),
-        "evidence_storage_active": os.path.isdir("evidence"),
-        # Video source info for UI/templates
-        "source_type": current_source_type,
-        "source_label": current_source_label,
-        "source_url": current_source_url,
+        "logging_active": os.path.exists(ALERTS_FILE) or os.path.isdir(LOGS_DIR),
+        "evidence_storage_active": os.path.isdir(EVIDENCE_DIR),
+        "source_type": current_source_type if camera_running else (mon_dict["source_type"] if mon_dict else current_source_type),
+        "source_label": current_source_label if camera_running else (mon_dict["name"] if mon_dict else current_source_label),
+        "source_url": raw_source_url,
         "stream_status": vs_status,
         "stream_status_detail": vs_detail,
+        "reconnect_count": vs_info.get("reconnect_count", 0),
+        "source_width": int(width) if width else None,
+        "source_height": int(height) if height else None,
+        "source_fps": fps_val,
+        "source_fps_cap": int(fps_cap) if isinstance(fps_cap, (int, float)) and fps_cap > 0 else None,
+        "zones_configured": bool(mon_dict.get("zones_configured", False)) if mon_dict else True,
     }
+
+
+def _wall_preferences_for_user(cams_list: list) -> dict:
+    user = auth.get_current_user()
+    uid = user["id"] if user else None
+    prefs = auth.get_user_wall_preferences(uid) if uid else {"layout": "3x2", "slots": [], "monitored_camera_id": "", "auto_focus": True}
+    valid_ids = {c["id"] for c in cams_list}
+    raw_slots = prefs.get("slots") or []
+    slots = [cid if (cid and cid in valid_ids) else "" for cid in raw_slots]
+    had_old_nonempty = any(str(s or "").strip() for s in raw_slots)
+    if not raw_slots or (had_old_nonempty and not any(slots)):
+        slots = [c["id"] for c in cams_list[:6]]
+    while len(slots) < 6:
+        slots.append("")
+    prefs["slots"] = slots[:6]
+    if not prefs.get("monitored_camera_id") or prefs["monitored_camera_id"] not in valid_ids:
+        mon = camera_manager.get_monitored_camera_id() if camera_manager else ""
+        prefs["monitored_camera_id"] = mon if mon in valid_ids else (next((s for s in prefs["slots"] if s), "") or "")
+    return prefs
 
 
 def _dashboard_context():
     counts, total, high_risk, today_count = _counts_from_history()
     status = _system_status()
+    analytics = _analytics_summary_and_timeline()
+    is_adm = _is_admin_viewer()
+    wall_cameras = camera_manager.list_cameras(include_uri=is_adm)
+    wall_prefs = _wall_preferences_for_user(wall_cameras)
+    ai_ids = camera_manager.active_ai_camera_ids()
 
     return {
-        "camera_running": camera_running,
-        "status_label": "ONLINE" if camera_running else "OFFLINE",
+        "camera_running": status["camera_running"],
+        "status_label": "ONLINE" if status["camera_running"] else "OFFLINE",
         "garbage": counts["garbage"],
         "trespassing": counts["trespassing"],
         "noparking": counts["noparking"],
@@ -2020,12 +3236,30 @@ def _dashboard_context():
         "today_violations": today_count,
         "high_risk_count": high_risk,
         "risk_distribution": _risk_distribution(),
+        "analytics_summary": analytics["summary"],
+        "analytics_timeline": analytics["timeline"],
+        "analytics_by_camera": analytics["by_camera"],
         "last_alert": last_alert,
         "active_event": normalize_event_record(active_event) if active_event else None,
-        "recent_events": _recent_events(30),
-        "evidence": _evidence_gallery(4),
+        "last_event_id": active_event.get("id", 0) if active_event else 0,
+        "server_date": datetime.now().date().isoformat(),
+        "recent_events": _recent_events(50),
+        "evidence": _evidence_gallery(12),
         "trespass_zone": TRESPASS_ZONE.tolist(),
         "no_parking_zone": NO_PARKING_ZONE.tolist(),
+        "verify_frames": VERIFY_FRAMES,
+        "stationary_frames": MIN_STATIONARY_FRAMES,
+        "stationary_window": STATIONARY_WINDOW_FRAMES,
+        "stationary_px": STATIONARY_MOVEMENT_PIXELS,
+        "garbage_conf": GARBAGE_CONFIDENCE,
+        "person_conf": PERSON_CONFIDENCE,
+        "vehicle_conf": VEHICLE_CONFIDENCE,
+        "wall_cameras": wall_cameras,
+        "wall_prefs": wall_prefs,
+        "max_analyzed_cameras": camera_manager.get_max_analyzed_cameras(),
+        "active_ai_ids": ai_ids,
+        "active_ai_count": len(ai_ids),
+        "telemetry": camera_manager.get_system_telemetry(),
         **status,
     }
 
@@ -2054,13 +3288,33 @@ def home():
 def api_zones():
     global TRESPASS_ZONE, NO_PARKING_ZONE
 
+    req_cam_id = str(request.args.get("camera_id", "")).strip().lower()
+    if not req_cam_id and request.method == "POST":
+        body_peek = request.get_json(force=True, silent=True) or {}
+        req_cam_id = str(body_peek.get("camera_id", "")).strip().lower()
+
     if request.method == "GET":
+        # Project saved normalized coordinates onto the frame actually being edited.
+        width = request.args.get("width", type=int)
+        height = request.args.get("height", type=int)
+        if not (width and height and 0 < width <= 32768 and 0 < height <= 32768):
+            width = height = None
+        z = get_zones_for_camera(req_cam_id or None, width, height)
         return jsonify({
-            "trespass_zone": TRESPASS_ZONE.tolist(),
-            "no_parking_zone": NO_PARKING_ZONE.tolist(),
+            "camera_id": req_cam_id or "default",
+            "trespass_zone": z["trespass_zone"].tolist() if z.get("trespass_zone") is not None else [],
+            "no_parking_zone": z["no_parking_zone"].tolist() if z.get("no_parking_zone") is not None else [],
+            "configured": bool(z.get("configured", False)),
         })
 
+    user = auth.get_current_user()
+    if not user or user.get("role") != "admin":
+        if user:
+            auth.log_auth_event("ACCESS_DENIED", username=user.get("username", "-"), role=user.get("role", "-"), detail="path=/api/zones POST")
+        return jsonify({"ok": False, "error": "Administrator privileges required to modify zones."}), 403
+
     data = request.get_json(force=True, silent=True) or {}
+    req_cam_id = str(data.get("camera_id", req_cam_id or "")).strip().lower()
     errors = []
     parsed = {}
 
@@ -2084,6 +3338,32 @@ def api_zones():
     if not parsed:
         return jsonify({"ok": False, "errors": ["no valid zone data provided"]}), 400
 
+    ref_w = int(data.get("reference_width") or 1280)
+    ref_h = int(data.get("reference_height") or 720)
+
+    if req_cam_id and req_cam_id != "default":
+        pipe = camera_manager.get_pipeline(req_cam_id)
+        if pipe and pipe.width and pipe.height:
+            ref_w = int(data.get("reference_width") or pipe.width)
+            ref_h = int(data.get("reference_height") or pipe.height)
+        cur = get_zones_for_camera(req_cam_id, ref_w, ref_h)
+        t_arr = parsed["trespass_zone"] if "trespass_zone" in parsed else cur.get("trespass_zone")
+        n_arr = parsed["no_parking_zone"] if "no_parking_zone" in parsed else cur.get("no_parking_zone")
+        if not save_zones_config(camera_id=req_cam_id, trespass_arr=t_arr, nopark_arr=n_arr, ref_w=ref_w, ref_h=ref_h):
+            return jsonify(ok=False, error="Could not save camera zones. Check server storage and retry."), 500
+        if pipe:
+            pipe.reset_cv_state()
+        return jsonify({
+            "ok": True,
+            "camera_id": req_cam_id,
+            "trespass_zone": t_arr.tolist() if t_arr is not None else [],
+            "no_parking_zone": n_arr.tolist() if n_arr is not None else [],
+            "configured": bool((t_arr is not None and len(t_arr) >= 3) or (n_arr is not None and len(n_arr) >= 3)),
+        })
+
+    if not save_zones_config(trespass_arr=parsed.get("trespass_zone"), nopark_arr=parsed.get("no_parking_zone"), ref_w=ref_w, ref_h=ref_h):
+        return jsonify(ok=False, error="Could not save default zones. Check server storage and retry."), 500
+
     if "trespass_zone" in parsed:
         TRESPASS_ZONE = parsed["trespass_zone"]
         trespass_tracks.clear()
@@ -2092,10 +3372,9 @@ def api_zones():
         NO_PARKING_ZONE = parsed["no_parking_zone"]
         nopark_tracks.clear()
 
-    save_zones_config()
-
     return jsonify({
         "ok": True,
+        "camera_id": "default",
         "trespass_zone": TRESPASS_ZONE.tolist(),
         "no_parking_zone": NO_PARKING_ZONE.tolist(),
     })
@@ -2103,7 +3382,21 @@ def api_zones():
 
 @app.route("/api/snapshot")
 def api_snapshot():
-    """Return the most recent frame already read by the live camera feed."""
+    """Return the most recent raw frame read by the specified or active live camera."""
+    req_cam_id = str(request.args.get("camera_id", "")).strip().lower()
+    if req_cam_id:
+        pipe = camera_manager.get_pipeline(req_cam_id)
+        if pipe:
+            frm = pipe.get_raw_frame()
+            if frm is not None:
+                _, buffer = cv2.imencode(".jpg", frm)
+                resp = Response(buffer.tobytes(), mimetype="image/jpeg")
+                resp.headers["X-Camera-Frame"] = "available"
+                return resp
+        # A different camera's frame would silently miscalibrate this camera.
+        resp = Response(_dark_placeholder_jpeg("Camera frame unavailable", "Start this camera and refresh"), mimetype="image/jpeg")
+        resp.headers["X-Camera-Frame"] = "unavailable"
+        return resp
 
     frame = None
     deadline = time.time() + 1.5
@@ -2114,18 +3407,17 @@ def api_snapshot():
                 break
         time.sleep(0.05)
 
+    if frame is None:
+        mon_id = camera_manager.get_monitored_camera_id()
+        mon_pipe = camera_manager.get_pipeline(mon_id) if mon_id else None
+        if mon_pipe:
+            frame = mon_pipe.get_raw_frame()
+
     frame_available = frame is not None
     if frame is None:
-        frame = 255 * np.ones((480, 640, 3), dtype="uint8")
-        message = (
-            "Start the camera for a live snapshot"
-            if not camera_running else
-            "Waiting for the camera frame..."
-        )
-        cv2.putText(frame, message, (40, 230),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (120, 120, 120), 2)
-        cv2.putText(frame, "Refresh after the live feed is ready", (40, 260),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (150, 150, 150), 1)
+        resp = Response(_dark_placeholder_jpeg("Start the camera for a live snapshot", "Refresh after the live feed is ready"), mimetype="image/jpeg")
+        resp.headers["X-Camera-Frame"] = "unavailable"
+        return resp
 
     ret, buffer = cv2.imencode(".jpg", frame)
     response = Response(buffer.tobytes(), mimetype="image/jpeg")
@@ -2183,6 +3475,11 @@ def api_events():
     JavaScript."""
 
     ctx = _dashboard_context()
+    analytics = {
+        "summary": ctx["analytics_summary"],
+        "timeline": ctx["analytics_timeline"],
+        "by_camera": ctx["analytics_by_camera"],
+    }
 
     return jsonify({
         "active_event_html": render_template("_active_event.html", **ctx),
@@ -2198,6 +3495,7 @@ def api_events():
             "high_risk": ctx["high_risk_count"],
         },
         "risk_distribution": ctx["risk_distribution"],
+        "analytics": analytics,
     })
 
 
@@ -2208,15 +3506,15 @@ def api_events():
 
 @app.route("/api/cameras")
 def api_cameras():
-    """Returns the list of public demo camera presets from
-    config/cameras.json. Used by the frontend source selector
-    to populate the preset dropdown."""
+    """Returns registered wall cameras under 'cameras' and public stream presets
+    under 'streams' (and 'registered_cameras' alias)."""
+    is_adm = _is_admin_viewer()
     cfg = load_cameras_config()
     streams = [
         {
             "id": s.get("id", ""),
             "name": s.get("name", ""),
-            "url": s.get("url", ""),
+            "url": sanitize_stream_url(s.get("url", "")) if is_adm else "",
             "format": s.get("format", ""),
             "notes": s.get("notes", ""),
             "fps_cap": s.get("fps_cap", 10),
@@ -2225,26 +3523,376 @@ def api_cameras():
         for s in cfg.get("demo_streams", [])
         if s.get("enabled", True)
     ]
-    return jsonify({"streams": streams})
+    cams = camera_manager.list_cameras(include_uri=is_adm)
+    return jsonify({
+        "cameras": cams,
+        "streams": streams,
+        "monitored_camera_id": camera_manager.get_monitored_camera_id(),
+        "max_analyzed_cameras": camera_manager.get_max_analyzed_cameras(),
+    })
+
+
+@app.route("/api/cameras/registry", methods=["GET", "POST"])
+def api_cameras_registry():
+    if request.method == "GET":
+        return jsonify({
+            "ok": True,
+            "cameras": camera_manager.list_cameras(include_uri=_is_admin_viewer()),
+            "max_analyzed_cameras": camera_manager.get_max_analyzed_cameras(),
+            "active_ai_ids": camera_manager.active_ai_camera_ids(),
+            "monitored_camera_id": camera_manager.get_monitored_camera_id(),
+        })
+
+    user = auth.get_current_user()
+    if not user or user.get("role") != "admin":
+        return jsonify({"ok": False, "error": "Administrator privileges required."}), 403
+
+    payload = request.get_json(silent=True) or {}
+    cam, err, code = camera_manager.create_camera(payload)
+    if err:
+        return jsonify({"ok": False, "error": err}), code
+    return jsonify({"ok": True, "camera": cam}), code
+
+
+@app.route("/api/cameras/registry/<camera_id>", methods=["PATCH", "DELETE"])
+@auth.admin_required
+def api_cameras_registry_item(camera_id):
+    if request.method == "DELETE":
+        ok, err, code = camera_manager.delete_camera(camera_id)
+        if not ok:
+            return jsonify({"ok": False, "error": err}), code
+        return jsonify({"ok": True, "deleted": camera_id})
+
+    payload = request.get_json(silent=True) or {}
+    cam, err, code = camera_manager.update_camera(camera_id, payload)
+    if err:
+        return jsonify({"ok": False, "error": err}), code
+    return jsonify({"ok": True, "camera": cam})
+
+
+@app.route("/api/cameras/test", methods=["POST"])
+@auth.admin_required
+def api_cameras_test():
+    payload = request.get_json(silent=True) or {}
+    res = camera_manager.test_camera_connection(payload)
+    return jsonify(res), (200 if res.get("ok") else 400)
+
+
+@app.route("/api/cameras/<camera_id>/start", methods=["POST"])
+@auth.admin_required
+def api_camera_start(camera_id):
+    payload = request.get_json(silent=True) or {}
+    req_mode = str(payload.get("mode", MODE_PREVIEW)).strip().lower()
+    if req_mode not in (MODE_PREVIEW, MODE_AI):
+        return jsonify({"ok": False, "error": "mode must be 'preview' or 'ai_active'."}), 400
+    swap_id = payload.get("swap_camera_id")
+    ok, err, code = camera_manager.start_camera(camera_id, mode=req_mode, swap_camera_id=swap_id)
+    if not ok:
+        return jsonify({
+            "ok": False,
+            "error": err,
+            "active_ai_ids": camera_manager.active_ai_camera_ids(),
+            "max_analyzed_cameras": camera_manager.get_max_analyzed_cameras(),
+        }), code
+    return jsonify({
+        "ok": True,
+        "camera": camera_manager.get_pipeline(camera_id).to_status_dict(
+            is_monitored=(camera_id == camera_manager.get_monitored_camera_id())
+        ),
+        "active_ai_ids": camera_manager.active_ai_camera_ids(),
+        "max_analyzed_cameras": camera_manager.get_max_analyzed_cameras(),
+    })
+
+
+@app.route("/api/cameras/<camera_id>/stop", methods=["POST"])
+@auth.admin_required
+def api_camera_stop(camera_id):
+    ok, err, code = camera_manager.stop_camera(camera_id)
+    if not ok:
+        return jsonify({"ok": False, "error": err}), code
+    return jsonify({
+        "ok": True,
+        "camera": camera_manager.get_pipeline(camera_id).to_status_dict(is_monitored=False),
+        "active_ai_ids": camera_manager.active_ai_camera_ids(),
+    })
+
+
+@app.route("/api/cameras/<camera_id>/retry", methods=["POST"])
+@auth.admin_required
+def api_camera_retry(camera_id):
+    payload = request.get_json(silent=True) or {}
+    pipe = camera_manager.get_pipeline(camera_id)
+    if pipe is None:
+        return jsonify({"ok": False, "error": f"Unknown camera '{camera_id}'."}), 404
+    req_mode = str(payload.get("mode") or (MODE_AI if camera_id == camera_manager.get_monitored_camera_id() else MODE_PREVIEW)).strip().lower()
+    if req_mode not in (MODE_PREVIEW, MODE_AI):
+        req_mode = MODE_PREVIEW
+    pipe.stop()
+    ok, err, code = camera_manager.start_camera(camera_id, mode=req_mode)
+    if not ok:
+        return jsonify({"ok": False, "error": err}), code
+    return jsonify({
+        "ok": True,
+        "camera": pipe.to_status_dict(is_monitored=(camera_id == camera_manager.get_monitored_camera_id())),
+    })
+
+
+@app.route("/api/cameras/<camera_id>/ai", methods=["POST"])
+@auth.admin_required
+def api_camera_toggle_ai(camera_id):
+    payload = request.get_json(silent=True) or {}
+    if "enabled" in payload:
+        enable_ai = bool(payload["enabled"])
+    else:
+        pipe = camera_manager.get_pipeline(camera_id)
+        enable_ai = (pipe.mode != MODE_AI) if pipe else True
+    swap_id = payload.get("swap_camera_id")
+    ok, err, code = camera_manager.set_camera_ai(camera_id, enable_ai=enable_ai, swap_camera_id=swap_id)
+    if not ok:
+        return jsonify({
+            "ok": False,
+            "error": err,
+            "active_ai_ids": camera_manager.active_ai_camera_ids(),
+            "max_analyzed_cameras": camera_manager.get_max_analyzed_cameras(),
+        }), code
+    return jsonify({
+        "ok": True,
+        "camera": camera_manager.get_pipeline(camera_id).to_status_dict(
+            is_monitored=(camera_id == camera_manager.get_monitored_camera_id())
+        ),
+        "active_ai_ids": camera_manager.active_ai_camera_ids(),
+        "max_analyzed_cameras": camera_manager.get_max_analyzed_cameras(),
+        "monitored_camera_id": camera_manager.get_monitored_camera_id(),
+    })
+
+
+@app.route("/api/cameras/<camera_id>/monitor", methods=["POST"])
+@auth.admin_required
+def api_camera_monitor(camera_id):
+    """Switches active AI monitoring focus to `camera_id` cleanly."""
+    payload = request.get_json(silent=True) or {}
+    preserve_other = bool(payload.get("preserve_other_ai", False))
+    ok, err, code = camera_manager.switch_monitored_camera(camera_id, preserve_other_ai=preserve_other)
+    if not ok:
+        return jsonify({
+            "ok": False,
+            "error": err,
+            "monitored_camera_id": camera_manager.get_monitored_camera_id(),
+        }), code
+
+    user = auth.get_current_user()
+    if user:
+        auth.save_user_wall_preferences(user["id"], monitored_camera_id=camera_id)
+
+    return jsonify({
+        "ok": True,
+        "monitored_camera_id": camera_manager.get_monitored_camera_id(),
+        "active_ai_ids": camera_manager.active_ai_camera_ids(),
+        "cameras": camera_manager.list_cameras(include_uri=_is_admin_viewer()),
+    })
+
+
+@app.route("/api/cameras/<camera_id>/snapshot.jpg")
+def api_camera_snapshot(camera_id):
+    pipe = camera_manager.get_pipeline(camera_id)
+    if pipe is None:
+        return jsonify({"ok": False, "error": f"Unknown camera '{camera_id}'."}), 404
+
+    download_mode = request.args.get("download", "").lower() in ("1", "true", "yes")
+    full_res = download_mode or request.args.get("full", "").lower() in ("1", "true", "yes")
+    since_seq = request.args.get("seq", "")
+    seq, jpg = pipe.get_snapshot_jpeg(thumbnail=not full_res)
+
+    if jpg is not None and not download_mode and since_seq:
+        try:
+            if int(since_seq) == int(seq):
+                return ("", 204, {"X-Frame-Seq": str(seq)})
+        except ValueError:
+            pass
+
+    if jpg is None:
+        st = pipe.to_status_dict()
+        title = "VIDEO FILE NOT FOUND" if st["status"] == "VIDEO_MISSING" else ("FEED OFFLINE" if st["status"] == "OFFLINE" else st["status"])
+        jpg = _dark_placeholder_jpeg(title, st.get("name", camera_id))
+
+    headers = {
+        "Cache-Control": "no-store",
+        "X-Frame-Seq": str(seq),
+    }
+    if download_mode:
+        ts_name = datetime.now().strftime("%Y%m%d_%H%M%S")
+        headers["Content-Disposition"] = f'attachment; filename="snapshot_{camera_id}_{ts_name}.jpg"'
+    return Response(jpg, mimetype="image/jpeg", headers=headers)
+
+
+@app.route("/api/wall/status")
+def api_wall_status():
+    is_adm = _is_admin_viewer()
+    counts, total, high_risk, today_count = _counts_from_history()
+    cams = camera_manager.list_cameras(include_uri=is_adm)
+    user = auth.get_current_user()
+    prefs = _wall_preferences_for_user(cams) if user else {"layout": "3x2", "slots": [], "monitored_camera_id": "", "auto_focus": True}
+
+    visible_arg = request.args.get("visible", "1")
+    if user and visible_arg not in ("0", "false", "no"):
+        camera_manager.on_wall_visible(f"user:{user['id']}", prefs["slots"])
+        cams = camera_manager.list_cameras(include_uri=is_adm)
+
+    ai_ids = camera_manager.active_ai_camera_ids()
+    return jsonify({
+        "ok": True,
+        "cameras": cams,
+        "monitored_camera_id": camera_manager.get_monitored_camera_id(),
+        "max_analyzed_cameras": camera_manager.get_max_analyzed_cameras(),
+        "active_ai_count": len(ai_ids),
+        "active_ai_ids": ai_ids,
+        "online_count": sum(1 for c in cams if c["running"]),
+        "counts": {
+            "littering": counts["garbage"],
+            "trespassing": counts["trespassing"],
+            "noparking": counts["noparking"],
+            "total": total,
+            "today": today_count,
+            "high_risk": high_risk,
+        },
+        "active_event": normalize_event_record(active_event) if active_event else None,
+        "last_event_id": active_event.get("id", 0) if active_event else 0,
+        "telemetry": camera_manager.get_system_telemetry(),
+        "wall_prefs": prefs,
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+
+
+@app.route("/api/wall/visibility", methods=["POST"])
+@auth.login_required
+def api_wall_visibility():
+    """Updates wall visibility state so idle/hidden tabs pause preview-only streams."""
+    user = auth.get_current_user()
+    payload = request.get_json(silent=True) or {}
+    visible = bool(payload.get("visible", True))
+    viewer_key = f"user:{user['id']}"
+    if visible:
+        cams = camera_manager.list_cameras(include_uri=_is_admin_viewer())
+        prefs = _wall_preferences_for_user(cams)
+        req_slots = payload.get("slots")
+        if isinstance(req_slots, list) and req_slots:
+            valid_ids = {c["id"] for c in cams}
+            slot_ids = [str(s or "").strip().lower() for s in req_slots[:6] if str(s or "").strip().lower() in valid_ids]
+        else:
+            slot_ids = prefs["slots"]
+        camera_manager.on_wall_visible(viewer_key, slot_ids)
+    else:
+        camera_manager.on_wall_hidden(viewer_key)
+    return jsonify({"ok": True, "visible": visible})
+
+
+@app.route("/api/wall/reset", methods=["POST"])
+@auth.login_required
+def api_wall_reset():
+    """Restores the user's 6 wall slots to the first 6 registered default cameras."""
+    user = auth.get_current_user()
+    is_adm = _is_admin_viewer()
+    cams_all = camera_manager.list_cameras(include_uri=is_adm)
+    default_slots = [c["id"] for c in cams_all[:6]]
+    while len(default_slots) < 6:
+        default_slots.append("")
+    mon_id = camera_manager.get_monitored_camera_id() or (default_slots[0] if default_slots else "")
+    saved = auth.save_user_wall_preferences(
+        user["id"],
+        layout="3x2",
+        slots=default_slots,
+        monitored_camera_id=mon_id,
+        auto_focus=True,
+    )
+    camera_manager.on_wall_visible(f"user:{user['id']}", default_slots, clear_admin_stop=is_adm)
+    return jsonify({
+        "ok": True,
+        "wall_prefs": saved,
+        "cameras": camera_manager.list_cameras(include_uri=is_adm),
+        "monitored_camera_id": camera_manager.get_monitored_camera_id(),
+    })
+
+
+@app.route("/api/wall/layout", methods=["GET", "POST"])
+def api_wall_layout():
+    user = auth.get_current_user()
+    if not user:
+        return jsonify({"ok": False, "error": "Authentication required."}), 401
+    cams = camera_manager.list_cameras(include_uri=_is_admin_viewer())
+    if request.method == "GET":
+        return jsonify({"ok": True, "wall_prefs": _wall_preferences_for_user(cams)})
+
+    payload = request.get_json(silent=True) or {}
+    valid_ids = {c["id"] for c in cams}
+    slots_in = payload.get("slots")
+    cleaned_slots = None
+    if isinstance(slots_in, list):
+        cleaned_slots = []
+        for s in slots_in[:6]:
+            sid = str(s or "").strip().lower()
+            cleaned_slots.append(sid if sid in valid_ids else "")
+        while len(cleaned_slots) < 6:
+            cleaned_slots.append("")
+
+    layout_in = payload.get("layout")
+    if layout_in is not None and layout_in not in ("3x2", "2x2", "1x1", "spotlight"):
+        return jsonify({"ok": False, "error": "Invalid layout value."}), 400
+
+    mon_in = payload.get("monitored_camera_id")
+    if mon_in is not None:
+        mon_in = str(mon_in).strip().lower()
+        if mon_in and mon_in not in valid_ids:
+            mon_in = ""
+
+    saved = auth.save_user_wall_preferences(
+        user["id"],
+        layout=layout_in,
+        slots=cleaned_slots,
+        monitored_camera_id=mon_in,
+        auto_focus=payload.get("auto_focus"),
+    )
+    return jsonify({"ok": True, "wall_prefs": saved})
 
 
 @app.route("/api/source")
 def api_source():
     """Returns the current video source state for the UI status panel."""
-    vs_info = {}
-    if video_source_obj is not None:
-        vs_info = video_source_obj.get_info() if hasattr(video_source_obj, "get_info") else {}
+    status = _system_status()
     return jsonify({
-        "camera_running": camera_running,
-        "source_type": current_source_type,
-        "source_label": current_source_label,
-        "source_url": current_source_url if current_source_type != SOURCE_WEBCAM else "",
-        "stream_status": vs_info.get("status", "OFFLINE" if not camera_running else "LIVE"),
-        "stream_status_detail": vs_info.get("status_detail", ""),
-        "reconnect_count": vs_info.get("reconnect_count", 0),
-        "width": vs_info.get("width", 640),
-        "height": vs_info.get("height", 480),
+        "camera_running": status["camera_running"],
+        "source_type": status["source_type"],
+        "source_label": status["source_label"],
+        "source_url": status["source_url"],
+        "stream_status": status["stream_status"],
+        "stream_status_detail": status["stream_status_detail"],
+        "reconnect_count": status["reconnect_count"],
+        "width": status["source_width"],
+        "height": status["source_height"],
+        "fps": status["source_fps"],
+        "fps_cap": status["source_fps_cap"],
     })
+
+
+@app.route("/api/me")
+def api_me():
+    """Returns the currently authenticated user profile."""
+    user = auth.get_current_user()
+    if not user:
+        return jsonify({"ok": False, "error": "Authentication required."}), 401
+    return jsonify({
+        "ok": True,
+        "user": {
+            "id": user["id"],
+            "username": user["username"],
+            "role": user["role"],
+        },
+    })
+
+
+@app.route("/api/analytics/timeline")
+def api_analytics_timeline():
+    """Returns real summary metrics and chronological daily buckets from violation_history."""
+    return jsonify(_analytics_summary_and_timeline())
 
 
 # ============================================================
@@ -2252,4 +3900,5 @@ def api_source():
 # ============================================================
 
 if __name__ == "__main__":
-    app.run(debug=True, threaded=True)
+    _debug = os.environ.get("CIVICGUARD_DEBUG", "").lower() in ("1", "true", "yes", "on")
+    app.run(debug=_debug, use_reloader=False, threaded=True)

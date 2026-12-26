@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}404 Not Found — CivicGuard AI{% endblock %}
+{% block shell %}
+<div class="error-shell">
+  <div class="panel error-card">
+    <div class="error-code">404</div>
+    <h1 style="font-size:18px;font-weight:700;">Resource Not Found</h1>
+    <p style="font-size:13px;color:var(--text-secondary);">
+      The requested surveillance view or evidence item does not exist.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('home') }}">{{ icon("layout-grid", 15) }} Return to Operations Console</a>
+  </div>
+</div>
+{% endblock %}

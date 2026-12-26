@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Sign In — CivicGuard AI{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block shell %}
+<main class="signin">
+  <section class="city" aria-label="CivicGuard AI">
+    <div class="city-brand">
+      <img width="44" height="48" src="{{ asset_url('mark.svg') }}" alt="">
+      <span>CivicGuard <b>AI</b></span>
+    </div>
+    <div class="city-copy">
+      <p class="section-kicker">Civic monitoring</p>
+      <p class="city-title">From live feeds<br>to verified incidents.</p>
+      <p>Monitor cameras, review alerts and inspect evidence in one workspace.</p>
+    </div>
+  </section>
+  <section class="access" aria-label="Sign in">
+    <label class="theme-switcher" for="theme-select">
+      <span class="sr-only">Appearance</span>
+      <select id="theme-select" aria-label="Select color theme">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="system">System</option>
+      </select>
+    </label>
+    <div class="access-content">
+      <div>
+        <p class="section-kicker">Operations console</p>
+        <h1>Sign in</h1>
+        <p>Use your CivicGuard AI account to continue.</p>
+      </div>
+
+      {% if no_users_yet %}
+      <div class="callout callout-warn" role="status">
+        {{ icon("alert-triangle", 18) }}
+        <div>
+          <strong>First-run setup required:</strong> No administrator account exists yet. Create one using:<br>
+          <code class="mono" style="font-size:11.5px;">.venv\Scripts\python.exe create_user.py</code>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if error %}
+      <div class="callout {{ 'callout-warn' if is_locked else 'callout-error' }}" id="login-error-banner" role="alert">
+        {{ icon("alert-triangle", 18) }}
+        <div>{{ error }}</div>
+      </div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('login') }}" id="login-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+
+        <div>
+          <label class="field-label" for="login-username">Username</label>
+          <input class="input" id="login-username" name="username" type="text" autocomplete="username" value="{{ username }}" required placeholder="Enter your username">
+        </div>
+
+        <div>
+          <label class="field-label" for="login-password">Password</label>
+          <div class="pw-wrap">
+            <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+            <button class="pw-toggle" type="button" data-toggle-pw="login-password" aria-label="Show password">
+              {{ icon("eye", 19) }}
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="login-submit">
+          <span data-submit-label>Sign in</span>
+        </button>
+      </form>
+
+      <details class="account-help">
+        <summary>Need help signing in?</summary>
+        <p>Ask your administrator to unlock your account or reset your password. If you have a temporary password, change it from the account menu after signing in.</p>
+      </details>
+    </div>
+    <p class="access-note">{{ icon("lock", 15) }} Authorized access only. Sign-in attempts are logged.</p>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('js/core.js') }}"></script>
+{% endblock %}

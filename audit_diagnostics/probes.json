@@ -1,0 +1,266 @@
+{
+  "two_people": {
+    "events": [
+      [
+        1.2,
+        "trespassing",
+        1
+      ]
+    ],
+    "verified": [
+      [
+        "trespass_tracks",
+        1
+      ],
+      [
+        "trespass_tracks",
+        2
+      ]
+    ]
+  },
+  "leaves_after_three": {
+    "events": [
+      [
+        1.2,
+        "trespassing",
+        1
+      ]
+    ],
+    "verified": []
+  },
+  "missing_then_back": {
+    "events": [
+      [
+        1.8,
+        "trespassing",
+        1
+      ]
+    ],
+    "verified": [
+      [
+        "trespass_tracks",
+        1
+      ]
+    ]
+  },
+  "timestamp_gap": {
+    "events": [
+      [
+        70,
+        "trespassing",
+        1
+      ],
+      [
+        70,
+        "noparking",
+        3
+      ]
+    ],
+    "verified": [
+      [
+        "trespass_tracks",
+        1
+      ],
+      [
+        "nopark_tracks",
+        3
+      ]
+    ]
+  },
+  "slow_drift": {
+    "events": [
+      [
+        5.0,
+        "noparking",
+        3
+      ]
+    ],
+    "verified": [
+      [
+        "nopark_tracks",
+        3
+      ]
+    ]
+  },
+  "fast": {
+    "events": [],
+    "verified": []
+  },
+  "six_second_stop": {
+    "events": [
+      [
+        5.0,
+        "noparking",
+        3
+      ]
+    ],
+    "verified": [
+      [
+        "nopark_tracks",
+        3
+      ]
+    ]
+  },
+  "exit_before_parking": {
+    "events": [
+      [
+        5.0,
+        "noparking",
+        3
+      ]
+    ],
+    "verified": [
+      [
+        "nopark_tracks",
+        3
+      ]
+    ]
+  },
+  "stable_id_swap": {
+    "events": [
+      [
+        5.0,
+        "noparking",
+        3
+      ]
+    ],
+    "verified": [
+      [
+        "nopark_tracks",
+        4
+      ]
+    ]
+  },
+  "no_release_different_people": {
+    "events": [
+      [
+        2.5,
+        "garbage",
+        5
+      ]
+    ],
+    "verified": [
+      [
+        "garbage_tracks",
+        5
+      ]
+    ]
+  },
+  "carried": {
+    "events": [
+      [
+        1.2,
+        "trespassing",
+        1
+      ]
+    ],
+    "verified": [
+      [
+        "trespass_tracks",
+        1
+      ]
+    ]
+  },
+  "new_after_departure": {
+    "events": [],
+    "verified": []
+  },
+  "reacquired_after_gap": {
+    "events": [
+      [
+        40.0,
+        "garbage",
+        5
+      ]
+    ],
+    "verified": [
+      [
+        "garbage_tracks",
+        5
+      ]
+    ]
+  },
+  "two_objects": {
+    "events": [
+      [
+        2.5,
+        "garbage",
+        5
+      ]
+    ],
+    "verified": [
+      [
+        "garbage_tracks",
+        5
+      ],
+      [
+        "garbage_tracks",
+        6
+      ]
+    ]
+  },
+  "moving_litter": {
+    "events": [
+      [
+        2.5,
+        "garbage",
+        5
+      ]
+    ],
+    "verified": [
+      [
+        "garbage_tracks",
+        5
+      ]
+    ]
+  },
+  "false_write_return": [
+    true,
+    false
+  ],
+  "write_failure": [
+    true,
+    false
+  ],
+  "risk_same_5s_3fps_vs_12fps": [
+    78,
+    100
+  ],
+  "mixed": [
+    [
+      "train",
+      "b1_jpeg.rf.48efcbab948a588aabea93e426132a53.txt",
+      9,
+      false,
+      "labels mix segment and detection rows"
+    ],
+    [
+      "train",
+      "platic1_jpeg.rf.ea86939db3c02fb7d9bfc2ba2dab822b.txt",
+      39,
+      false,
+      "labels mix segment and detection rows"
+    ],
+    [
+      "train",
+      "POSAD_1_13-Sep_01-00-20_01_jpg.rf.24d2f32706ddedf2110f7c79b62fb57e.txt",
+      2,
+      false,
+      "labels mix segment and detection rows"
+    ],
+    [
+      "train",
+      "Screenshot-2023-11-11-205323_png.rf.8aed0362f6a3ad3085b5641bef649601.txt",
+      2,
+      false,
+      "labels mix segment and detection rows"
+    ],
+    [
+      "valid",
+      "Screenshot-2023-11-11-205717_png.rf.255f45c3e4a4fa2fc0270bc712a3df91.txt",
+      13,
+      false,
+      "labels mix segment and detection rows"
+    ]
+  ]
+}
