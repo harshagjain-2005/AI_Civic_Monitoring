@@ -1,0 +1,3087 @@
+{
+  "notes": "Controlled file replay. Timing arrays are median, p95 and maximum in ms. See the playback document for definitions.",
+  "summary": {
+    "trials": 5,
+    "first_pass_packages": 10,
+    "medians": {
+      "cam_demo_garbage_throwing_01": {
+        "speed": 0.99868,
+        "fps": 29.96,
+        "equivalent_duration_s": 11.415,
+        "browser_drops": 2,
+        "median_gap_ms": 33.0,
+        "p95_gap_ms": 37.0,
+        "compositor_ms": 15.7,
+        "max_rendition_pts_error": 0.0,
+        "wall_bytes": 965591,
+        "source_sha256": "40c0628507b3d21e160669a3e51be33510ffbf1cbcb2f5a1a4ef6620f47dd13b"
+      },
+      "cam_demo_garbage_throwing_02": {
+        "speed": 0.99863,
+        "fps": 11.984,
+        "equivalent_duration_s": 14.019,
+        "browser_drops": 0,
+        "median_gap_ms": 83.0,
+        "p95_gap_ms": 87.0,
+        "compositor_ms": 15.1,
+        "max_rendition_pts_error": 0.0,
+        "wall_bytes": 707152,
+        "source_sha256": "951a6ed72819ed36d3ad492c71f4f413f9bfbe03c704c867201cd0cab719cb74"
+      },
+      "cam_demo_trespassing_01": {
+        "speed": 0.99905,
+        "fps": 59.863,
+        "equivalent_duration_s": 13.025,
+        "browser_drops": 5,
+        "median_gap_ms": 17.0,
+        "p95_gap_ms": 33.0,
+        "compositor_ms": 15.1,
+        "max_rendition_pts_error": 0.0,
+        "wall_bytes": 1205056,
+        "source_sha256": "049414db7961db2a3c76f585273f0b667cd5ba0d8a63df1852c9aadf80f4eea7"
+      },
+      "cam_demo_trespassing_02": {
+        "speed": 0.99876,
+        "fps": 14.981,
+        "equivalent_duration_s": 10.012,
+        "browser_drops": 0,
+        "median_gap_ms": 67.0,
+        "p95_gap_ms": 81.0,
+        "compositor_ms": 15.5,
+        "max_rendition_pts_error": 0.0,
+        "wall_bytes": 573448,
+        "source_sha256": "9f01f538c3a7ddc6a4fb381ec1fd02f767d6bf465711d5ae94b33e00ee1969b1"
+      },
+      "cam_demo_no_parking_01": {
+        "speed": 0.99841,
+        "fps": 29.952,
+        "equivalent_duration_s": 14.022,
+        "browser_drops": 1,
+        "median_gap_ms": 33.0,
+        "p95_gap_ms": 50.0,
+        "compositor_ms": 15.3,
+        "max_rendition_pts_error": 0.0,
+        "wall_bytes": 1924734,
+        "source_sha256": "2454d7a6c664752acde0258f3db7ac84d770a5a9f6de7551e416598359d620ec"
+      },
+      "cam_demo_no_parking_02": {
+        "speed": 0.9971,
+        "fps": 29.883,
+        "equivalent_duration_s": 9.437,
+        "browser_drops": 3,
+        "median_gap_ms": 33.0,
+        "p95_gap_ms": 51.0,
+        "compositor_ms": 15.4,
+        "max_rendition_pts_error": 0.0,
+        "wall_bytes": 1241573,
+        "source_sha256": "9be384ddbccb04cffe8744146bdab33e8e8a4453dcc4ba3e790f12e722ca6b5c"
+      }
+    },
+    "resources": {
+      "cpu": 34.5,
+      "gpu_busy": 31.0,
+      "process_cpu": 11.5,
+      "aggregate_fps": 21.17,
+      "max_mib": 411,
+      "peak_python_rss_mib": 1873,
+      "peak_child_rss_mib": 1432,
+      "inference_fps": {
+        "cam_demo_garbage_throwing_01": 10.71,
+        "cam_demo_garbage_throwing_02": 10.46
+      }
+    },
+    "regression": {
+      "status": "OK",
+      "tests": 147,
+      "seconds": 10.677
+    },
+    "verified_assets": 60,
+    "views": {
+      "expand": [
+        1920,
+        1.7924
+      ],
+      "live": [
+        1920,
+        2.4953
+      ]
+    }
+  },
+  "controls": {
+    "playBefore": {
+      "display": {
+        "cam_demo_garbage_throwing_01": {
+          "source_fps": 30.0,
+          "duration": 11.4,
+          "decode_ms": [
+            7.26,
+            16.5,
+            87.78
+          ],
+          "worker_jpeg_ms": [
+            7.93,
+            11.68,
+            21.38
+          ],
+          "jpeg_frames": 1067,
+          "read_to_raf_ms": [
+            74.0,
+            132.9,
+            399.0
+          ],
+          "encoded_to_raf_ms": [
+            59.5,
+            119.9,
+            386.0
+          ],
+          "seconds": 109.26,
+          "frames": 301,
+          "fps": 2.755,
+          "speed": 0.32063,
+          "equivalent_duration_s": 35.555,
+          "update_interval_ms": [
+            184.0,
+            734.0,
+            1101.0
+          ]
+        },
+        "cam_demo_garbage_throwing_02": {
+          "source_fps": 12.0,
+          "duration": 14.0,
+          "decode_ms": [
+            8.72,
+            15.1,
+            65.52
+          ],
+          "worker_jpeg_ms": [
+            6.8,
+            12.19,
+            22.07
+          ],
+          "jpeg_frames": 993,
+          "read_to_raf_ms": [
+            97.0,
+            156.9,
+            192.0
+          ],
+          "encoded_to_raf_ms": [
+            66.0,
+            121.0,
+            156.0
+          ],
+          "seconds": 109.8,
+          "frames": 302,
+          "fps": 2.751,
+          "speed": 0.7476,
+          "equivalent_duration_s": 18.727,
+          "update_interval_ms": [
+            184.0,
+            734.0,
+            900.0
+          ]
+        },
+        "cam_demo_trespassing_01": {
+          "source_fps": 59.94,
+          "duration": 13.013,
+          "decode_ms": [
+            7.65,
+            13.73,
+            35.67
+          ],
+          "worker_jpeg_ms": [
+            0.47,
+            0.87,
+            2.39
+          ],
+          "jpeg_frames": 412,
+          "read_to_raf_ms": [
+            143.0,
+            273.0,
+            292.0
+          ],
+          "encoded_to_raf_ms": [
+            134.0,
+            264.5,
+            279.0
+          ],
+          "seconds": 109.24,
+          "frames": 250,
+          "fps": 2.288,
+          "speed": 0.12401,
+          "equivalent_duration_s": 104.939,
+          "update_interval_ms": [
+            341.0,
+            900.0,
+            916.0
+          ]
+        },
+        "cam_demo_trespassing_02": {
+          "source_fps": 15.0,
+          "duration": 10.0,
+          "decode_ms": [
+            5.18,
+            11.12,
+            23.31
+          ],
+          "worker_jpeg_ms": [
+            0.56,
+            1.23,
+            6.34
+          ],
+          "jpeg_frames": 413,
+          "read_to_raf_ms": [
+            130.0,
+            272.15,
+            304.0
+          ],
+          "encoded_to_raf_ms": [
+            121.0,
+            263.15,
+            295.0
+          ],
+          "seconds": 109.44,
+          "frames": 239,
+          "fps": 2.184,
+          "speed": 0.49827,
+          "equivalent_duration_s": 20.069,
+          "update_interval_ms": [
+            349.0,
+            900.0,
+            919.0
+          ]
+        },
+        "cam_demo_no_parking_01": {
+          "source_fps": 30.0,
+          "duration": 14.0,
+          "decode_ms": [
+            10.09,
+            19.84,
+            89.43
+          ],
+          "worker_jpeg_ms": [
+            0.56,
+            1.08,
+            1.6
+          ],
+          "jpeg_frames": 410,
+          "read_to_raf_ms": [
+            140.0,
+            269.55,
+            303.0
+          ],
+          "encoded_to_raf_ms": [
+            131.5,
+            261.1,
+            294.0
+          ],
+          "seconds": 109.45,
+          "frames": 243,
+          "fps": 2.22,
+          "speed": 0.2467,
+          "equivalent_duration_s": 56.75,
+          "update_interval_ms": [
+            201.0,
+            901.0,
+            918.0
+          ]
+        },
+        "cam_demo_no_parking_02": {
+          "source_fps": 29.97,
+          "duration": 9.409409,
+          "decode_ms": [
+            9.02,
+            17.41,
+            118.04
+          ],
+          "worker_jpeg_ms": [
+            0.59,
+            1.27,
+            5.27
+          ],
+          "jpeg_frames": 410,
+          "read_to_raf_ms": [
+            114.5,
+            196.75,
+            370.0
+          ],
+          "encoded_to_raf_ms": [
+            105.0,
+            186.5,
+            355.0
+          ],
+          "seconds": 109.43,
+          "frames": 205,
+          "fps": 1.873,
+          "speed": 0.24698,
+          "equivalent_duration_s": 38.098,
+          "update_interval_ms": [
+            382.0,
+            916.0,
+            918.0
+          ]
+        }
+      },
+      "peak_python_rss_mib": 1925,
+      "peak_child_rss_mib": 1260,
+      "inference": {
+        "cameras": {
+          "cam_demo_garbage_throwing_01": {
+            "calls": 342,
+            "decoded": 342,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 9.93,
+            "cold_ms": 3996,
+            "wall_gap_ms": [
+              100.43,
+              140.08,
+              811.37
+            ],
+            "media_gap_ms": [
+              33.33,
+              33.33,
+              33.33
+            ],
+            "latency_ms": [
+              89.85,
+              129.42,
+              802.56
+            ],
+            "actor_ms": [
+              34.81,
+              57.25,
+              88.64
+            ],
+            "waste_ms": [
+              40.97,
+              67.19,
+              108.85
+            ],
+            "actor_links": 279,
+            "item_links": 294,
+            "alert_frames": 45,
+            "failures": 0
+          },
+          "cam_demo_garbage_throwing_02": {
+            "calls": 168,
+            "decoded": 168,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 8.82,
+            "cold_ms": 3048,
+            "wall_gap_ms": [
+              108.93,
+              167.33,
+              386.93
+            ],
+            "media_gap_ms": [
+              83.33,
+              83.33,
+              83.33
+            ],
+            "latency_ms": [
+              75.97,
+              124.68,
+              379.36
+            ],
+            "actor_ms": [
+              31.58,
+              65.43,
+              138.63
+            ],
+            "waste_ms": [
+              35.51,
+              53.59,
+              77.05
+            ],
+            "actor_links": 123,
+            "item_links": 167,
+            "alert_frames": 37,
+            "failures": 0
+          }
+        },
+        "torch": "2.14.1+cu126",
+        "ultralytics": "8.4.177",
+        "threads": [
+          1,
+          1
+        ],
+        "gpu": "NVIDIA GeForce RTX 2050",
+        "torch_peak_reserved_mib": 168,
+        "overlap_seconds": 18.924,
+        "aggregate_fps": 18.75,
+        "dispatches": {
+          "actor_1": 1221,
+          "waste_2": 986,
+          "waste_1": 175,
+          "actor_2": 442
+        },
+        "isolated_trackers": true,
+        "cpu": 31.9,
+        "process_cpu": 14.6,
+        "gpu_busy": 31.3,
+        "peak_mib": 397,
+        "incidents": [
+          {
+            "id": "1a984481b8d8477ea3fd5efdb2444105",
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.5,
+            "confirmed": 8.0
+          },
+          {
+            "id": "a44a94b0c67a4d89916f0e44d55a8b10",
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.6,
+            "confirmed": 9.9
+          }
+        ],
+        "first_pass": [
+          {
+            "camera_id": "cam_demo_garbage_throwing_02",
+            "id": "1a984481b8d8477ea3fd5efdb2444105",
+            "time": 8.0,
+            "action": "placement",
+            "observations": 25
+          },
+          {
+            "camera_id": "cam_demo_garbage_throwing_01",
+            "id": "a44a94b0c67a4d89916f0e44d55a8b10",
+            "time": 9.9,
+            "action": "throw",
+            "observations": 115
+          }
+        ]
+      }
+    },
+    "playPilot": {
+      "display": {
+        "cam_demo_garbage_throwing_01": {
+          "source_fps": 30.0,
+          "duration": 11.4,
+          "decode_ms": [
+            9.78,
+            18.09,
+            104.5
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.5,
+            16.4,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            104.85,
+            234.1,
+            283.5
+          ],
+          "frame_callback_fps": 29.714,
+          "browser_drops": 0,
+          "annotated_callbacks": 349,
+          "mismatches": 1,
+          "alert_callbacks": 46,
+          "first_overlay_s": 46.07,
+          "first_banner_s": 55.95,
+          "seconds": 50.72,
+          "frames": 1507,
+          "fps": 29.714,
+          "speed": 0.99048,
+          "equivalent_duration_s": 11.51,
+          "update_interval_ms": [
+            33.0,
+            50.0,
+            151.0
+          ]
+        },
+        "cam_demo_garbage_throwing_02": {
+          "source_fps": 12.0,
+          "duration": 14.0,
+          "decode_ms": [
+            11.04,
+            17.14,
+            69.58
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            13.7,
+            15.28,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            332.2,
+            501.92,
+            637.2
+          ],
+          "frame_callback_fps": 11.93,
+          "browser_drops": 0,
+          "annotated_callbacks": 342,
+          "mismatches": 2,
+          "alert_callbacks": 74,
+          "first_overlay_s": 28.22,
+          "first_banner_s": 36.14,
+          "seconds": 50.63,
+          "frames": 604,
+          "fps": 11.93,
+          "speed": 0.99414,
+          "equivalent_duration_s": 14.083,
+          "update_interval_ms": [
+            83.0,
+            91.0,
+            168.0
+          ]
+        },
+        "cam_demo_trespassing_01": {
+          "source_fps": 59.94,
+          "duration": 13.013,
+          "decode_ms": [
+            9.72,
+            15.11,
+            52.32
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            13.5,
+            15.3,
+            16.4
+          ],
+          "decoder_pipeline_ms": [
+            56.65,
+            119.1,
+            182.3
+          ],
+          "frame_callback_fps": 55.85,
+          "browser_drops": 38,
+          "seconds": 50.73,
+          "frames": 3025,
+          "fps": 59.635,
+          "speed": 0.99524,
+          "equivalent_duration_s": 13.075,
+          "update_interval_ms": [
+            17.0,
+            29.0,
+            79.0
+          ]
+        },
+        "cam_demo_trespassing_02": {
+          "source_fps": 15.0,
+          "duration": 10.0,
+          "decode_ms": [
+            6.59,
+            12.91,
+            39.44
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.5,
+            16.3,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            134.85,
+            400.8,
+            450.5
+          ],
+          "frame_callback_fps": 14.974,
+          "browser_drops": 0,
+          "seconds": 50.69,
+          "frames": 759,
+          "fps": 14.974,
+          "speed": 0.99828,
+          "equivalent_duration_s": 10.017,
+          "update_interval_ms": [
+            67.0,
+            83.1,
+            133.0
+          ]
+        },
+        "cam_demo_no_parking_01": {
+          "source_fps": 30.0,
+          "duration": 14.0,
+          "decode_ms": [
+            12.17,
+            20.61,
+            85.89
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            14.9,
+            16.3,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            133.2,
+            166.9,
+            239.9
+          ],
+          "frame_callback_fps": 29.67,
+          "browser_drops": 0,
+          "seconds": 50.73,
+          "frames": 1512,
+          "fps": 29.808,
+          "speed": 0.99359,
+          "equivalent_duration_s": 14.09,
+          "update_interval_ms": [
+            33.0,
+            55.0,
+            160.0
+          ]
+        },
+        "cam_demo_no_parking_02": {
+          "source_fps": 29.97,
+          "duration": 9.409409,
+          "decode_ms": [
+            11.34,
+            19.38,
+            101.14
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            14.3,
+            15.5,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            132.3,
+            231.5,
+            305.2
+          ],
+          "frame_callback_fps": 29.65,
+          "browser_drops": 0,
+          "seconds": 50.73,
+          "frames": 1505,
+          "fps": 29.67,
+          "speed": 0.98998,
+          "equivalent_duration_s": 9.505,
+          "update_interval_ms": [
+            33.0,
+            46.0,
+            121.0
+          ]
+        }
+      },
+      "peak_python_rss_mib": 1867,
+      "peak_child_rss_mib": 2024,
+      "inference": {
+        "cameras": {
+          "cam_demo_garbage_throwing_01": {
+            "calls": 342,
+            "decoded": 342,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.31,
+            "cold_ms": 4505,
+            "wall_gap_ms": [
+              94.07,
+              132.68,
+              916.09
+            ],
+            "media_gap_ms": [
+              33.33,
+              33.33,
+              33.33
+            ],
+            "latency_ms": [
+              81.16,
+              121.03,
+              901.98
+            ],
+            "actor_ms": [
+              31.9,
+              52.27,
+              110.08
+            ],
+            "waste_ms": [
+              38.13,
+              57.4,
+              93.95
+            ],
+            "actor_links": 279,
+            "item_links": 294,
+            "alert_frames": 45,
+            "failures": 0
+          },
+          "cam_demo_garbage_throwing_02": {
+            "calls": 168,
+            "decoded": 168,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.13,
+            "cold_ms": 3763,
+            "wall_gap_ms": [
+              92.73,
+              142.78,
+              387.57
+            ],
+            "media_gap_ms": [
+              83.33,
+              83.33,
+              83.33
+            ],
+            "latency_ms": [
+              75.2,
+              119.41,
+              376.56
+            ],
+            "actor_ms": [
+              29.11,
+              50.86,
+              72.57
+            ],
+            "waste_ms": [
+              33.93,
+              47.36,
+              96.63
+            ],
+            "actor_links": 123,
+            "item_links": 167,
+            "alert_frames": 37,
+            "failures": 0
+          }
+        },
+        "torch": "2.14.1+cu126",
+        "ultralytics": "8.4.177",
+        "threads": [
+          1,
+          1
+        ],
+        "gpu": "NVIDIA GeForce RTX 2050",
+        "torch_peak_reserved_mib": 168,
+        "overlap_seconds": 16.491,
+        "aggregate_fps": 20.44,
+        "dispatches": {
+          "actor_1": 208,
+          "waste_2": 533,
+          "actor_2": 442,
+          "waste_1": 47
+        },
+        "isolated_trackers": true,
+        "cpu": 46.1,
+        "process_cpu": 12.8,
+        "gpu_busy": 31.9,
+        "peak_mib": 397,
+        "incidents": [
+          {
+            "id": "07378d6e551c42bca23f14685dde1041",
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.5,
+            "confirmed": 8.0
+          },
+          {
+            "id": "4c0f35b66bbd4815aabc25fbd2790553",
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.6,
+            "confirmed": 9.9
+          }
+        ],
+        "first_pass": [
+          {
+            "camera_id": "cam_demo_garbage_throwing_02",
+            "id": "07378d6e551c42bca23f14685dde1041",
+            "time": 8.0,
+            "action": "placement",
+            "observations": 25
+          },
+          {
+            "camera_id": "cam_demo_garbage_throwing_01",
+            "id": "4c0f35b66bbd4815aabc25fbd2790553",
+            "time": 9.9,
+            "action": "throw",
+            "observations": 115
+          }
+        ]
+      }
+    }
+  },
+  "runs": {
+    "natural1": {
+      "display": {
+        "cam_demo_garbage_throwing_01": {
+          "source_fps": 30.0,
+          "duration": 11.4,
+          "decode_ms": [
+            7.95,
+            17.45,
+            92.19
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.7,
+            16.4,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            78.3,
+            199.99,
+            202.2
+          ],
+          "frame_callback_fps": 29.863,
+          "browser_drops": 3,
+          "annotated_callbacks": 349,
+          "mismatches": 0,
+          "alert_callbacks": 45,
+          "first_overlay_s": 45.62,
+          "first_banner_s": 55.49,
+          "seconds": 50.97,
+          "frames": 1527,
+          "fps": 29.961,
+          "speed": 0.99871,
+          "equivalent_duration_s": 11.415,
+          "update_interval_ms": [
+            33.0,
+            37.0,
+            99.0
+          ]
+        },
+        "cam_demo_garbage_throwing_02": {
+          "source_fps": 12.0,
+          "duration": 14.0,
+          "decode_ms": [
+            9.35,
+            15.5,
+            62.82
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.1,
+            16.0,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            248.7,
+            499.85,
+            502.1
+          ],
+          "frame_callback_fps": 11.984,
+          "browser_drops": 0,
+          "annotated_callbacks": 340,
+          "mismatches": 0,
+          "alert_callbacks": 74,
+          "first_overlay_s": 27.97,
+          "first_banner_s": 35.96,
+          "seconds": 50.9,
+          "frames": 610,
+          "fps": 11.984,
+          "speed": 0.99863,
+          "equivalent_duration_s": 14.019,
+          "update_interval_ms": [
+            83.0,
+            86.55,
+            122.0
+          ]
+        },
+        "cam_demo_trespassing_01": {
+          "source_fps": 59.94,
+          "duration": 13.013,
+          "decode_ms": [
+            8.6,
+            13.73,
+            32.82
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.1,
+            16.0,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            48.8,
+            77.32,
+            103.8
+          ],
+          "frame_callback_fps": 55.132,
+          "browser_drops": 3,
+          "seconds": 50.93,
+          "frames": 3049,
+          "fps": 59.864,
+          "speed": 0.99873,
+          "equivalent_duration_s": 13.03,
+          "update_interval_ms": [
+            17.0,
+            33.0,
+            51.0
+          ]
+        },
+        "cam_demo_trespassing_02": {
+          "source_fps": 15.0,
+          "duration": 10.0,
+          "decode_ms": [
+            5.65,
+            13.18,
+            55.9
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.4,
+            16.2,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            134.3,
+            400.6,
+            401.9
+          ],
+          "frame_callback_fps": 14.971,
+          "browser_drops": 0,
+          "seconds": 50.9,
+          "frames": 762,
+          "fps": 14.971,
+          "speed": 0.99809,
+          "equivalent_duration_s": 10.019,
+          "update_interval_ms": [
+            67.0,
+            69.95,
+            102.0
+          ]
+        },
+        "cam_demo_no_parking_01": {
+          "source_fps": 30.0,
+          "duration": 14.0,
+          "decode_ms": [
+            10.65,
+            19.78,
+            92.47
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.3,
+            16.1,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            100.0,
+            133.3,
+            201.3
+          ],
+          "frame_callback_fps": 29.922,
+          "browser_drops": 0,
+          "seconds": 50.93,
+          "frames": 1526,
+          "fps": 29.962,
+          "speed": 0.99872,
+          "equivalent_duration_s": 14.018,
+          "update_interval_ms": [
+            33.0,
+            49.0,
+            83.0
+          ]
+        },
+        "cam_demo_no_parking_02": {
+          "source_fps": 29.97,
+          "duration": 9.409409,
+          "decode_ms": [
+            10.07,
+            17.62,
+            84.77
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.5,
+            16.3,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            99.5,
+            167.7,
+            231.5
+          ],
+          "frame_callback_fps": 29.824,
+          "browser_drops": 3,
+          "seconds": 50.93,
+          "frames": 1522,
+          "fps": 29.883,
+          "speed": 0.9971,
+          "equivalent_duration_s": 9.437,
+          "update_interval_ms": [
+            33.0,
+            52.0,
+            85.0
+          ]
+        }
+      },
+      "peak_python_rss_mib": 1857,
+      "peak_child_rss_mib": 1432,
+      "inference": {
+        "cameras": {
+          "cam_demo_garbage_throwing_01": {
+            "calls": 342,
+            "decoded": 342,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.62,
+            "cold_ms": 4192,
+            "wall_gap_ms": [
+              92.6,
+              122.38,
+              806.08
+            ],
+            "media_gap_ms": [
+              33.33,
+              33.33,
+              33.33
+            ],
+            "latency_ms": [
+              79.76,
+              111.45,
+              790.15
+            ],
+            "actor_ms": [
+              31.9,
+              52.65,
+              83.57
+            ],
+            "waste_ms": [
+              36.29,
+              55.46,
+              75.2
+            ],
+            "actor_links": 279,
+            "item_links": 294,
+            "alert_frames": 45,
+            "failures": 0
+          },
+          "cam_demo_garbage_throwing_02": {
+            "calls": 168,
+            "decoded": 168,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.32,
+            "cold_ms": 3328,
+            "wall_gap_ms": [
+              91.66,
+              136.14,
+              425.79
+            ],
+            "media_gap_ms": [
+              83.33,
+              83.33,
+              83.33
+            ],
+            "latency_ms": [
+              70.09,
+              109.77,
+              399.65
+            ],
+            "actor_ms": [
+              26.13,
+              45.64,
+              88.93
+            ],
+            "waste_ms": [
+              32.2,
+              45.46,
+              78.33
+            ],
+            "actor_links": 123,
+            "item_links": 167,
+            "alert_frames": 37,
+            "failures": 0
+          }
+        },
+        "torch": "2.14.1+cu126",
+        "ultralytics": "8.4.177",
+        "threads": [
+          1,
+          1
+        ],
+        "gpu": "NVIDIA GeForce RTX 2050",
+        "torch_peak_reserved_mib": 182,
+        "overlap_seconds": 16.189,
+        "aggregate_fps": 20.94,
+        "dispatches": {
+          "actor_1": 500,
+          "waste_2": 611,
+          "actor_2": 376,
+          "waste_1": 55
+        },
+        "isolated_trackers": true,
+        "cpu": 35.8,
+        "process_cpu": 11.9,
+        "gpu_busy": 31.0,
+        "peak_mib": 411,
+        "incidents": [
+          {
+            "id": "29da1df2105a46bfbbd12b898bfd873e",
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.5,
+            "confirmed": 8.0
+          },
+          {
+            "id": "e4e4d2c773c146acaeb25341390d116f",
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.6,
+            "confirmed": 9.9
+          }
+        ],
+        "first_pass": [
+          {
+            "camera_id": "cam_demo_garbage_throwing_02",
+            "id": "29da1df2105a46bfbbd12b898bfd873e",
+            "time": 8.0,
+            "action": "placement",
+            "observations": 25
+          },
+          {
+            "camera_id": "cam_demo_garbage_throwing_01",
+            "id": "e4e4d2c773c146acaeb25341390d116f",
+            "time": 9.9,
+            "action": "throw",
+            "observations": 115
+          }
+        ]
+      },
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "29da1df2105a46bfbbd12b898bfd873e",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49,
+            "confirmation_s": 8.0,
+            "frame": 96,
+            "clip_start_s": 1.5,
+            "clip_end_s": 9.5,
+            "max_mux_error_ms": 0.333,
+            "generation": "0fd4ab6c822b41d587f1aeeaf28ca1ff"
+          },
+          {
+            "id": "e4e4d2c773c146acaeb25341390d116f",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57,
+            "confirmation_s": 9.9,
+            "frame": 297,
+            "clip_start_s": 1.6666666666666667,
+            "clip_end_s": 10.9,
+            "max_mux_error_ms": 0.333,
+            "generation": "c8a11f093fb24cb9b42cd5629e54d989"
+          }
+        ],
+        "verified_asset_count": 12,
+        "chrome": [
+          {
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "duration": 9.234,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 57
+          },
+          {
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "duration": 8.001,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 49
+          }
+        ]
+      }
+    },
+    "natural2": {
+      "display": {
+        "cam_demo_garbage_throwing_01": {
+          "source_fps": 30.0,
+          "duration": 11.4,
+          "decode_ms": [
+            7.92,
+            16.23,
+            97.82
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.0,
+            16.0,
+            16.3
+          ],
+          "decoder_pipeline_ms": [
+            69.9,
+            199.8,
+            202.0
+          ],
+          "frame_callback_fps": 29.94,
+          "browser_drops": 0,
+          "annotated_callbacks": 347,
+          "mismatches": 0,
+          "alert_callbacks": 45,
+          "first_overlay_s": 45.65,
+          "first_banner_s": 55.52,
+          "seconds": 50.8,
+          "frames": 1521,
+          "fps": 29.94,
+          "speed": 0.99801,
+          "equivalent_duration_s": 11.423,
+          "update_interval_ms": [
+            33.0,
+            49.0,
+            67.0
+          ]
+        },
+        "cam_demo_garbage_throwing_02": {
+          "source_fps": 12.0,
+          "duration": 14.0,
+          "decode_ms": [
+            9.33,
+            16.01,
+            52.56
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            14.8,
+            15.8,
+            16.2
+          ],
+          "decoder_pipeline_ms": [
+            248.8,
+            500.1,
+            508.8
+          ],
+          "frame_callback_fps": 11.988,
+          "browser_drops": 0,
+          "annotated_callbacks": 339,
+          "mismatches": 0,
+          "alert_callbacks": 74,
+          "first_overlay_s": 28.02,
+          "first_banner_s": 35.94,
+          "seconds": 50.8,
+          "frames": 609,
+          "fps": 11.988,
+          "speed": 0.99898,
+          "equivalent_duration_s": 14.014,
+          "update_interval_ms": [
+            83.0,
+            86.0,
+            117.0
+          ]
+        },
+        "cam_demo_trespassing_01": {
+          "source_fps": 59.94,
+          "duration": 13.013,
+          "decode_ms": [
+            8.48,
+            13.26,
+            24.24
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.5,
+            16.3,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            49.3,
+            83.15,
+            102.2
+          ],
+          "frame_callback_fps": 38.387,
+          "browser_drops": 5,
+          "seconds": 50.8,
+          "frames": 3040,
+          "fps": 59.845,
+          "speed": 0.99907,
+          "equivalent_duration_s": 13.025,
+          "update_interval_ms": [
+            32.0,
+            35.0,
+            68.0
+          ]
+        },
+        "cam_demo_trespassing_02": {
+          "source_fps": 15.0,
+          "duration": 10.0,
+          "decode_ms": [
+            5.62,
+            11.57,
+            31.62
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.6,
+            16.4,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            134.15,
+            400.8,
+            409.2
+          ],
+          "frame_callback_fps": 14.986,
+          "browser_drops": 0,
+          "seconds": 50.78,
+          "frames": 761,
+          "fps": 14.986,
+          "speed": 0.99904,
+          "equivalent_duration_s": 10.01,
+          "update_interval_ms": [
+            67.0,
+            82.0,
+            100.0
+          ]
+        },
+        "cam_demo_no_parking_01": {
+          "source_fps": 30.0,
+          "duration": 14.0,
+          "decode_ms": [
+            11.1,
+            20.53,
+            83.8
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.1,
+            15.9,
+            16.3
+          ],
+          "decoder_pipeline_ms": [
+            100.0,
+            133.2,
+            201.7
+          ],
+          "frame_callback_fps": 29.892,
+          "browser_drops": 1,
+          "seconds": 50.82,
+          "frames": 1522,
+          "fps": 29.951,
+          "speed": 0.99835,
+          "equivalent_duration_s": 14.023,
+          "update_interval_ms": [
+            33.0,
+            47.1,
+            70.0
+          ]
+        },
+        "cam_demo_no_parking_02": {
+          "source_fps": 29.97,
+          "duration": 9.409409,
+          "decode_ms": [
+            9.65,
+            18.93,
+            100.18
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.5,
+            16.3,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            99.5,
+            167.34,
+            233.7
+          ],
+          "frame_callback_fps": 29.775,
+          "browser_drops": 4,
+          "seconds": 50.81,
+          "frames": 1518,
+          "fps": 29.874,
+          "speed": 0.99679,
+          "equivalent_duration_s": 9.44,
+          "update_interval_ms": [
+            33.0,
+            51.0,
+            85.0
+          ]
+        }
+      },
+      "peak_python_rss_mib": 1852,
+      "peak_child_rss_mib": 1283,
+      "inference": {
+        "cameras": {
+          "cam_demo_garbage_throwing_01": {
+            "calls": 342,
+            "decoded": 342,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.65,
+            "cold_ms": 4093,
+            "wall_gap_ms": [
+              91.53,
+              120.61,
+              821.57
+            ],
+            "media_gap_ms": [
+              33.33,
+              33.33,
+              33.33
+            ],
+            "latency_ms": [
+              80.61,
+              108.9,
+              809.91
+            ],
+            "actor_ms": [
+              31.49,
+              48.46,
+              71.01
+            ],
+            "waste_ms": [
+              37.38,
+              54.82,
+              74.31
+            ],
+            "actor_links": 279,
+            "item_links": 294,
+            "alert_frames": 45,
+            "failures": 0
+          },
+          "cam_demo_garbage_throwing_02": {
+            "calls": 168,
+            "decoded": 168,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.46,
+            "cold_ms": 3317,
+            "wall_gap_ms": [
+              92.47,
+              125.8,
+              365.01
+            ],
+            "media_gap_ms": [
+              83.33,
+              83.33,
+              83.33
+            ],
+            "latency_ms": [
+              69.39,
+              95.78,
+              339.12
+            ],
+            "actor_ms": [
+              26.54,
+              44.97,
+              77.32
+            ],
+            "waste_ms": [
+              30.53,
+              40.65,
+              67.98
+            ],
+            "actor_links": 123,
+            "item_links": 167,
+            "alert_frames": 37,
+            "failures": 0
+          }
+        },
+        "torch": "2.14.1+cu126",
+        "ultralytics": "8.4.177",
+        "threads": [
+          1,
+          1
+        ],
+        "gpu": "NVIDIA GeForce RTX 2050",
+        "torch_peak_reserved_mib": 170,
+        "overlap_seconds": 15.969,
+        "aggregate_fps": 21.11,
+        "dispatches": {
+          "actor_1": 510,
+          "waste_2": 557,
+          "actor_2": 316,
+          "waste_1": 50
+        },
+        "isolated_trackers": true,
+        "cpu": 35.2,
+        "process_cpu": 11.8,
+        "gpu_busy": 30.4,
+        "peak_mib": 399,
+        "incidents": [
+          {
+            "id": "140b364961ff40118834dbb751e14111",
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.5,
+            "confirmed": 8.0
+          },
+          {
+            "id": "729e7e22488a4f8cbfcedc4da149546e",
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.6,
+            "confirmed": 9.9
+          }
+        ],
+        "first_pass": [
+          {
+            "camera_id": "cam_demo_garbage_throwing_02",
+            "id": "140b364961ff40118834dbb751e14111",
+            "time": 8.0,
+            "action": "placement",
+            "observations": 25
+          },
+          {
+            "camera_id": "cam_demo_garbage_throwing_01",
+            "id": "729e7e22488a4f8cbfcedc4da149546e",
+            "time": 9.9,
+            "action": "throw",
+            "observations": 115
+          }
+        ]
+      },
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "140b364961ff40118834dbb751e14111",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49,
+            "confirmation_s": 8.0,
+            "frame": 96,
+            "clip_start_s": 1.5,
+            "clip_end_s": 9.5,
+            "max_mux_error_ms": 0.333,
+            "generation": "c21294f58e964e61936b6fd28e9ff0ed"
+          },
+          {
+            "id": "729e7e22488a4f8cbfcedc4da149546e",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57,
+            "confirmation_s": 9.9,
+            "frame": 297,
+            "clip_start_s": 1.6666666666666667,
+            "clip_end_s": 10.9,
+            "max_mux_error_ms": 0.333,
+            "generation": "334bf0774a444706958a368fdce0a09c"
+          }
+        ],
+        "verified_asset_count": 12,
+        "chrome": [
+          {
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "duration": 9.234,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 57
+          },
+          {
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "duration": 8.001,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 49
+          }
+        ]
+      }
+    },
+    "natural3": {
+      "display": {
+        "cam_demo_garbage_throwing_01": {
+          "source_fps": 30.0,
+          "duration": 11.4,
+          "decode_ms": [
+            7.79,
+            15.9,
+            95.88
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.6,
+            16.4,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            72.7,
+            200.0,
+            201.7
+          ],
+          "frame_callback_fps": 29.861,
+          "browser_drops": 3,
+          "annotated_callbacks": 345,
+          "mismatches": 0,
+          "alert_callbacks": 45,
+          "first_overlay_s": 45.63,
+          "first_banner_s": 55.5,
+          "seconds": 50.13,
+          "frames": 1502,
+          "fps": 29.96,
+          "speed": 0.99868,
+          "equivalent_duration_s": 11.415,
+          "update_interval_ms": [
+            33.0,
+            36.0,
+            85.0
+          ]
+        },
+        "cam_demo_garbage_throwing_02": {
+          "source_fps": 12.0,
+          "duration": 14.0,
+          "decode_ms": [
+            9.09,
+            15.09,
+            57.42
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.1,
+            15.9,
+            16.4
+          ],
+          "decoder_pipeline_ms": [
+            249.0,
+            500.1,
+            503.0
+          ],
+          "frame_callback_fps": 11.98,
+          "browser_drops": 0,
+          "annotated_callbacks": 339,
+          "mismatches": 0,
+          "alert_callbacks": 74,
+          "first_overlay_s": 27.97,
+          "first_banner_s": 35.96,
+          "seconds": 50.09,
+          "frames": 600,
+          "fps": 11.98,
+          "speed": 0.9983,
+          "equivalent_duration_s": 14.024,
+          "update_interval_ms": [
+            83.0,
+            87.0,
+            134.0
+          ]
+        },
+        "cam_demo_trespassing_01": {
+          "source_fps": 59.94,
+          "duration": 13.013,
+          "decode_ms": [
+            8.27,
+            13.71,
+            27.73
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.0,
+            16.0,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            38.7,
+            82.4,
+            105.0
+          ],
+          "frame_callback_fps": 55.854,
+          "browser_drops": 5,
+          "seconds": 50.13,
+          "frames": 3001,
+          "fps": 59.863,
+          "speed": 0.99905,
+          "equivalent_duration_s": 13.025,
+          "update_interval_ms": [
+            17.0,
+            33.0,
+            51.0
+          ]
+        },
+        "cam_demo_trespassing_02": {
+          "source_fps": 15.0,
+          "duration": 10.0,
+          "decode_ms": [
+            5.29,
+            11.01,
+            21.48
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.5,
+            16.2,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            134.4,
+            400.5,
+            402.5
+          ],
+          "frame_callback_fps": 14.981,
+          "browser_drops": 0,
+          "seconds": 50.06,
+          "frames": 750,
+          "fps": 14.981,
+          "speed": 0.99876,
+          "equivalent_duration_s": 10.012,
+          "update_interval_ms": [
+            67.0,
+            70.0,
+            105.0
+          ]
+        },
+        "cam_demo_no_parking_01": {
+          "source_fps": 30.0,
+          "duration": 14.0,
+          "decode_ms": [
+            10.45,
+            18.2,
+            87.87
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.3,
+            16.2,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            99.9,
+            133.2,
+            201.3
+          ],
+          "frame_callback_fps": 29.903,
+          "browser_drops": 1,
+          "seconds": 50.1,
+          "frames": 1502,
+          "fps": 29.982,
+          "speed": 0.99941,
+          "equivalent_duration_s": 14.008,
+          "update_interval_ms": [
+            33.0,
+            50.0,
+            100.0
+          ]
+        },
+        "cam_demo_no_parking_02": {
+          "source_fps": 29.97,
+          "duration": 9.409409,
+          "decode_ms": [
+            9.56,
+            17.31,
+            91.62
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.3,
+            16.2,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            99.5,
+            167.3,
+            234.5
+          ],
+          "frame_callback_fps": 29.81,
+          "browser_drops": 4,
+          "seconds": 50.12,
+          "frames": 1498,
+          "fps": 29.89,
+          "speed": 0.99733,
+          "equivalent_duration_s": 9.435,
+          "update_interval_ms": [
+            33.0,
+            52.0,
+            84.0
+          ]
+        }
+      },
+      "peak_python_rss_mib": 1868,
+      "peak_child_rss_mib": 1320,
+      "inference": {
+        "cameras": {
+          "cam_demo_garbage_throwing_01": {
+            "calls": 342,
+            "decoded": 342,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.83,
+            "cold_ms": 4602,
+            "wall_gap_ms": [
+              91.87,
+              123.84,
+              779.68
+            ],
+            "media_gap_ms": [
+              33.33,
+              33.33,
+              33.33
+            ],
+            "latency_ms": [
+              80.59,
+              113.81,
+              769.39
+            ],
+            "actor_ms": [
+              32.48,
+              52.07,
+              84.28
+            ],
+            "waste_ms": [
+              36.13,
+              54.89,
+              68.07
+            ],
+            "actor_links": 279,
+            "item_links": 294,
+            "alert_frames": 45,
+            "failures": 0
+          },
+          "cam_demo_garbage_throwing_02": {
+            "calls": 168,
+            "decoded": 168,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.45,
+            "cold_ms": 3769,
+            "wall_gap_ms": [
+              91.37,
+              130.71,
+              382.52
+            ],
+            "media_gap_ms": [
+              83.33,
+              83.33,
+              83.33
+            ],
+            "latency_ms": [
+              69.03,
+              103.05,
+              355.85
+            ],
+            "actor_ms": [
+              27.2,
+              49.4,
+              72.92
+            ],
+            "waste_ms": [
+              31.71,
+              40.03,
+              49.27
+            ],
+            "actor_links": 123,
+            "item_links": 167,
+            "alert_frames": 37,
+            "failures": 0
+          }
+        },
+        "torch": "2.14.1+cu126",
+        "ultralytics": "8.4.177",
+        "threads": [
+          1,
+          1
+        ],
+        "gpu": "NVIDIA GeForce RTX 2050",
+        "torch_peak_reserved_mib": 182,
+        "overlap_seconds": 15.976,
+        "aggregate_fps": 21.28,
+        "dispatches": {
+          "actor_1": 475,
+          "waste_2": 548,
+          "actor_2": 326,
+          "waste_1": 53
+        },
+        "isolated_trackers": true,
+        "cpu": 34.5,
+        "process_cpu": 11.5,
+        "gpu_busy": 31.6,
+        "peak_mib": 411,
+        "incidents": [
+          {
+            "id": "fdf37071afb44fa1983fdf09b61bba46",
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.5,
+            "confirmed": 8.0
+          },
+          {
+            "id": "22076a3a698b4df987b183507804a444",
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.6,
+            "confirmed": 9.9
+          }
+        ],
+        "first_pass": [
+          {
+            "camera_id": "cam_demo_garbage_throwing_02",
+            "id": "fdf37071afb44fa1983fdf09b61bba46",
+            "time": 8.0,
+            "action": "placement",
+            "observations": 25
+          },
+          {
+            "camera_id": "cam_demo_garbage_throwing_01",
+            "id": "22076a3a698b4df987b183507804a444",
+            "time": 9.9,
+            "action": "throw",
+            "observations": 115
+          }
+        ]
+      },
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "fdf37071afb44fa1983fdf09b61bba46",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49,
+            "confirmation_s": 8.0,
+            "frame": 96,
+            "clip_start_s": 1.5,
+            "clip_end_s": 9.5,
+            "max_mux_error_ms": 0.333,
+            "generation": "54805366d263424894dcb41483ef8a1a"
+          },
+          {
+            "id": "22076a3a698b4df987b183507804a444",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57,
+            "confirmation_s": 9.9,
+            "frame": 297,
+            "clip_start_s": 1.6666666666666667,
+            "clip_end_s": 10.9,
+            "max_mux_error_ms": 0.333,
+            "generation": "034aa582408f46709906daac3dd4d601"
+          }
+        ],
+        "verified_asset_count": 12,
+        "chrome": [
+          {
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "duration": 9.234,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 57
+          },
+          {
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "duration": 8.001,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 49
+          }
+        ]
+      }
+    },
+    "natural4": {
+      "display": {
+        "cam_demo_garbage_throwing_01": {
+          "source_fps": 30.0,
+          "duration": 11.4,
+          "decode_ms": [
+            7.58,
+            16.33,
+            94.1
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.7,
+            16.4,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            68.65,
+            199.8,
+            201.8
+          ],
+          "frame_callback_fps": 29.882,
+          "browser_drops": 2,
+          "annotated_callbacks": 348,
+          "mismatches": 0,
+          "alert_callbacks": 45,
+          "first_overlay_s": 45.66,
+          "first_banner_s": 55.53,
+          "seconds": 51.03,
+          "frames": 1529,
+          "fps": 29.96,
+          "speed": 0.99868,
+          "equivalent_duration_s": 11.415,
+          "update_interval_ms": [
+            33.0,
+            38.8,
+            84.0
+          ]
+        },
+        "cam_demo_garbage_throwing_02": {
+          "source_fps": 12.0,
+          "duration": 14.0,
+          "decode_ms": [
+            9.05,
+            15.54,
+            62.5
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.1,
+            16.1,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            248.25,
+            500.2,
+            502.2
+          ],
+          "frame_callback_fps": 11.98,
+          "browser_drops": 0,
+          "annotated_callbacks": 348,
+          "mismatches": 0,
+          "alert_callbacks": 74,
+          "first_overlay_s": 28.05,
+          "first_banner_s": 36.06,
+          "seconds": 51.0,
+          "frames": 611,
+          "fps": 11.98,
+          "speed": 0.99833,
+          "equivalent_duration_s": 14.023,
+          "update_interval_ms": [
+            83.0,
+            87.0,
+            140.0
+          ]
+        },
+        "cam_demo_trespassing_01": {
+          "source_fps": 59.94,
+          "duration": 13.013,
+          "decode_ms": [
+            8.2,
+            14.17,
+            41.33
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.1,
+            16.1,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            35.4,
+            69.27,
+            119.0
+          ],
+          "frame_callback_fps": 53.42,
+          "browser_drops": 5,
+          "seconds": 51.05,
+          "frames": 3056,
+          "fps": 59.865,
+          "speed": 0.99908,
+          "equivalent_duration_s": 13.025,
+          "update_interval_ms": [
+            17.0,
+            33.0,
+            75.0
+          ]
+        },
+        "cam_demo_trespassing_02": {
+          "source_fps": 15.0,
+          "duration": 10.0,
+          "decode_ms": [
+            5.26,
+            11.02,
+            30.34
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.5,
+            16.3,
+            16.7
+          ],
+          "decoder_pipeline_ms": [
+            134.5,
+            400.6,
+            402.7
+          ],
+          "frame_callback_fps": 14.981,
+          "browser_drops": 0,
+          "seconds": 51.0,
+          "frames": 764,
+          "fps": 14.981,
+          "speed": 0.99871,
+          "equivalent_duration_s": 10.013,
+          "update_interval_ms": [
+            67.0,
+            81.0,
+            102.0
+          ]
+        },
+        "cam_demo_no_parking_01": {
+          "source_fps": 30.0,
+          "duration": 14.0,
+          "decode_ms": [
+            10.87,
+            19.96,
+            85.19
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.4,
+            16.3,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            100.0,
+            133.2,
+            201.5
+          ],
+          "frame_callback_fps": 29.883,
+          "browser_drops": 2,
+          "seconds": 51.03,
+          "frames": 1528,
+          "fps": 29.942,
+          "speed": 0.99807,
+          "equivalent_duration_s": 14.027,
+          "update_interval_ms": [
+            33.0,
+            50.0,
+            83.0
+          ]
+        },
+        "cam_demo_no_parking_02": {
+          "source_fps": 29.97,
+          "duration": 9.409409,
+          "decode_ms": [
+            9.06,
+            19.03,
+            87.77
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.1,
+            16.0,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            99.4,
+            167.1,
+            202.0
+          ],
+          "frame_callback_fps": 29.844,
+          "browser_drops": 0,
+          "seconds": 51.03,
+          "frames": 1525,
+          "fps": 29.883,
+          "speed": 0.9971,
+          "equivalent_duration_s": 9.437,
+          "update_interval_ms": [
+            33.0,
+            51.0,
+            99.0
+          ]
+        }
+      },
+      "peak_python_rss_mib": 1849,
+      "peak_child_rss_mib": 1280,
+      "inference": {
+        "cameras": {
+          "cam_demo_garbage_throwing_01": {
+            "calls": 342,
+            "decoded": 342,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.71,
+            "cold_ms": 3893,
+            "wall_gap_ms": [
+              93.25,
+              117.2,
+              936.37
+            ],
+            "media_gap_ms": [
+              33.33,
+              33.33,
+              33.33
+            ],
+            "latency_ms": [
+              82.91,
+              108.84,
+              922.77
+            ],
+            "actor_ms": [
+              32.68,
+              48.3,
+              72.08
+            ],
+            "waste_ms": [
+              39.03,
+              53.25,
+              68.89
+            ],
+            "actor_links": 279,
+            "item_links": 294,
+            "alert_frames": 45,
+            "failures": 0
+          },
+          "cam_demo_garbage_throwing_02": {
+            "calls": 168,
+            "decoded": 168,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.46,
+            "cold_ms": 3832,
+            "wall_gap_ms": [
+              92.95,
+              121.28,
+              386.14
+            ],
+            "media_gap_ms": [
+              83.33,
+              83.33,
+              83.33
+            ],
+            "latency_ms": [
+              67.06,
+              92.3,
+              362.51
+            ],
+            "actor_ms": [
+              26.35,
+              40.81,
+              91.79
+            ],
+            "waste_ms": [
+              30.17,
+              38.3,
+              60.1
+            ],
+            "actor_links": 123,
+            "item_links": 167,
+            "alert_frames": 37,
+            "failures": 0
+          }
+        },
+        "torch": "2.14.1+cu126",
+        "ultralytics": "8.4.177",
+        "threads": [
+          1,
+          1
+        ],
+        "gpu": "NVIDIA GeForce RTX 2050",
+        "torch_peak_reserved_mib": 168,
+        "overlap_seconds": 15.966,
+        "aggregate_fps": 21.17,
+        "dispatches": {
+          "actor_1": 554,
+          "waste_2": 556,
+          "actor_2": 293,
+          "waste_1": 50
+        },
+        "isolated_trackers": true,
+        "cpu": 32.3,
+        "process_cpu": 11.5,
+        "gpu_busy": 31.9,
+        "peak_mib": 397,
+        "incidents": [
+          {
+            "id": "62f02dbaab344d279730c0ab57db66e9",
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.5,
+            "confirmed": 8.0
+          },
+          {
+            "id": "0c900aa55f884bccb1e76a366b020bcf",
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.6,
+            "confirmed": 9.9
+          }
+        ],
+        "first_pass": [
+          {
+            "camera_id": "cam_demo_garbage_throwing_02",
+            "id": "62f02dbaab344d279730c0ab57db66e9",
+            "time": 8.0,
+            "action": "placement",
+            "observations": 25
+          },
+          {
+            "camera_id": "cam_demo_garbage_throwing_01",
+            "id": "0c900aa55f884bccb1e76a366b020bcf",
+            "time": 9.9,
+            "action": "throw",
+            "observations": 115
+          }
+        ]
+      },
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "62f02dbaab344d279730c0ab57db66e9",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49,
+            "confirmation_s": 8.0,
+            "frame": 96,
+            "clip_start_s": 1.5,
+            "clip_end_s": 9.5,
+            "max_mux_error_ms": 0.333,
+            "generation": "bcf5c982e34f416f864f683bcbe92920"
+          },
+          {
+            "id": "0c900aa55f884bccb1e76a366b020bcf",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57,
+            "confirmation_s": 9.9,
+            "frame": 297,
+            "clip_start_s": 1.6666666666666667,
+            "clip_end_s": 10.9,
+            "max_mux_error_ms": 0.333,
+            "generation": "a5efe6ac9ca0481a86216671e4547d03"
+          }
+        ],
+        "verified_asset_count": 12,
+        "chrome": [
+          {
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "duration": 9.234,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 57
+          },
+          {
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "duration": 8.001,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 49
+          }
+        ]
+      }
+    },
+    "natural5": {
+      "display": {
+        "cam_demo_garbage_throwing_01": {
+          "source_fps": 30.0,
+          "duration": 11.4,
+          "decode_ms": [
+            7.81,
+            16.84,
+            91.38
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.7,
+            16.4,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            72.9,
+            200.0,
+            207.8
+          ],
+          "frame_callback_fps": 29.883,
+          "browser_drops": 1,
+          "annotated_callbacks": 345,
+          "mismatches": 0,
+          "alert_callbacks": 45,
+          "first_overlay_s": 45.55,
+          "first_banner_s": 55.42,
+          "seconds": 51.06,
+          "frames": 1530,
+          "fps": 29.962,
+          "speed": 0.99873,
+          "equivalent_duration_s": 11.415,
+          "update_interval_ms": [
+            33.0,
+            37.0,
+            85.0
+          ]
+        },
+        "cam_demo_garbage_throwing_02": {
+          "source_fps": 12.0,
+          "duration": 14.0,
+          "decode_ms": [
+            9.22,
+            14.59,
+            58.52
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.2,
+            16.1,
+            16.5
+          ],
+          "decoder_pipeline_ms": [
+            248.5,
+            500.34,
+            502.0
+          ],
+          "frame_callback_fps": 11.992,
+          "browser_drops": 0,
+          "annotated_callbacks": 349,
+          "mismatches": 0,
+          "alert_callbacks": 74,
+          "first_overlay_s": 28.04,
+          "first_banner_s": 36.02,
+          "seconds": 51.03,
+          "frames": 612,
+          "fps": 11.992,
+          "speed": 0.99933,
+          "equivalent_duration_s": 14.009,
+          "update_interval_ms": [
+            83.0,
+            87.0,
+            122.0
+          ]
+        },
+        "cam_demo_trespassing_01": {
+          "source_fps": 59.94,
+          "duration": 13.013,
+          "decode_ms": [
+            7.84,
+            13.0,
+            31.22
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.1,
+            16.0,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            49.5,
+            78.28,
+            102.6
+          ],
+          "frame_callback_fps": 54.266,
+          "browser_drops": 4,
+          "seconds": 51.08,
+          "frames": 3057,
+          "fps": 59.845,
+          "speed": 0.99874,
+          "equivalent_duration_s": 13.029,
+          "update_interval_ms": [
+            17.0,
+            33.0,
+            52.0
+          ]
+        },
+        "cam_demo_trespassing_02": {
+          "source_fps": 15.0,
+          "duration": 10.0,
+          "decode_ms": [
+            5.04,
+            11.26,
+            29.46
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.5,
+            16.3,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            134.4,
+            400.6,
+            403.8
+          ],
+          "frame_callback_fps": 14.986,
+          "browser_drops": 0,
+          "seconds": 51.05,
+          "frames": 765,
+          "fps": 14.986,
+          "speed": 0.9991,
+          "equivalent_duration_s": 10.009,
+          "update_interval_ms": [
+            67.0,
+            81.0,
+            102.0
+          ]
+        },
+        "cam_demo_no_parking_01": {
+          "source_fps": 30.0,
+          "duration": 14.0,
+          "decode_ms": [
+            10.49,
+            17.61,
+            113.22
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.2,
+            16.1,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            99.9,
+            133.2,
+            202.5
+          ],
+          "frame_callback_fps": 29.933,
+          "browser_drops": 0,
+          "seconds": 51.08,
+          "frames": 1530,
+          "fps": 29.952,
+          "speed": 0.99841,
+          "equivalent_duration_s": 14.022,
+          "update_interval_ms": [
+            33.0,
+            50.0,
+            84.0
+          ]
+        },
+        "cam_demo_no_parking_02": {
+          "source_fps": 29.97,
+          "duration": 9.409409,
+          "decode_ms": [
+            9.69,
+            17.45,
+            87.41
+          ],
+          "worker_jpeg_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jpeg_frames": 0,
+          "compositor_to_display_ms": [
+            15.4,
+            16.3,
+            16.6
+          ],
+          "decoder_pipeline_ms": [
+            99.6,
+            167.3,
+            233.0
+          ],
+          "frame_callback_fps": 29.806,
+          "browser_drops": 0,
+          "seconds": 51.06,
+          "frames": 1526,
+          "fps": 29.885,
+          "speed": 0.99715,
+          "equivalent_duration_s": 9.436,
+          "update_interval_ms": [
+            33.0,
+            50.0,
+            101.0
+          ]
+        }
+      },
+      "peak_python_rss_mib": 1873,
+      "peak_child_rss_mib": 1349,
+      "inference": {
+        "cameras": {
+          "cam_demo_garbage_throwing_01": {
+            "calls": 342,
+            "decoded": 342,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.74,
+            "cold_ms": 3917,
+            "wall_gap_ms": [
+              91.37,
+              118.22,
+              863.71
+            ],
+            "media_gap_ms": [
+              33.33,
+              33.33,
+              33.33
+            ],
+            "latency_ms": [
+              81.2,
+              109.09,
+              851.45
+            ],
+            "actor_ms": [
+              33.24,
+              48.82,
+              71.11
+            ],
+            "waste_ms": [
+              37.37,
+              53.23,
+              73.89
+            ],
+            "actor_links": 279,
+            "item_links": 294,
+            "alert_frames": 45,
+            "failures": 0
+          },
+          "cam_demo_garbage_throwing_02": {
+            "calls": 168,
+            "decoded": 168,
+            "skipped": 0,
+            "overwritten": 0,
+            "overlap_fps": 10.49,
+            "cold_ms": 3855,
+            "wall_gap_ms": [
+              93.38,
+              127.42,
+              382.58
+            ],
+            "media_gap_ms": [
+              83.33,
+              83.33,
+              83.33
+            ],
+            "latency_ms": [
+              68.39,
+              97.96,
+              374.23
+            ],
+            "actor_ms": [
+              28.42,
+              44.3,
+              75.61
+            ],
+            "waste_ms": [
+              30.3,
+              37.53,
+              53.91
+            ],
+            "actor_links": 123,
+            "item_links": 167,
+            "alert_frames": 37,
+            "failures": 0
+          }
+        },
+        "torch": "2.14.1+cu126",
+        "ultralytics": "8.4.177",
+        "threads": [
+          1,
+          1
+        ],
+        "gpu": "NVIDIA GeForce RTX 2050",
+        "torch_peak_reserved_mib": 170,
+        "overlap_seconds": 15.916,
+        "aggregate_fps": 21.23,
+        "dispatches": {
+          "actor_1": 518,
+          "waste_2": 557,
+          "actor_2": 313,
+          "waste_1": 52
+        },
+        "isolated_trackers": true,
+        "cpu": 30.7,
+        "process_cpu": 11.4,
+        "gpu_busy": 29.9,
+        "peak_mib": 399,
+        "incidents": [
+          {
+            "id": "3741e820ec374a59bc6c6596cb517c6d",
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.5,
+            "confirmed": 8.0
+          },
+          {
+            "id": "e7104a5d792f44b48cfcb3c945bb8c20",
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "state": "available",
+            "error": null,
+            "review": "unknown",
+            "start": 5.6,
+            "confirmed": 9.9
+          }
+        ],
+        "first_pass": [
+          {
+            "camera_id": "cam_demo_garbage_throwing_02",
+            "id": "3741e820ec374a59bc6c6596cb517c6d",
+            "time": 8.0,
+            "action": "placement",
+            "observations": 25
+          },
+          {
+            "camera_id": "cam_demo_garbage_throwing_01",
+            "id": "e7104a5d792f44b48cfcb3c945bb8c20",
+            "time": 9.9,
+            "action": "throw",
+            "observations": 115
+          }
+        ]
+      },
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "3741e820ec374a59bc6c6596cb517c6d",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49,
+            "confirmation_s": 8.0,
+            "frame": 96,
+            "clip_start_s": 1.5,
+            "clip_end_s": 9.5,
+            "max_mux_error_ms": 0.333,
+            "generation": "2075861d530c49daaf4e603040ac4501"
+          },
+          {
+            "id": "e7104a5d792f44b48cfcb3c945bb8c20",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57,
+            "confirmation_s": 9.9,
+            "frame": 297,
+            "clip_start_s": 1.6666666666666667,
+            "clip_end_s": 10.9,
+            "max_mux_error_ms": 0.333,
+            "generation": "dbbf3b7497ee4d258ee89addf0acaeec"
+          }
+        ],
+        "verified_asset_count": 12,
+        "chrome": [
+          {
+            "source": "cam_demo_garbage_throwing_01",
+            "category": "garbage",
+            "duration": 9.234,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 57
+          },
+          {
+            "source": "cam_demo_garbage_throwing_02",
+            "category": "garbage",
+            "duration": 8.001,
+            "width": 1920,
+            "height": 1080,
+            "decoded": 49
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{% from "_icons.html" import icon %}
+{% if recent_events %}
+<div class="table-responsive">
+  <table class="table-surveillance" id="violations-table">
+    <thead>
+      <tr>
+        <th>Snapshot</th>
+        <th><button class="sort-btn" type="button" data-sort="id">ID {{ icon("arrow-up-down", 12) }}</button></th>
+        <th><button class="sort-btn" type="button" data-sort="timestamp">Timestamp {{ icon("arrow-up-down", 12) }}</button></th>
+        <th><button class="sort-btn" type="button" data-sort="camera">Camera {{ icon("arrow-up-down", 12) }}</button></th>
+        <th><button class="sort-btn" type="button" data-sort="category">Category {{ icon("arrow-up-down", 12) }}</button></th>
+        <th><button class="sort-btn" type="button" data-sort="confidence">Detector / score {{ icon("arrow-up-down", 12) }}</button></th>
+        <th><button class="sort-btn" type="button" data-sort="risk">Heuristic risk {{ icon("arrow-up-down", 12) }}</button></th>
+        <th><button class="sort-btn" type="button" data-sort="persistence">Dwell / Frames {{ icon("arrow-up-down", 12) }}</button></th>
+        <th>Association</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ev in recent_events %}
+      {% set action_score = ev.score_type == "uncalibrated_action_score" %}
+      {% set pixels = {"persistent_pixel_fraction": "Persistent pixels", "changed_pixel_fraction": "Changed pixels"}.get(ev.score_type, "") %}
+      {% set ev_url = ev | evidence_url if ev.evidence else '' %}
+      {% set risk_tier = 'high' if ev.risk >= 70 else ('medium' if ev.risk >= 40 else 'low') %}
+      <tr class="table-row-incident"
+          data-id="{{ ev.id if ev.id is number else 0 }}"
+          data-timestamp="{{ ev.timestamp }}"
+          data-camera="{{ ev.camera_id or '_unrecorded' }}"
+          data-camera-name="{{ ev.camera_name or '' }}"
+          data-category="{{ ev.category }}"
+          data-violation="{{ ev.violation }}"
+          data-confidence="{{ ev.confidence }}"
+          data-action-score="{{ ev.confidence if action_score else '' }}"
+          data-pixels="{{ pixels }}"
+          data-risk="{{ ev.risk if not ev.review_id else '' }}"
+          data-persistence="{{ ev.persistence }}"
+          data-association="{{ ('%.0f'|format(ev.association * 100) ~ '%') if (ev.association is defined and ev.association is not none) else '' }}"
+          data-clarity="{{ ('%.0f'|format(ev.evidence_quality * 100) ~ '%') if (ev.evidence_quality is defined and ev.evidence_quality is not none) else '' }}"
+          data-track-id="{{ ev.track_id if (ev.track_id is defined and ev.track_id is not none) else '' }}"
+          data-search="{{ ev.violation }} {{ ev.timestamp }} {{ ev.camera_name or '' }} {{ ev.camera_id or '' }} #{{ ev.id }} #{{ '%04d' % ev.id if ev.id is number else ev.id }}"
+          data-inspector-src="{{ ev_url }}">
+        <td class="td-thumb">
+          <div class="row-thumb-box">
+            {% if ev_url %}
+            <img class="js-fallback-img" src="{{ ev_url }}" alt="{{ ev.violation }} thumbnail" loading="lazy" decoding="async">
+            <span class="hidden" data-fallback-icon>{{ icon("image", 15) }}</span>
+            {% else %}
+            <span>{{ icon("image", 15) }}</span>
+            {% endif %}
+          </div>
+        </td>
+        <td><button type="button" class="incident-id-tag" data-incident-details aria-label="Review incident {{ ev.id }}">#{{ '%04d' % ev.id if ev.id is number else ev.id }}</button></td>
+        <td class="mono" style="white-space:nowrap;font-size:12px;">{{ ev.timestamp }}</td>
+        <td>
+          {% if ev.camera_name %}
+          <span class="meta-chip">{{ ev.camera_name }}</span>
+          {% else %}
+          <span class="mono" style="font-size:12px;color:var(--text-muted);" title="Legacy record — camera not logged">&mdash;</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="badge-category badge-{{ ev.category }}">
+            {% if ev.category == 'garbage' %}
+              {{ icon("trash", 12) }}
+            {% elif ev.category == 'trespassing' %}
+              {{ icon("user-x", 12) }}
+            {% else %}
+              {{ icon("car", 12) }}
+            {% endif %}
+            <span>{{ ev.violation }}</span>
+          </span>
+        </td>
+        <td>
+          {% if pixels %}{{ pixels }} {{ '%.1f'|format(ev.confidence * 100) }}%
+          {% elif action_score %}Action {{ '%.3f'|format(ev.confidence) }} (uncalibrated){% else %}
+          <div class="conf-bar-cell">
+            <span class="conf-num">{{ '%.0f'|format(ev.confidence * 100) }}%</span>
+            <div class="conf-mini-track"><div class="conf-mini-fill" style="width: {{ ev.confidence * 100 }}%;"></div></div>
+          </div>
+          {% endif %}
+        </td>
+        <td>
+          {% if ev.review_id %}—{% else %}
+          <span class="severity-pill pill-{{ risk_tier }}">
+            <span class="pill-dot"></span>
+            <span>{{ ev.risk }}/100</span>
+          </span>
+          {% endif %}
+        </td>
+        <td class="mono" style="white-space:nowrap;font-size:12px;">{{ ev.persistence }} frames</td>
+        <td class="mono" style="font-size:12px;">
+          {% if ev.association is defined and ev.association is not none %}
+            {{ '%.0f'|format(ev.association * 100) }}%
+          {% else %}
+            <span style="color:var(--text-muted);">&mdash;</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if ev_url %}
+          <button class="btn-evidence-link btn-evidence-inspect"
+                  type="button"
+                  data-fullsrc="{{ ev_url }}"
+                  data-caption="#{{ '%04d' % ev.id if ev.id is number else ev.id }} &middot; {{ ev.violation }} &middot; {{ ev.timestamp }}"
+                  data-meta="{% if action_score %}Uncalibrated action score {{ '%.3f'|format(ev.confidence) }}{% else %}{{ pixels or 'Detector' }} {{ '%.0f'|format(ev.confidence * 100) }}%{% endif %} &middot; {{ ev.persistence }} frames">
+            {{ icon("zoom-in", 13) }} Inspect
+          </button>
+          {% else %}
+          <span class="mono" style="font-size:12px;color:var(--text-muted);">&mdash;</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="table-empty-notice hidden" id="table-empty-notice">
+  {{ icon("search", 22) }}
+  <div class="empty-text-title">No Matching Incidents</div>
+  <p class="empty-text-desc">Adjust your search query or category/severity filters to view recorded incidents.</p>
+</div>
+<div class="table-audit-footer">
+  <div class="audit-source-tag">
+    {{ icon("shield-check", 14) }}
+    <span>Verified Incident Audit Ledger &middot; Showing up to 50 most recent verified events</span>
+  </div>
+</div>
+{% else %}
+<div class="table-empty-container">
+  {{ icon("alert-triangle", 26) }}
+  <div class="empty-text-title">No operational violations recorded</div>
+  <p class="empty-text-desc">Start monitoring from Live Surveillance or the Camera Wall to verify incoming incidents.</p>
+</div>
+{% endif %}

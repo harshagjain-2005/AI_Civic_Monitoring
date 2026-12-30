@@ -15,7 +15,7 @@ import argparse
 import getpass
 import sys
 
-import auth
+from backend import auth
 
 
 def _prompt_password(confirm: bool = True) -> str:

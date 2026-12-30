@@ -1,0 +1,3434 @@
+{
+  "scope": "Controlled file rehearsal on familiar footage. No independent accuracy claim.",
+  "regression": {
+    "tests": 142,
+    "seconds": 23.997,
+    "status": "OK"
+  },
+  "slot_limit": 2,
+  "arrays": "median, p95, maximum in milliseconds for all *_ms arrays",
+  "definitions": "See docs/AI_SLOT_CONCURRENCY_OPTIMIZATION.md for run labels, power and first-pass boundaries.",
+  "zones_sha256": "a1fe8197b2ba454d5771d5652fa9e4aceb83bbfc9887f9e71476e38bd79488e2",
+  "weights_sha256": "9ac65ebd66016cd6fa93d29546617bd5065ab8cd71b49f3c2c1a130b285a26ef",
+  "detector_microbenchmark": {
+    "raw_ms": {
+      "serial": [
+        85.71449999999459,
+        108.37929999979679,
+        112.09790000020803,
+        162.5991000000795,
+        84.97019999958866,
+        111.93820000016785,
+        108.64260000016657,
+        85.08750000009968,
+        90.78820000013366,
+        72.37910000003467,
+        67.64240000029531,
+        85.43069999996078
+      ],
+      "batch": [
+        71.57760000018243,
+        51.95509999975911,
+        90.67070000037347,
+        93.72919999987062,
+        97.99320000001899,
+        77.39569999966989,
+        60.276900000189926,
+        85.76840000023367,
+        56.3652999999249,
+        64.28390000019135,
+        66.72530000014376,
+        88.77050000000963
+      ],
+      "independent": [
+        74.63099999995393,
+        64.58659999998417,
+        137.8045999999813,
+        103.68289999996705,
+        74.16789999979301,
+        101.06489999998303,
+        85.35070000016276,
+        95.96109999984037,
+        65.54869999990842,
+        70.44150000001537,
+        92.64810000013313,
+        83.87249999987034
+      ]
+    },
+    "pair_ms": {
+      "serial": [
+        88.25,
+        134.82,
+        162.6
+      ],
+      "batch": [
+        74.49,
+        95.65,
+        97.99
+      ],
+      "independent": [
+        84.61,
+        119.04,
+        137.8
+      ]
+    }
+  },
+  "browser_summary": {
+    "trials": 5,
+    "paired_successes": 5,
+    "unique_analysis_generations": 10,
+    "actions": {
+      "cam_demo_garbage_throwing_02/placement": 5,
+      "cam_demo_garbage_throwing_01/throw": 5
+    },
+    "verified_assets": 60,
+    "peak_mib": 403,
+    "median": {
+      "cpu": 32.0,
+      "process_cpu": 14.5,
+      "gpu_busy": 30.8,
+      "aggregate_fps": 19.58
+    },
+    "cameras": {
+      "cam_demo_garbage_throwing_01": {
+        "total_frames": 1710,
+        "skipped": 0,
+        "fps_median": 10.84,
+        "p95_gap_median_ms": 134.98,
+        "worst_gap_ms": 2364.53,
+        "p95_latency_median_ms": 120.67
+      },
+      "cam_demo_garbage_throwing_02": {
+        "total_frames": 840,
+        "skipped": 0,
+        "fps_median": 8.74,
+        "p95_gap_median_ms": 167.43,
+        "worst_gap_ms": 1396.58,
+        "p95_latency_median_ms": 125.24
+      }
+    }
+  },
+  "mixed": {
+    "mixed1": {
+      "checks": [
+        {
+          "tag": "pair",
+          "active": {
+            "cam_demo_garbage_throwing_01": 17,
+            "cam_demo_trespassing_01": 17
+          },
+          "previews": 4
+        },
+        {
+          "thirdRefused": true
+        },
+        {
+          "tag": "cam_demo_no_parking_01",
+          "active": {
+            "cam_demo_trespassing_01": 48,
+            "cam_demo_no_parking_01": 20
+          },
+          "previews": 4
+        },
+        {
+          "tag": "cam_demo_garbage_throwing_01",
+          "active": {
+            "cam_demo_garbage_throwing_01": 44,
+            "cam_demo_no_parking_01": 49
+          },
+          "previews": 4
+        },
+        {
+          "deactivated": true
+        }
+      ],
+      "evidence": {
+        "decisions": 0,
+        "packages": [],
+        "verified_asset_count": 0
+      }
+    },
+    "mixed2": {
+      "checks": [
+        {
+          "tag": "pair",
+          "active": {
+            "cam_demo_garbage_throwing_02": 168,
+            "cam_demo_trespassing_02": 186
+          },
+          "previews": 4
+        },
+        {
+          "thirdRefused": true
+        },
+        {
+          "tag": "cam_demo_no_parking_02",
+          "active": {
+            "cam_demo_trespassing_02": 486,
+            "cam_demo_no_parking_02": 287
+          },
+          "previews": 4
+        },
+        {
+          "tag": "cam_demo_garbage_throwing_02",
+          "active": {
+            "cam_demo_garbage_throwing_02": 424,
+            "cam_demo_no_parking_02": 579
+          },
+          "previews": 4
+        },
+        {
+          "incidents": [
+            [
+              "452c7e42760a4d6e862b180c249752e1",
+              "cam_demo_trespassing_02",
+              "partial",
+              "pending",
+              "demo"
+            ]
+          ]
+        },
+        {
+          "deactivated": true
+        }
+      ],
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "452c7e42760a4d6e862b180c249752e1",
+            "source": "cam_demo_trespassing_02",
+            "scope": "demo",
+            "session": "65a6e7563d5d9dff003ad8b75800acf5",
+            "state": "partial",
+            "action": "trespassing",
+            "publication": null,
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "decision",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 43
+          }
+        ],
+        "verified_asset_count": 6
+      }
+    }
+  },
+  "runs": {
+    "before1": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 159,
+          "decoded": 342,
+          "skipped": 183,
+          "overwritten": 183,
+          "overlap_fps": 3.65,
+          "cold_ms": 7318,
+          "wall_gap_ms": [
+            204.18,
+            644.76,
+            2315.55
+          ],
+          "media_gap_ms": [
+            66.67,
+            105.0,
+            666.67
+          ],
+          "latency_ms": [
+            202.88,
+            640.32,
+            2314.11
+          ],
+          "actor_ms": [
+            74.11,
+            255.26,
+            449.59
+          ],
+          "waste_ms": [
+            92.19,
+            261.43,
+            406.93
+          ],
+          "actor_links": 126,
+          "item_links": 131,
+          "alert_frames": 12,
+          "failures": 0,
+          "first_generation": "9dacbf1f1fb64fd687a6516b4bf353dd",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 1,
+          "event_count": 1,
+          "pass_wall_seconds": 50.656
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 100,
+      "overlap_seconds": 43.339,
+      "aggregate_fps": 3.65,
+      "isolated_trackers": true,
+      "cpu": 34.8,
+      "process_cpu": 12.9,
+      "gpu_busy": 24.1,
+      "peak_mib": 319,
+      "incidents": [
+        {
+          "id": "4c3f8812811d4c06b12b7996104fe4cb",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.666666666666668,
+          "confirmed": 9.8
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "4c3f8812811d4c06b12b7996104fe4cb",
+          "time": 9.8,
+          "action": "throw",
+          "observations": 49
+        }
+      ],
+      "sample_count": 167,
+      "trace_sha256": "580a7ebe93f8e1beb1e890dbd5fc4c837bb41f9c2804690851c6958c28dbfc25",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "4c3f8812811d4c06b12b7996104fe4cb",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 51
+          }
+        ],
+        "verified_asset_count": 6
+      }
+    },
+    "before2": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 119,
+          "decoded": 342,
+          "skipped": 223,
+          "overwritten": 223,
+          "overlap_fps": 2.59,
+          "cold_ms": 9512,
+          "wall_gap_ms": [
+            327.46,
+            688.89,
+            885.2
+          ],
+          "media_gap_ms": [
+            100.0,
+            133.33,
+            166.67
+          ],
+          "latency_ms": [
+            325.88,
+            687.4,
+            883.99
+          ],
+          "actor_ms": [
+            122.94,
+            240.52,
+            493.61
+          ],
+          "waste_ms": [
+            153.73,
+            319.8,
+            515.18
+          ],
+          "actor_links": 96,
+          "item_links": 101,
+          "alert_frames": 0,
+          "failures": 0,
+          "first_generation": "cac9ba80998e47bba3ba57cf5be5fed2",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 1,
+          "event_count": 0,
+          "pass_wall_seconds": 53.939
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 73,
+          "decoded": 168,
+          "skipped": 95,
+          "overwritten": 95,
+          "overlap_fps": 2.55,
+          "cold_ms": 7962,
+          "wall_gap_ms": [
+            340.78,
+            713.98,
+            888.1
+          ],
+          "media_gap_ms": [
+            166.67,
+            250.0,
+            333.33
+          ],
+          "latency_ms": [
+            339.28,
+            712.8,
+            886.8
+          ],
+          "actor_ms": [
+            124.47,
+            242.94,
+            318.18
+          ],
+          "waste_ms": [
+            158.8,
+            378.82,
+            492.76
+          ],
+          "actor_links": 46,
+          "item_links": 71,
+          "alert_frames": 0,
+          "failures": 0,
+          "first_generation": "0cadf568f5154ebca50a60691b1869ca",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 1,
+          "event_count": 0,
+          "pass_wall_seconds": 36.171
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 198,
+      "overlap_seconds": 28.208,
+      "aggregate_fps": 5.14,
+      "isolated_trackers": true,
+      "incidents": [],
+      "first_pass": [],
+      "sample_count": 1,
+      "trace_sha256": "6a73dce6e135baf569d1667302d2bbfb8eccc9c32ee9fb3d7c4568a4dae66ca6",
+      "evidence": {
+        "decisions": 0,
+        "packages": [],
+        "verified_asset_count": 0
+      }
+    },
+    "baseline2": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 125,
+          "decoded": 342,
+          "skipped": 217,
+          "overwritten": 217,
+          "overlap_fps": 3.1,
+          "cold_ms": 8326,
+          "wall_gap_ms": [
+            308.6,
+            433.86,
+            547.72
+          ],
+          "media_gap_ms": [
+            100.0,
+            100.0,
+            166.67
+          ],
+          "latency_ms": [
+            307.14,
+            431.96,
+            544.63
+          ],
+          "actor_ms": [
+            116.46,
+            150.05,
+            206.58
+          ],
+          "waste_ms": [
+            144.58,
+            178.91,
+            353.9
+          ],
+          "actor_links": 98,
+          "item_links": 102,
+          "alert_frames": 0,
+          "failures": 0,
+          "first_generation": "13d1f251af5b47b198481bc0c3e62a97",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 1,
+          "event_count": 0,
+          "pass_wall_seconds": 47.841
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 80,
+          "decoded": 168,
+          "skipped": 88,
+          "overwritten": 87,
+          "overlap_fps": 3.06,
+          "cold_ms": 7637,
+          "wall_gap_ms": [
+            316.28,
+            409.51,
+            548.08
+          ],
+          "media_gap_ms": [
+            166.67,
+            250.0,
+            250.0
+          ],
+          "latency_ms": [
+            315.1,
+            408.23,
+            546.67
+          ],
+          "actor_ms": [
+            118.37,
+            151.46,
+            225.57
+          ],
+          "waste_ms": [
+            149.61,
+            177.33,
+            232.22
+          ],
+          "actor_links": 51,
+          "item_links": 79,
+          "alert_frames": 0,
+          "failures": 0,
+          "first_generation": "57e118d4a94c402ead13d93d7c77759d",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 1,
+          "event_count": 0,
+          "pass_wall_seconds": 33.477
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 198,
+      "overlap_seconds": 25.84,
+      "aggregate_fps": 6.16,
+      "isolated_trackers": true,
+      "cpu": 44.5,
+      "process_cpu": 23.5,
+      "gpu_busy": 29.0,
+      "peak_mib": 427,
+      "incidents": [],
+      "first_pass": [],
+      "sample_count": 132,
+      "trace_sha256": "8b6ee0be19297f276cffecd842fa9e042163ee4db8a9d846f459767648dcdd8b",
+      "evidence": {
+        "decisions": 0,
+        "packages": [],
+        "verified_asset_count": 0
+      }
+    },
+    "bounded": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 2.88,
+          "cold_ms": 10490,
+          "wall_gap_ms": [
+            297.92,
+            761.01,
+            2279.44
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            281.49,
+            731.89,
+            2229.03
+          ],
+          "actor_ms": [
+            114.28,
+            264.63,
+            469.72
+          ],
+          "waste_ms": [
+            132.54,
+            335.27,
+            542.25
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "9edd47e5f0a24c469e5ee188b06a81a8",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 134.401
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 2.78,
+          "cold_ms": 9602,
+          "wall_gap_ms": [
+            307.56,
+            670.18,
+            1157.85
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            289.42,
+            641.76,
+            1141.76
+          ],
+          "actor_ms": [
+            112.76,
+            236.23,
+            392.99
+          ],
+          "waste_ms": [
+            133.23,
+            313.57,
+            642.1
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "e521d778916d4930b50a8ee46fbe167e",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 69.69
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 200,
+      "overlap_seconds": 60.089,
+      "aggregate_fps": 5.66,
+      "isolated_trackers": true,
+      "cpu": 36.9,
+      "process_cpu": 14.7,
+      "gpu_busy": 27.5,
+      "peak_mib": 429,
+      "incidents": [
+        {
+          "id": "5e93ef8f48214da7ae28e0c5579787fb",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "e3422b1657764ae9826c5307974680dd",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "5e93ef8f48214da7ae28e0c5579787fb",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "e3422b1657764ae9826c5307974680dd",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 384,
+      "trace_sha256": "45c96158f43f865de3ffbb74d02d6fa616c88fd239f92200ea3c75a6f613619f",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "5e93ef8f48214da7ae28e0c5579787fb",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "e3422b1657764ae9826c5307974680dd",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      }
+    },
+    "batched": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 3.08,
+          "cold_ms": 9664,
+          "wall_gap_ms": [
+            252.8,
+            847.75,
+            2343.55
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            233.34,
+            799.85,
+            2323.94
+          ],
+          "actor_ms": [
+            93.36,
+            307.98,
+            682.07
+          ],
+          "waste_ms": [
+            101.49,
+            319.29,
+            799.26
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "43491232933a49e7b149f0c0c1dc7cae",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 122.37
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 3.1,
+          "cold_ms": 9700,
+          "wall_gap_ms": [
+            243.81,
+            827.9,
+            1873.36
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            226.07,
+            774.12,
+            1825.92
+          ],
+          "actor_ms": [
+            89.28,
+            278.0,
+            449.45
+          ],
+          "waste_ms": [
+            96.56,
+            355.1,
+            708.52
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "846bbdb96a834cad92eee622accfaebf",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 63.561
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 53.861,
+      "aggregate_fps": 6.18,
+      "dispatches": {
+        "actor_2": 283,
+        "waste_2": 334,
+        "actor_1": 122,
+        "waste_1": 34
+      },
+      "isolated_trackers": true,
+      "cpu": 35.8,
+      "process_cpu": 11.9,
+      "gpu_busy": 24.7,
+      "peak_mib": 397,
+      "incidents": [
+        {
+          "id": "c247cb8cc48e4533aea5abf3eb76ed4f",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "658f9055dde244e1b01bd487f118b25f",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "c247cb8cc48e4533aea5abf3eb76ed4f",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "658f9055dde244e1b01bd487f118b25f",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 352,
+      "trace_sha256": "e5c32e8b4148a0f42535b88be1eb388b52a52c130b9cb38f2ba3c72958dcdbfe",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "c247cb8cc48e4533aea5abf3eb76ed4f",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "658f9055dde244e1b01bd487f118b25f",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      }
+    },
+    "paired1": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 2.96,
+          "cold_ms": 8175,
+          "wall_gap_ms": [
+            241.54,
+            681.25,
+            2893.64
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            225.04,
+            658.39,
+            2875.89
+          ],
+          "actor_ms": [
+            90.43,
+            274.92,
+            796.87
+          ],
+          "waste_ms": [
+            97.64,
+            306.5,
+            609.27
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "3d38f6c9b8a4488e9a9912ceb023dc71",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 111.49
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 2.91,
+          "cold_ms": 8213,
+          "wall_gap_ms": [
+            252.08,
+            771.01,
+            1600.56
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            235.29,
+            743.26,
+            1580.43
+          ],
+          "actor_ms": [
+            94.73,
+            282.45,
+            687.63
+          ],
+          "waste_ms": [
+            99.77,
+            336.77,
+            679.16
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "1519f3a6195549dd9ca0295c87cd993b",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 65.609
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 57.396,
+      "aggregate_fps": 5.87,
+      "dispatches": {
+        "actor_2": 275,
+        "waste_2": 331,
+        "actor_1": 142,
+        "waste_1": 44
+      },
+      "isolated_trackers": true,
+      "cpu": 35.2,
+      "process_cpu": 11.7,
+      "gpu_busy": 22.9,
+      "peak_mib": 397,
+      "incidents": [
+        {
+          "id": "8ee342c9c1514c13b57ddb7c08062387",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "f3b03260778c40798e4d9bc8b0b01628",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "8ee342c9c1514c13b57ddb7c08062387",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "f3b03260778c40798e4d9bc8b0b01628",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 314,
+      "trace_sha256": "901f7bf7dbb1028753d03670f0d88f6eff031b600631d4e2d7f89d18e8bd27fd",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "8ee342c9c1514c13b57ddb7c08062387",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "f3b03260778c40798e4d9bc8b0b01628",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      }
+    },
+    "paired2": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 8.27,
+          "cold_ms": 4656,
+          "wall_gap_ms": [
+            115.53,
+            174.45,
+            1152.43
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            103.53,
+            158.93,
+            1140.52
+          ],
+          "actor_ms": [
+            39.04,
+            67.93,
+            112.45
+          ],
+          "waste_ms": [
+            48.91,
+            73.04,
+            130.59
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "91d408a3bb384303b0f2b7396da2a6d8",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 46.886
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 8.03,
+          "cold_ms": 4671,
+          "wall_gap_ms": [
+            114.28,
+            168.11,
+            590.05
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            87.95,
+            144.26,
+            536.38
+          ],
+          "actor_ms": [
+            35.69,
+            60.01,
+            85.33
+          ],
+          "waste_ms": [
+            39.94,
+            68.15,
+            163.2
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "5ac4eb1ae42d46809bec351c72f134e7",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 25.475
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 20.803,
+      "aggregate_fps": 16.3,
+      "dispatches": {
+        "actor_2": 194,
+        "waste_2": 328,
+        "actor_1": 297,
+        "waste_1": 43
+      },
+      "isolated_trackers": true,
+      "cpu": 31.3,
+      "process_cpu": 12.1,
+      "gpu_busy": 30.6,
+      "peak_mib": 397,
+      "incidents": [
+        {
+          "id": "718d204664c3482285ab1ce130dc24ea",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "63fde906531140a286a2ed9756fbdaf2",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "718d204664c3482285ab1ce130dc24ea",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "63fde906531140a286a2ed9756fbdaf2",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 139,
+      "trace_sha256": "2c42bd79881af04f7ca6905b2aa96ff79c20b994ff7974c9e16a36ea9e5da145",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "718d204664c3482285ab1ce130dc24ea",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "63fde906531140a286a2ed9756fbdaf2",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      }
+    },
+    "solo": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 12.92,
+          "cold_ms": 4180,
+          "wall_gap_ms": [
+            70.97,
+            104.7,
+            1014.87
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            54.13,
+            75.38,
+            984.06
+          ],
+          "actor_ms": [
+            19.09,
+            28.71,
+            38.66
+          ],
+          "waste_ms": [
+            23.69,
+            33.37,
+            40.09
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "02c97bd726c14eea926633ab566ac58d",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 30.582
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 100,
+      "overlap_seconds": 26.402,
+      "aggregate_fps": 12.92,
+      "dispatches": {
+        "actor_1": 343,
+        "waste_1": 349
+      },
+      "isolated_trackers": true,
+      "cpu": 19.5,
+      "process_cpu": 9.6,
+      "gpu_busy": 28.7,
+      "peak_mib": 319,
+      "incidents": [
+        {
+          "id": "80bbaf0c325346a9a8a7fe77114bb2dc",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "80bbaf0c325346a9a8a7fe77114bb2dc",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 93,
+      "trace_sha256": "cd3f3adedc68ba35ce8af75c581b17d6bd23ea1b9ebad9e3dd304e667e6edc6c",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "80bbaf0c325346a9a8a7fe77114bb2dc",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 6
+      }
+    },
+    "wall1": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 96,
+          "overwritten": 0,
+          "overlap_fps": 0.98,
+          "cold_ms": 28428,
+          "wall_gap_ms": [
+            684.85,
+            2899.91,
+            4019.29
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            654.53,
+            2815.88,
+            3956.35
+          ],
+          "actor_ms": [
+            250.45,
+            1144.49,
+            2344.85
+          ],
+          "waste_ms": [
+            278.42,
+            1560.17,
+            2673.73
+          ],
+          "actor_links": 33,
+          "item_links": 48,
+          "alert_frames": 0,
+          "failures": 0,
+          "first_generation": "3901a48e50564759a155d32d2b3ed7bf",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 0,
+          "pass_wall_seconds": 125.774,
+          "frames_in_video": 342,
+          "unobserved_at_interruption": 246
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 96,
+          "overwritten": 0,
+          "overlap_fps": 0.96,
+          "cold_ms": 25322,
+          "wall_gap_ms": [
+            654.86,
+            2852.64,
+            5331.63
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            608.41,
+            2765.83,
+            5208.47
+          ],
+          "actor_ms": [
+            211.18,
+            1048.1,
+            2623.09
+          ],
+          "waste_ms": [
+            290.1,
+            1539.22,
+            2669.05
+          ],
+          "actor_links": 51,
+          "item_links": 95,
+          "alert_frames": 0,
+          "failures": 0,
+          "first_generation": "8261bff614724f1e87bf419ad7e2e7a6",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 0,
+          "pass_wall_seconds": 122.619,
+          "frames_in_video": 168,
+          "unobserved_at_interruption": 72
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 96.902,
+      "aggregate_fps": 1.94,
+      "dispatches": {
+        "actor_1": 86,
+        "waste_1": 48,
+        "waste_2": 73,
+        "actor_2": 53
+      },
+      "isolated_trackers": true,
+      "cpu": 44.5,
+      "process_cpu": 17.0,
+      "gpu_busy": 17.8,
+      "peak_mib": 397,
+      "incidents": [],
+      "first_pass": [],
+      "sample_count": 312,
+      "trace_sha256": "f73853e0fedc118603fcd444ab3152ba2510c335776dc76852d9c656e9a54713",
+      "evidence": {
+        "decisions": 0,
+        "packages": [],
+        "verified_asset_count": 0
+      },
+      "incomplete": true,
+      "browser": {
+        "previews": 4,
+        "active": 2,
+        "third_refused": true,
+        "published": [],
+        "tile_pixel_checks": [],
+        "playback": null
+      }
+    },
+    "wall2": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 11.26,
+          "cold_ms": 4391,
+          "wall_gap_ms": [
+            87.95,
+            143.44,
+            1157.64
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            77.77,
+            130.99,
+            1148.49
+          ],
+          "actor_ms": [
+            31.98,
+            57.22,
+            90.79
+          ],
+          "waste_ms": [
+            37.75,
+            66.09,
+            88.41
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "fab62247bfa14f7187b42d4ef17d478c",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 37.416
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 9.0,
+          "cold_ms": 4371,
+          "wall_gap_ms": [
+            103.41,
+            164.0,
+            597.48
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            76.77,
+            130.94,
+            569.94
+          ],
+          "actor_ms": [
+            30.28,
+            74.14,
+            93.73
+          ],
+          "waste_ms": [
+            34.53,
+            47.72,
+            68.21
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "9e7be994b554453c8d31116dd4f4679e",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 22.935
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 18.564,
+      "aggregate_fps": 20.26,
+      "dispatches": {
+        "actor_2": 158,
+        "waste_2": 292,
+        "actor_1": 340,
+        "waste_1": 86
+      },
+      "isolated_trackers": true,
+      "cpu": 37.8,
+      "process_cpu": 14.3,
+      "gpu_busy": 36.6,
+      "peak_mib": 397,
+      "incidents": [
+        {
+          "id": "709d6d4b2aa245fd8831a20d6c176ee7",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "656b85ad60f0451facd125e1f10b3f95",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "709d6d4b2aa245fd8831a20d6c176ee7",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "656b85ad60f0451facd125e1f10b3f95",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 139,
+      "trace_sha256": "7438a1f2c363c1b712b29cb0aab3204b8834deedc367f924d964b678be8ea2de",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "709d6d4b2aa245fd8831a20d6c176ee7",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "656b85ad60f0451facd125e1f10b3f95",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      },
+      "browser": {
+        "previews": 4,
+        "active": 2,
+        "third_refused": true,
+        "published": [
+          [
+            "656b85ad60f0451facd125e1f10b3f95",
+            "cam_demo_garbage_throwing_01",
+            "available",
+            "ai_detected",
+            "demo"
+          ],
+          [
+            "709d6d4b2aa245fd8831a20d6c176ee7",
+            "cam_demo_garbage_throwing_02",
+            "available",
+            "ai_detected",
+            "demo"
+          ]
+        ],
+        "tile_pixel_checks": [],
+        "playback": {
+          "plays": [
+            {
+              "source": "cam_demo_garbage_throwing_01",
+              "category": "garbage",
+              "duration": 9.234,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 57
+            },
+            {
+              "source": "cam_demo_garbage_throwing_02",
+              "category": "garbage",
+              "duration": 8.001,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 49
+            }
+          ],
+          "expected": [
+            "656b85ad60f0451facd125e1f10b3f95",
+            "709d6d4b2aa245fd8831a20d6c176ee7"
+          ],
+          "assets": 12
+        }
+      }
+    },
+    "wall3": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 10.8,
+          "cold_ms": 3594,
+          "wall_gap_ms": [
+            87.82,
+            127.64,
+            2364.53
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            79.25,
+            114.82,
+            2355.71
+          ],
+          "actor_ms": [
+            32.23,
+            51.94,
+            74.5
+          ],
+          "waste_ms": [
+            37.97,
+            59.4,
+            83.06
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "f4d0ea2ef8954778a44f283e574379b8",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 37.489
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 8.31,
+          "cold_ms": 2751,
+          "wall_gap_ms": [
+            107.3,
+            176.68,
+            1396.58
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            75.33,
+            131.2,
+            1360.62
+          ],
+          "actor_ms": [
+            31.62,
+            71.22,
+            104.07
+          ],
+          "waste_ms": [
+            34.9,
+            49.78,
+            77.28
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "51a39e547cd94f7e8ca0d3112879b129",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 22.851
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 20.1,
+      "aggregate_fps": 19.11,
+      "dispatches": {
+        "actor_1": 363,
+        "waste_2": 273,
+        "waste_1": 117,
+        "actor_2": 143
+      },
+      "isolated_trackers": true,
+      "cpu": 31.7,
+      "process_cpu": 14.3,
+      "gpu_busy": 30.8,
+      "peak_mib": 397,
+      "incidents": [
+        {
+          "id": "4380caf869fd4ee8a65794303b60e2fe",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "f7ec019ed6594c9d896903d79f4b61db",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "4380caf869fd4ee8a65794303b60e2fe",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "f7ec019ed6594c9d896903d79f4b61db",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 139,
+      "trace_sha256": "f2a716dd3575950a82f2c1d9d7d863dda7140bc2b7c3f62aed109b067598d116",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "4380caf869fd4ee8a65794303b60e2fe",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "f7ec019ed6594c9d896903d79f4b61db",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      },
+      "browser": {
+        "previews": 4,
+        "active": 2,
+        "third_refused": true,
+        "published": [
+          [
+            "f7ec019ed6594c9d896903d79f4b61db",
+            "cam_demo_garbage_throwing_01",
+            "available",
+            "ai_detected",
+            "demo"
+          ],
+          [
+            "4380caf869fd4ee8a65794303b60e2fe",
+            "cam_demo_garbage_throwing_02",
+            "available",
+            "ai_detected",
+            "demo"
+          ]
+        ],
+        "tile_pixel_checks": [],
+        "playback": {
+          "plays": [
+            {
+              "source": "cam_demo_garbage_throwing_01",
+              "category": "garbage",
+              "duration": 9.234,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 57
+            },
+            {
+              "source": "cam_demo_garbage_throwing_02",
+              "category": "garbage",
+              "duration": 8.001,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 49
+            }
+          ],
+          "expected": [
+            "f7ec019ed6594c9d896903d79f4b61db",
+            "4380caf869fd4ee8a65794303b60e2fe"
+          ],
+          "assets": 12
+        }
+      }
+    },
+    "wall4": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 10.42,
+          "cold_ms": 3906,
+          "wall_gap_ms": [
+            99.16,
+            142.91,
+            1127.14
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            87.56,
+            127.85,
+            1117.82
+          ],
+          "actor_ms": [
+            35.48,
+            56.85,
+            83.03
+          ],
+          "waste_ms": [
+            40.46,
+            64.24,
+            96.13
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "eab624e0f64b4cc990bb400d2b70e03c",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 38.987
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 8.74,
+          "cold_ms": 3887,
+          "wall_gap_ms": [
+            108.62,
+            167.43,
+            518.37
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            76.5,
+            121.88,
+            460.1
+          ],
+          "actor_ms": [
+            31.08,
+            67.3,
+            82.29
+          ],
+          "waste_ms": [
+            34.82,
+            52.91,
+            72.75
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "c369d1849f444d5ab32f60b1b16843f0",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 22.985
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 19.098,
+      "aggregate_fps": 19.16,
+      "dispatches": {
+        "actor_2": 144,
+        "waste_2": 296,
+        "actor_1": 365,
+        "waste_1": 75
+      },
+      "isolated_trackers": true,
+      "cpu": 35.0,
+      "process_cpu": 14.6,
+      "gpu_busy": 31.1,
+      "peak_mib": 403,
+      "incidents": [
+        {
+          "id": "ea6554e6f1654f95a25130e3ffff1292",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "860bcaf30c284567a37d42fbef875333",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "ea6554e6f1654f95a25130e3ffff1292",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "860bcaf30c284567a37d42fbef875333",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 143,
+      "trace_sha256": "83f7e8bdc842a60db2b512903d6d3f642e8f12ebef9e9795f041228e05c70dbe",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "ea6554e6f1654f95a25130e3ffff1292",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "860bcaf30c284567a37d42fbef875333",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      },
+      "browser": {
+        "previews": 4,
+        "active": 2,
+        "third_refused": true,
+        "published": [
+          [
+            "860bcaf30c284567a37d42fbef875333",
+            "cam_demo_garbage_throwing_01",
+            "available",
+            "ai_detected",
+            "demo"
+          ],
+          [
+            "ea6554e6f1654f95a25130e3ffff1292",
+            "cam_demo_garbage_throwing_02",
+            "available",
+            "ai_detected",
+            "demo"
+          ]
+        ],
+        "tile_pixel_checks": [
+          "cam_demo_garbage_throwing_02",
+          "cam_demo_garbage_throwing_01"
+        ],
+        "playback": {
+          "plays": [
+            {
+              "source": "cam_demo_garbage_throwing_01",
+              "category": "garbage",
+              "duration": 9.234,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 57
+            },
+            {
+              "source": "cam_demo_garbage_throwing_02",
+              "category": "garbage",
+              "duration": 8.001,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 49
+            }
+          ],
+          "expected": [
+            "860bcaf30c284567a37d42fbef875333",
+            "ea6554e6f1654f95a25130e3ffff1292"
+          ],
+          "assets": 12
+        }
+      }
+    },
+    "wall5": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 10.84,
+          "cold_ms": 3982,
+          "wall_gap_ms": [
+            85.78,
+            134.98,
+            846.64
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            76.3,
+            120.67,
+            836.88
+          ],
+          "actor_ms": [
+            31.19,
+            58.13,
+            95.41
+          ],
+          "waste_ms": [
+            36.19,
+            57.32,
+            78.29
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "71a0786b2db547d7bc81d215e2313441",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 36.156
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 8.74,
+          "cold_ms": 3960,
+          "wall_gap_ms": [
+            104.87,
+            172.59,
+            523.38
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            72.38,
+            125.24,
+            467.93
+          ],
+          "actor_ms": [
+            27.86,
+            72.18,
+            98.81
+          ],
+          "waste_ms": [
+            33.42,
+            48.09,
+            70.06
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "7fcb0cfc083448cd84a2eadfb75fb277",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 23.065
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 19.105,
+      "aggregate_fps": 19.58,
+      "dispatches": {
+        "actor_2": 146,
+        "waste_2": 281,
+        "actor_1": 357,
+        "waste_1": 101
+      },
+      "isolated_trackers": true,
+      "cpu": 32.0,
+      "process_cpu": 14.8,
+      "gpu_busy": 29.8,
+      "peak_mib": 397,
+      "incidents": [
+        {
+          "id": "b5716d8d59774a7e9bb3d276f20aaeff",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "7dde0737f39f4af081dbe58a21273bf9",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "b5716d8d59774a7e9bb3d276f20aaeff",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "7dde0737f39f4af081dbe58a21273bf9",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 135,
+      "trace_sha256": "d9a3fd91b443c678fa90b537f128acb2a65d85a8a6c4a94454f05524bdba8285",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "b5716d8d59774a7e9bb3d276f20aaeff",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "7dde0737f39f4af081dbe58a21273bf9",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      },
+      "browser": {
+        "previews": 4,
+        "active": 2,
+        "third_refused": true,
+        "published": [
+          [
+            "7dde0737f39f4af081dbe58a21273bf9",
+            "cam_demo_garbage_throwing_01",
+            "available",
+            "ai_detected",
+            "demo"
+          ],
+          [
+            "b5716d8d59774a7e9bb3d276f20aaeff",
+            "cam_demo_garbage_throwing_02",
+            "available",
+            "ai_detected",
+            "demo"
+          ]
+        ],
+        "tile_pixel_checks": [
+          "cam_demo_garbage_throwing_02",
+          "cam_demo_garbage_throwing_01"
+        ],
+        "playback": {
+          "plays": [
+            {
+              "source": "cam_demo_garbage_throwing_01",
+              "category": "garbage",
+              "duration": 9.234,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 57
+            },
+            {
+              "source": "cam_demo_garbage_throwing_02",
+              "category": "garbage",
+              "duration": 8.001,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 49
+            }
+          ],
+          "expected": [
+            "7dde0737f39f4af081dbe58a21273bf9",
+            "b5716d8d59774a7e9bb3d276f20aaeff"
+          ],
+          "assets": 12
+        }
+      }
+    },
+    "wall6": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 10.92,
+          "cold_ms": 4071,
+          "wall_gap_ms": [
+            87.17,
+            129.86,
+            896.1
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            78.36,
+            120.42,
+            886.8
+          ],
+          "actor_ms": [
+            31.0,
+            51.85,
+            102.86
+          ],
+          "waste_ms": [
+            37.54,
+            58.25,
+            84.96
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "f7c0dbf617c14be7a51cccf6281baba5",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 36.371
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 8.9,
+          "cold_ms": 4052,
+          "wall_gap_ms": [
+            107.22,
+            163.27,
+            456.63
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            72.42,
+            113.24,
+            411.65
+          ],
+          "actor_ms": [
+            27.99,
+            66.87,
+            76.85
+          ],
+          "waste_ms": [
+            33.66,
+            47.0,
+            58.08
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "db706022b6624e6b99c64c99340ba990",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 22.826
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 18.774,
+      "aggregate_fps": 19.82,
+      "dispatches": {
+        "actor_2": 151,
+        "waste_2": 281,
+        "actor_1": 344,
+        "waste_1": 98
+      },
+      "isolated_trackers": true,
+      "cpu": 30.6,
+      "process_cpu": 14.5,
+      "gpu_busy": 28.9,
+      "peak_mib": 397,
+      "incidents": [
+        {
+          "id": "0edace70bdad499b96d9742f26d12ccb",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "d7cf27ac35b340eb959ad07ff8f44c5c",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "0edace70bdad499b96d9742f26d12ccb",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "d7cf27ac35b340eb959ad07ff8f44c5c",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 136,
+      "trace_sha256": "62aef5f49f083835636a67ec810ae09168d0a2627e03c443567df8bcdb873931",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "0edace70bdad499b96d9742f26d12ccb",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "d7cf27ac35b340eb959ad07ff8f44c5c",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      },
+      "browser": {
+        "previews": 4,
+        "active": 2,
+        "third_refused": true,
+        "published": [
+          [
+            "d7cf27ac35b340eb959ad07ff8f44c5c",
+            "cam_demo_garbage_throwing_01",
+            "available",
+            "ai_detected",
+            "demo"
+          ],
+          [
+            "0edace70bdad499b96d9742f26d12ccb",
+            "cam_demo_garbage_throwing_02",
+            "available",
+            "ai_detected",
+            "demo"
+          ]
+        ],
+        "tile_pixel_checks": [
+          "cam_demo_garbage_throwing_02",
+          "cam_demo_garbage_throwing_01"
+        ],
+        "playback": {
+          "plays": [
+            {
+              "source": "cam_demo_garbage_throwing_01",
+              "category": "garbage",
+              "duration": 9.234,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 57
+            },
+            {
+              "source": "cam_demo_garbage_throwing_02",
+              "category": "garbage",
+              "duration": 8.001,
+              "width": 1920,
+              "height": 1080,
+              "decoded": 49
+            }
+          ],
+          "expected": [
+            "d7cf27ac35b340eb959ad07ff8f44c5c",
+            "0edace70bdad499b96d9742f26d12ccb"
+          ],
+          "assets": 12
+        }
+      }
+    },
+    "ref1": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 331,
+          "decoded": 342,
+          "skipped": 11,
+          "overwritten": 11,
+          "overlap_fps": 13.77,
+          "cold_ms": 2618,
+          "wall_gap_ms": [
+            68.64,
+            91.93,
+            796.98
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            400.0
+          ],
+          "latency_ms": [
+            47.46,
+            63.39,
+            779.47
+          ],
+          "actor_ms": [
+            18.3,
+            27.58,
+            41.0
+          ],
+          "waste_ms": [
+            20.62,
+            26.3,
+            51.32
+          ],
+          "actor_links": 268,
+          "item_links": 283,
+          "alert_frames": 34,
+          "failures": 0,
+          "first_generation": "b30bbb08818c487aa3be68f73d82241e",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 26.59
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 100,
+      "overlap_seconds": 23.972,
+      "aggregate_fps": 13.77,
+      "isolated_trackers": true,
+      "cpu": 23.3,
+      "process_cpu": 9.2,
+      "gpu_busy": 28.1,
+      "peak_mib": 319,
+      "incidents": [
+        {
+          "id": "983ddaffe434452980da90d0fecdb9ca",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "983ddaffe434452980da90d0fecdb9ca",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 81,
+      "trace_sha256": "b85fb1ec92552c5c90f7d1cb6818f226b8f8b2e9869fd3c416e691ce8fc20e88",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "983ddaffe434452980da90d0fecdb9ca",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 56
+          }
+        ],
+        "verified_asset_count": 6
+      }
+    },
+    "ref2": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 329,
+          "decoded": 342,
+          "skipped": 13,
+          "overwritten": 13,
+          "overlap_fps": 15.45,
+          "cold_ms": 3752,
+          "wall_gap_ms": [
+            63.36,
+            96.73,
+            835.41
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            400.0
+          ],
+          "latency_ms": [
+            48.95,
+            79.7,
+            827.6
+          ],
+          "actor_ms": [
+            18.32,
+            36.28,
+            58.31
+          ],
+          "waste_ms": [
+            20.45,
+            38.43,
+            59.01
+          ],
+          "actor_links": 266,
+          "item_links": 281,
+          "alert_frames": 33,
+          "failures": 0,
+          "first_generation": "d16fa55c54e243b899a26f22231146fa",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 25.754
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 166,
+          "decoded": 168,
+          "skipped": 2,
+          "overwritten": 2,
+          "overlap_fps": 8.98,
+          "cold_ms": 2942,
+          "wall_gap_ms": [
+            109.72,
+            145.75,
+            394.29
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            250.0
+          ],
+          "latency_ms": [
+            58.11,
+            99.02,
+            350.19
+          ],
+          "actor_ms": [
+            23.8,
+            38.89,
+            68.65
+          ],
+          "waste_ms": [
+            25.3,
+            40.47,
+            58.86
+          ],
+          "actor_links": 121,
+          "item_links": 165,
+          "alert_frames": 35,
+          "failures": 0,
+          "first_generation": "253f4f764bf948378ba878b605163288",
+          "index_sequence_complete": false,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 21.32
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 198,
+      "overlap_seconds": 18.378,
+      "aggregate_fps": 24.43,
+      "isolated_trackers": true,
+      "cpu": 30.0,
+      "process_cpu": 14.8,
+      "gpu_busy": 34.9,
+      "peak_mib": 427,
+      "incidents": [
+        {
+          "id": "fed8bfc512b7434c91a6186e20dda281",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "fe51a0ab2fcd476fbfe91fdaa25ef35b",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "fed8bfc512b7434c91a6186e20dda281",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "fe51a0ab2fcd476fbfe91fdaa25ef35b",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 114
+        }
+      ],
+      "sample_count": 78,
+      "trace_sha256": "5f939218d77c0515ec59a6a0cb227f7dc0f81a49dfccc4d843e1e4a1921b2c31",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "fed8bfc512b7434c91a6186e20dda281",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "fe51a0ab2fcd476fbfe91fdaa25ef35b",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 56
+          }
+        ],
+        "verified_asset_count": 12
+      }
+    },
+    "ac1": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 14.09,
+          "cold_ms": 2610,
+          "wall_gap_ms": [
+            67.22,
+            87.88,
+            904.7
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            44.34,
+            59.61,
+            879.54
+          ],
+          "actor_ms": [
+            15.09,
+            24.11,
+            48.06
+          ],
+          "waste_ms": [
+            20.32,
+            25.41,
+            50.05
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "68d6dada8a4047a1a09c88b4dd5a033b",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 26.809
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 100,
+      "overlap_seconds": 24.198,
+      "aggregate_fps": 14.09,
+      "dispatches": {
+        "actor_1": 344,
+        "waste_1": 350
+      },
+      "isolated_trackers": true,
+      "cpu": 20.3,
+      "process_cpu": 8.4,
+      "gpu_busy": 28.7,
+      "peak_mib": 319,
+      "incidents": [
+        {
+          "id": "b6ec7fc9361b4fafbf8e6d62429b1c0b",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "b6ec7fc9361b4fafbf8e6d62429b1c0b",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 80,
+      "trace_sha256": "5cff9628f98fd5189a567ee5c0c08510be71251fc0e6be70db1463dcd84d59f8",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "b6ec7fc9361b4fafbf8e6d62429b1c0b",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 6
+      }
+    },
+    "ac2": {
+      "cameras": {
+        "cam_demo_garbage_throwing_01": {
+          "calls": 342,
+          "decoded": 342,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 11.8,
+          "cold_ms": 3372,
+          "wall_gap_ms": [
+            78.49,
+            115.34,
+            741.45
+          ],
+          "media_gap_ms": [
+            33.33,
+            33.33,
+            33.33
+          ],
+          "latency_ms": [
+            68.42,
+            105.36,
+            731.69
+          ],
+          "actor_ms": [
+            28.18,
+            48.75,
+            57.68
+          ],
+          "waste_ms": [
+            33.68,
+            50.94,
+            69.85
+          ],
+          "actor_links": 279,
+          "item_links": 294,
+          "alert_frames": 45,
+          "failures": 0,
+          "first_generation": "841971af7b984b1a91f2cc0900f1406a",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 33.088
+        },
+        "cam_demo_garbage_throwing_02": {
+          "calls": 168,
+          "decoded": 168,
+          "skipped": 0,
+          "overwritten": 0,
+          "overlap_fps": 9.08,
+          "cold_ms": 3388,
+          "wall_gap_ms": [
+            107.14,
+            157.26,
+            431.97
+          ],
+          "media_gap_ms": [
+            83.33,
+            83.33,
+            83.33
+          ],
+          "latency_ms": [
+            67.66,
+            110.25,
+            380.53
+          ],
+          "actor_ms": [
+            26.33,
+            59.92,
+            65.01
+          ],
+          "waste_ms": [
+            29.93,
+            44.47,
+            60.01
+          ],
+          "actor_links": 123,
+          "item_links": 167,
+          "alert_frames": 37,
+          "failures": 0,
+          "first_generation": "18291423f5bf4b1796057381c542e2fa",
+          "index_sequence_complete": true,
+          "actor_tracker_instances": 1,
+          "waste_tracker_instances": 1,
+          "missing_waste_context_at_completion": 0,
+          "event_count": 1,
+          "pass_wall_seconds": 21.776
+        }
+      },
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.177",
+      "threads": [
+        1,
+        1
+      ],
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch_peak_reserved_mib": 168,
+      "overlap_seconds": 18.389,
+      "aggregate_fps": 20.88,
+      "dispatches": {
+        "actor_2": 143,
+        "waste_2": 261,
+        "actor_1": 329,
+        "waste_1": 106
+      },
+      "isolated_trackers": true,
+      "cpu": 21.6,
+      "process_cpu": 10.8,
+      "gpu_busy": 32.9,
+      "peak_mib": 397,
+      "incidents": [
+        {
+          "id": "e15463898574431097159225945c8344",
+          "source": "cam_demo_garbage_throwing_02",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.5,
+          "confirmed": 8.0
+        },
+        {
+          "id": "f416655fd13e47ec933657e003b72e63",
+          "source": "cam_demo_garbage_throwing_01",
+          "category": "garbage",
+          "state": "available",
+          "error": null,
+          "review": "unknown",
+          "start": 5.6,
+          "confirmed": 9.9
+        }
+      ],
+      "first_pass": [
+        {
+          "camera_id": "cam_demo_garbage_throwing_02",
+          "id": "e15463898574431097159225945c8344",
+          "time": 8.0,
+          "action": "placement",
+          "observations": 25
+        },
+        {
+          "camera_id": "cam_demo_garbage_throwing_01",
+          "id": "f416655fd13e47ec933657e003b72e63",
+          "time": 9.9,
+          "action": "throw",
+          "observations": 115
+        }
+      ],
+      "sample_count": 96,
+      "trace_sha256": "cb78c5b9217c6f8e46b478bde2c7457072c96e32064d3ba4639fefd795e615e5",
+      "evidence": {
+        "decisions": 0,
+        "packages": [
+          {
+            "id": "e15463898574431097159225945c8344",
+            "source": "cam_demo_garbage_throwing_02",
+            "scope": "demo",
+            "session": "95597947e2334daad539db875989b200",
+            "state": "available",
+            "action": "placement",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 49
+          },
+          {
+            "id": "f416655fd13e47ec933657e003b72e63",
+            "source": "cam_demo_garbage_throwing_01",
+            "scope": "demo",
+            "session": "f9f29a9f03db8dff887ffa3e41571e70",
+            "state": "available",
+            "action": "throw",
+            "publication": "ai_demo",
+            "roles": [
+              "after",
+              "annotated",
+              "before",
+              "clip",
+              "onset",
+              "original"
+            ],
+            "distinct_images": true,
+            "clip_samples": 57
+          }
+        ],
+        "verified_asset_count": 12
+      }
+    }
+  }
+}

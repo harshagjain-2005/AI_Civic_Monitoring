@@ -52,11 +52,11 @@ def run(device, half, objects):
     if gpu:
         assert torch.cuda.is_available()
         torch.cuda.reset_peak_memory_stats()
-    cam = cv2.VideoCapture("baseline_evaluation/clips/jogja_margo_baseline.mp4")
+    cam = cv2.VideoCapture("evaluation/baseline/clips/jogja_margo_baseline.mp4")
     frames = [cam.read()[1] for _ in range(35)]
     cam.release()
     assert all(f is not None for f in frames)
-    models = {"waste":YOLO("runs/detect/train/weights/best.pt"), "actors":YOLO("yolov8n.pt"),
+    models = {"waste":YOLO("models/detectors/best.pt"), "actors":YOLO("models/detectors/yolov8n.pt"),
               "pose":YOLO(str(checkpoint("pose"))), "taco":YOLO(str(checkpoint("taco")))}
     summary = dict(device=torch.cuda.get_device_name() if gpu else device, torch=torch.__version__, half=half)
     detector = WasteDetector(cfg)

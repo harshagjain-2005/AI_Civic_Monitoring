@@ -1,0 +1,212 @@
+{
+  "timestamp": "2026-12-26T17:34:08.712362+05:30",
+  "selected": "hybrid",
+  "validation": {
+    "baseline": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "duplicates": 0,
+      "clips": 8,
+      "frames": 3122,
+      "positives": 5,
+      "playable": 0,
+      "negative_alerts": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "negative_seconds": 120.5,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": null,
+      "evidence_rate": null,
+      "onset_to_review_p50_p95_s": null,
+      "frame_p50_p95_ms": null,
+      "fps": 8.11,
+      "peak_rss_mb": 1605.9,
+      "gpu_sample_peak_mib": 486
+    },
+    "tracking": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "duplicates": 0,
+      "clips": 8,
+      "frames": 3122,
+      "positives": 5,
+      "playable": 0,
+      "negative_alerts": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "negative_seconds": 120.5,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": null,
+      "evidence_rate": null,
+      "onset_to_review_p50_p95_s": null,
+      "frame_p50_p95_ms": [
+        66.857,
+        176.884
+      ],
+      "fps": 10.54,
+      "peak_rss_mb": 1610.4,
+      "gpu_sample_peak_mib": 469
+    },
+    "taco": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "duplicates": 0,
+      "clips": 8,
+      "frames": 3122,
+      "positives": 5,
+      "playable": 0,
+      "negative_alerts": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "negative_seconds": 120.5,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": null,
+      "evidence_rate": null,
+      "onset_to_review_p50_p95_s": null,
+      "frame_p50_p95_ms": [
+        74.666,
+        128.419
+      ],
+      "fps": 11.25,
+      "peak_rss_mb": 1746.7,
+      "gpu_sample_peak_mib": 638
+    },
+    "hybrid": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 4,
+      "duplicates": 0,
+      "clips": 8,
+      "frames": 3122,
+      "positives": 5,
+      "playable": 1,
+      "negative_alerts": 0,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.3333333333333333,
+      "negative_seconds": 120.5,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": 0.0,
+      "evidence_rate": 1.0,
+      "onset_to_review_p50_p95_s": [
+        9.52,
+        9.52
+      ],
+      "frame_p50_p95_ms": [
+        120.61,
+        196.822
+      ],
+      "fps": 7.12,
+      "peak_rss_mb": 1568.8,
+      "gpu_sample_peak_mib": 467
+    }
+  },
+  "holdout_ids": [
+    5,
+    18,
+    180,
+    253,
+    256
+  ],
+  "criterion": "highest validation F1 then fewer FP, experimental use only",
+  "code": {
+    "garbage_monitoring/config.py": "73d4debd8d37a03a8b960f6518129e893d9436e5c952058a38eadc5d12a2f75e",
+    "garbage_monitoring/deposits.py": "678d39460335ecdb2fc629a02fef2fd02aa679ad4b761d9e79d5ae46fb315f35",
+    "garbage_monitoring/pipeline.py": "adb59ce212045781dc1ab959a570a3f3d2ab37e1e442183d3e9f2a123fbe54ab",
+    "garbage_monitoring/repository.py": "516d203104d9d3d78db35c794391f6bb13af25cb3ea45537788b1717631e6d19",
+    "garbage_monitoring/temporal.py": "bf2aeff6e43bfe2de4ca2c5caa7c32615a339cee1c07428a610b89917290f4fd",
+    "garbage_monitoring/vision.py": "0586dcb7c1dc13943fe87f1eb6287862119554a39e89afee17ae408de7fb8c41",
+    "garbage_monitoring/web.py": "401b79cfa6f0fb599e5df1a88d1f41862cbf9c0c2e36a8a1f2d5b2d44d4cce9f",
+    "garbage_monitoring/weights.py": "c6ca1d5a349f90a27cd2234175bb1ed7606da1dc353a312e0862293950563ab8",
+    "garbage_monitoring/__init__.py": "7215496b386976679f519c5939909b2c4a46c2caeb2d7079a8b6b7f36df5b925",
+    "config/garbage_monitoring.yaml": "be72a572c88f1a6c01ca2fbf34d0a7cc39a45a8d24ff0c6504f0a95bd4038e4a",
+    "evaluation/garbage/iwdd.py": "61df6451078e8f443e78973b1a2aadcebbed5d85d85ee3fa26201644c8227440",
+    "evaluation/garbage/replay.py": "231d8262c5614678ba29fb466fd72bbe8531d17337e5b74fac0d0a42dba55013",
+    "dashboard_pro.py": "e7a9eff311d62bd6ff586b4cba5932a53b79e091bf9ecb887b5681877054ae53",
+    "camera_manager.py": "d93f6017da1083a3653e6b8e6dec75cd84c95e50118e21b4c7d4602608aa15c9"
+  },
+  "holdout": {
+    "original": {
+      "negative_alerts": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "duplicates": 0,
+      "clips": 5,
+      "frames": 1373,
+      "positives": 3,
+      "playable": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "negative_seconds": 47.915,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": null,
+      "evidence_rate": null,
+      "onset_to_review_p50_p95_s": null,
+      "frame_p50_p95_ms": [
+        52.283,
+        94.613
+      ],
+      "fps": 14.35,
+      "peak_rss_mb": 1583.3,
+      "gpu_sample_peak_mib": 313
+    },
+    "hybrid": {
+      "negative_alerts": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "duplicates": 0,
+      "clips": 5,
+      "frames": 1373,
+      "positives": 3,
+      "playable": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "negative_seconds": 47.915,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": null,
+      "evidence_rate": null,
+      "onset_to_review_p50_p95_s": null,
+      "frame_p50_p95_ms": [
+        55.773,
+        74.567
+      ],
+      "fps": 14.42,
+      "peak_rss_mb": 1604.3,
+      "gpu_sample_peak_mib": 335
+    }
+  },
+  "skill_sha256": "3d76b8b2074d9ca1ac1cbba92dafe05d636a3210c5aec421b039c8a5dc0051c3",
+  "benchmark": "MIVIA public subset, weak one-to-one onset +/-2s. See TRIAL.md",
+  "wall_demo": {
+    "seconds": 79.43717359999937,
+    "reviews": [
+      [
+        "pending",
+        "suspected_deposit",
+        10.72,
+        18.56,
+        114
+      ]
+    ],
+    "snapshot_checks": 198,
+    "frames": 583,
+    "drops": 127,
+    "stale": 1,
+    "timestamp": 28.400000000000002
+  },
+  "browser_checks": {
+    "demo_frames_loaded": 88,
+    "vid0271_frames_loaded": 86,
+    "seek_and_overlay": "pass"
+  }
+}

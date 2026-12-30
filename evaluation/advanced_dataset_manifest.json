@@ -1,0 +1,657 @@
+{
+  "version": 1,
+  "training": {
+    "boxes": {
+      "source": "https://universe.roboflow.com/akash-my5s0/litter-vw3ru-h7yrt",
+      "version": "litter v1, local export dated May 6 2026",
+      "license": "CC BY 4.0 per README.dataset.txt",
+      "classes": [
+        "can",
+        "lifesaver",
+        "mask",
+        "plasticbottle",
+        "plasticbottlecap",
+        "plasticcover",
+        "thermocoal",
+        "wood"
+      ],
+      "annotation": "YOLO normalized center width height",
+      "original": 1282,
+      "group_holdout": [
+        "Monitoring",
+        "Screenshot",
+        "b",
+        "prepared"
+      ],
+      "counts": {
+        "val": 192,
+        "train": 936
+      },
+      "labels": {
+        "val": {
+          "mask": 24,
+          "plasticcover": 47,
+          "wood": 17,
+          "plasticbottle": 204,
+          "thermocoal": 11,
+          "plasticbottlecap": 16,
+          "can": 92
+        },
+        "train": {
+          "plasticcover": 295,
+          "mask": 92,
+          "wood": 79,
+          "plasticbottlecap": 254,
+          "lifesaver": 28,
+          "plasticbottle": 333,
+          "thermocoal": 249,
+          "can": 186
+        }
+      },
+      "small_at_640": {
+        "val": 6,
+        "train": 27
+      },
+      "screen": {
+        "clipped_rounding": 95,
+        "empty": 3,
+        "polygons_to_boxes": 389,
+        "possible_near": 28,
+        "cross_vendor_split": 13
+      },
+      "limitations": "Filename families proxy for source. Test images audited only for de-duplication. Static labels cannot establish a disposal.",
+      "file": "outputs/advanced/boxes/manifest.json",
+      "sha256": "c831f83b5736d4f5e737c67afbfd0176a590a3c143a82b0ba9c7586d16d89dae",
+      "stats": {
+        "train": {
+          "groups": 9,
+          "samples": 936,
+          "boxes": 1516,
+          "empty": 1,
+          "original_splits": {
+            "train": 736,
+            "valid": 200
+          }
+        },
+        "val": {
+          "groups": 4,
+          "samples": 192,
+          "boxes": 411,
+          "empty": 0,
+          "original_splits": {
+            "train": 148,
+            "valid": 44
+          }
+        }
+      }
+    },
+    "temporal": {
+      "source": "https://github.com/MiviaLab/IllegalWasteDumping",
+      "license": "research use only, verify permission before transferring derived data",
+      "annotation": "binary video label and first onset in seconds",
+      "classes": [
+        "normal",
+        "dynamic dumping",
+        "static dumping"
+      ],
+      "manifest": "e3d7483dc4c6f0a48106f6b943b32012043ba27d8fd59839f94e4f377fbe2d9b",
+      "projection": "d2a542afdd29054b9c9f2e4fa068982a7e866b5d4d8f80ee4dd073032f457887",
+      "encoder": "a90a0ba35ca1242d15b77511ff28bfb29cc596988b5ea36081042f8e2f54212b",
+      "version": "mc3-224-motion-crop112-v1",
+      "windows": 9998,
+      "counts": {
+        "train": 316,
+        "validation": 60
+      },
+      "limitations": "One timestamp, incomplete camera IDs. No test or quarantine examples.",
+      "file": "outputs/advanced/temporal/manifest.json",
+      "sha256": "2ac27cb97af208d0ac4a97d30a03912739bcc3952f52029283aef5968638b7b0",
+      "stats": {
+        "train": {
+          "groups": 129,
+          "samples": 316,
+          "day": {
+            "day": 287,
+            "night": 29
+          },
+          "labels": {
+            "normal": 163,
+            "static dumping": 75,
+            "dynamic dumping": 78
+          },
+          "windows": 8369,
+          "no_features": 1
+        },
+        "validation": {
+          "groups": 38,
+          "samples": 60,
+          "day": {
+            "day": 54,
+            "night": 6
+          },
+          "labels": {
+            "static dumping": 15,
+            "dynamic dumping": 15,
+            "normal": 30
+          },
+          "windows": 1629,
+          "no_features": 0
+        }
+      }
+    }
+  },
+  "test": {
+    "lock_sha256": "542862d0760c3ae99031153e40cccacdef86d66aeaa149045cfd6f1d9fd6fd11",
+    "created": "2026-12-29T04:17:03.190191+00:00",
+    "sources": {
+      "caviar": {
+        "url": "https://homepages.inf.ed.ac.uk/rbf/CAVIARDATA1/",
+        "license": "CC BY-SA, EC Funded CAVIAR project IST 2001 37540",
+        "annotations": "Derived occupancy episodes in seconds, XML lower centers at 25 Hz, two views of one mall"
+      },
+      "iwdd": {
+        "url": "https://github.com/MiviaLab/IllegalWasteDumping",
+        "license": "research use only, verify permission before transferring derived data",
+        "annotations": "Timing exceptions only. Publisher first onset in seconds, supplementary parked car/van boxes anchored by hand"
+      },
+      "street": {
+        "source": "Yogyakarta public city camera views, local 2026-12-29 samples",
+        "license": "Permission for redistribution unknown. Local evaluation only",
+        "annotations": "Visual ground-contact locations and hypothetical occupancy zones. Signal stop negative"
+      }
+    },
+    "protocol": "Maximum cardinality per source and category. IWDD release +/-2s. Entry confirmation within episode +/-0.2s and within 40px of closest annotated foot. Parking confirmation at least 4.5s from observed stop and within 45px of footprint. Same first zone ID. Extra matches are duplicate FPs. All other alerts FP except unscored categories. Dwell 1.2s/5s, exit grace 2s/3s. Open-set included.",
+    "limitations": "CAVIAR CC BY-SA, EC Funded CAVIAR project IST 2001 37540, XML visits. MIVIA first onset on five timing exclusions. Street cameras at three Yogyakarta junctions, local research only, no redistribution. Parked at first frame counts. Signal stops negative. Cross-task non-disposal clips visually screened at intervals, weak negatives only.",
+    "raw_pixels_included": false,
+    "zone_units": "Entry and parking rectangles in source pixels. Full monitored view on all clips. Footprints in pixels.",
+    "cases": [
+      {
+        "cid": "vid0019",
+        "family": "iwdd",
+        "group": 19,
+        "width": 1920,
+        "height": 1080,
+        "frames": 194,
+        "fps": 16.666666666666668,
+        "clock": "pts",
+        "sha256": "a237a81b4535adb5debf4984989cca864d7ba945acbd99877e22d81699b6bcec",
+        "label_hash": "5f42b622032531f0f30ff55acffec68818ea842176e4de6a43f0a8aed04a3609",
+        "max_drift": 0.020000000000003126,
+        "correlation": 0.35883891582489014,
+        "official": "train",
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "garbage": [
+            {
+              "start": 10,
+              "type": "static dumping"
+            }
+          ]
+        }
+      },
+      {
+        "cid": "vid0140",
+        "family": "iwdd",
+        "group": 140,
+        "width": 1920,
+        "height": 1080,
+        "frames": 538,
+        "fps": 29.99051395750253,
+        "clock": "pts",
+        "sha256": "63a19a914f0eabb7cc89fef34a3f838c71b0b9a3a3f5b477b60b273e03dea046",
+        "label_hash": "5f4b3c1c4c5bee266a80634cf1e8dc4620f99908b31f8ead43879015cf5dda49",
+        "parking": [
+          980,
+          570,
+          1650,
+          860
+        ],
+        "max_drift": 0.012256122293297013,
+        "correlation": 0.528678297996521,
+        "official": "train",
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "garbage": [
+            {
+              "start": 8,
+              "type": "dynamic dumping"
+            }
+          ],
+          "noparking": [
+            {
+              "start": 0,
+              "stop": 17.93898284902002,
+              "foot": [
+                1397,
+                710
+              ],
+              "kind": "car"
+            }
+          ]
+        }
+      },
+      {
+        "cid": "vid0315",
+        "family": "iwdd",
+        "group": 315,
+        "width": 1920,
+        "height": 1080,
+        "frames": 194,
+        "fps": 20.0,
+        "clock": "pts",
+        "sha256": "fa65b4941b02d9e3507cce31b0fc1e4ebd64e71f94c328635d49e14738b6b988",
+        "label_hash": "faf6b5eb97026c8c86953a4943ddccc446786a3db791865061991383424dad8c",
+        "max_drift": 0.016666666666667496,
+        "correlation": 0.38990840315818787,
+        "official": "train",
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "garbage": []
+        }
+      },
+      {
+        "cid": "vid0431",
+        "family": "iwdd",
+        "group": 431,
+        "width": 854,
+        "height": 480,
+        "frames": 1253,
+        "fps": 25.015472459022938,
+        "clock": "pts",
+        "sha256": "7a5edf67849bd0a56ce7e2d1f86a173083979fdbf2a619f5ec1e94dc740a86b6",
+        "label_hash": "ea3dfafccbabda1f4b73aabc0dccc6922726d3d56d4045e0db78fe339cff6da6",
+        "parking": [
+          100,
+          295,
+          595,
+          442
+        ],
+        "max_drift": 0.030975259377494013,
+        "correlation": 0.4482059180736542,
+        "official": "test",
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "garbage": [
+            {
+              "start": 5,
+              "type": "dynamic dumping"
+            }
+          ],
+          "noparking": [
+            {
+              "start": 0,
+              "stop": 50.0889752593775,
+              "foot": [
+                365,
+                378
+              ],
+              "kind": "van"
+            }
+          ]
+        }
+      },
+      {
+        "cid": "vid0433",
+        "family": "iwdd",
+        "group": 433,
+        "width": 1280,
+        "height": 720,
+        "frames": 444,
+        "fps": 29.99486060518628,
+        "clock": "pts",
+        "sha256": "6ae899c1c699d9befe1c3dbad3d2ad75c871e67498578794e5d9b41b511a7b99",
+        "label_hash": "eb16f174a9cef5b418c1f3204a600790c2a44c97a25aae401b5b4f0e10db32f0",
+        "max_drift": 0.012251290329368406,
+        "correlation": 0.7595961689949036,
+        "official": "test",
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "garbage": [
+            {
+              "start": 7,
+              "type": "dynamic dumping"
+            }
+          ]
+        }
+      },
+      {
+        "cid": "lis_ceecp1gt",
+        "family": "caviar",
+        "group": "lisbon_cor",
+        "width": 384,
+        "height": 288,
+        "frames": 383,
+        "fps": 25.0,
+        "clock": "index",
+        "sha256": "f8363a5492e57787647c0e9e525b749a864e3bcbaee48a7353060525428a1367",
+        "label_hash": "3525985d2ee60fdd91a584a1c6fd8b70f335c19c9bc26280d785b1c4e8ae123f",
+        "annotated": 383,
+        "entry": [
+          76,
+          122,
+          270,
+          264
+        ],
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "trespassing": [
+            {
+              "start": 0.0,
+              "stop": 6.84,
+              "local_id": "0"
+            },
+            {
+              "start": 0.0,
+              "stop": 6.72,
+              "local_id": "1"
+            },
+            {
+              "start": 2.12,
+              "stop": 5.88,
+              "local_id": "2"
+            },
+            {
+              "start": 6.68,
+              "stop": 12.08,
+              "local_id": "3"
+            }
+          ],
+          "garbage": []
+        }
+      },
+      {
+        "cid": "lis_folsr1gt",
+        "family": "caviar",
+        "group": "lisbon_front",
+        "width": 384,
+        "height": 288,
+        "frames": 390,
+        "fps": 25.0,
+        "clock": "index",
+        "sha256": "8bc287e61b9cb9b614bb4c2e812a2db3f9d85caeb9074fbed5d9447ee916af5d",
+        "label_hash": "55dd99703a33b7d0754ec9e1a105af564b8d7c9db31171a2bf92ad927da5d722",
+        "annotated": 390,
+        "entry": [
+          172,
+          145,
+          328,
+          205
+        ],
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "trespassing": [
+            {
+              "start": 6.92,
+              "stop": 13.08,
+              "local_id": "0"
+            }
+          ],
+          "garbage": []
+        }
+      },
+      {
+        "cid": "lis_cosow1gt",
+        "family": "caviar",
+        "group": "lisbon_cor",
+        "width": 384,
+        "height": 288,
+        "frames": 1377,
+        "fps": 25.0,
+        "clock": "index",
+        "sha256": "ffa3caf85910d40938755c6417c7ee123f746e2a101909132bb690c143099ff0",
+        "label_hash": "6f0b3e687a59f3a824f54f9d0deaf051205a0ec5bb6aece5b6b2048b933bc706",
+        "annotated": 1377,
+        "entry": [
+          76,
+          122,
+          270,
+          264
+        ],
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "trespassing": [
+            {
+              "start": 11.16,
+              "stop": 16.88,
+              "local_id": "0"
+            },
+            {
+              "start": 11.16,
+              "stop": 46.12,
+              "local_id": "2"
+            },
+            {
+              "start": 13.48,
+              "stop": 23.92,
+              "local_id": "3"
+            },
+            {
+              "start": 22.88,
+              "stop": 36.76,
+              "local_id": "4"
+            },
+            {
+              "start": 40.64,
+              "stop": 46.16,
+              "local_id": "1"
+            }
+          ],
+          "garbage": []
+        }
+      },
+      {
+        "cid": "lis_cols1gt",
+        "family": "caviar",
+        "group": "lisbon_cor",
+        "width": 384,
+        "height": 288,
+        "frames": 295,
+        "fps": 25.0,
+        "clock": "index",
+        "sha256": "283b4abe464feea871d06dee6fd7b2248dc6f967ce30cd89480d9603c00254a8",
+        "label_hash": "a602c75bd854c5075dd717da956956e5b5c8e57b725b414b0c85cb3c16b66765",
+        "annotated": 295,
+        "entry": [
+          76,
+          122,
+          270,
+          264
+        ],
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "trespassing": [
+            {
+              "start": 4.0,
+              "stop": 10.16,
+              "local_id": "5"
+            }
+          ],
+          "garbage": []
+        }
+      },
+      {
+        "cid": "lis_cols2gt",
+        "family": "caviar",
+        "group": "lisbon_cor",
+        "width": 384,
+        "height": 288,
+        "frames": 1119,
+        "fps": 25.0,
+        "clock": "index",
+        "sha256": "00834361773343472f81282fa86a5c4f9965cbab379dabbe3c639f0c7b2e5397",
+        "label_hash": "674c3ee0ce8b3c2b6774560c320f7321cf70912313cf5f08696c6303720e75d5",
+        "annotated": 1119,
+        "entry": [
+          76,
+          122,
+          270,
+          264
+        ],
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "trespassing": [
+            {
+              "start": 6.32,
+              "stop": 14.32,
+              "local_id": "0"
+            },
+            {
+              "start": 27.08,
+              "stop": 29.96,
+              "local_id": "4"
+            }
+          ],
+          "garbage": []
+        }
+      },
+      {
+        "cid": "lis_fosmne1gt",
+        "family": "caviar",
+        "group": "lisbon_front",
+        "width": 384,
+        "height": 288,
+        "frames": 1665,
+        "fps": 25.0,
+        "clock": "index",
+        "sha256": "d9b0b374b912b96cc62d680e95cd4801501774779b45d33e30d275b3d0020f72",
+        "label_hash": "5bdd26370b66955dbd63223f6faf528676e7c006a4e2254d390a9ff8b8147f28",
+        "annotated": 1665,
+        "entry": [
+          172,
+          145,
+          328,
+          205
+        ],
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "trespassing": [
+            {
+              "start": 19.72,
+              "stop": 22.52,
+              "local_id": "1"
+            },
+            {
+              "start": 34.04,
+              "stop": 35.36,
+              "local_id": "1"
+            }
+          ],
+          "garbage": []
+        }
+      },
+      {
+        "cid": "street_margo",
+        "family": "street",
+        "group": "margo",
+        "width": 1280,
+        "height": 720,
+        "frames": 2373,
+        "fps": 24.970536240424277,
+        "clock": "pts",
+        "sha256": "2c73f043840860fe1591e784192f4256adb0972c68d64cc9d5350bbf35a0594c",
+        "parking": [
+          170,
+          170,
+          380,
+          370
+        ],
+        "max_drift": 0.0007876106194686372,
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "garbage": [],
+          "noparking": [
+            {
+              "start": 0,
+              "stop": 95.03204719764013,
+              "foot": [
+                204,
+                175
+              ],
+              "kind": "car"
+            },
+            {
+              "start": 0,
+              "stop": 95.03204719764013,
+              "foot": [
+                217,
+                195
+              ],
+              "kind": "car"
+            },
+            {
+              "start": 0,
+              "stop": 95.03204719764013,
+              "foot": [
+                269,
+                258
+              ],
+              "kind": "car"
+            },
+            {
+              "start": 0,
+              "stop": 95.03204719764013,
+              "foot": [
+                358,
+                360
+              ],
+              "kind": "car"
+            }
+          ]
+        }
+      },
+      {
+        "cid": "street_terban",
+        "family": "street",
+        "group": "terban",
+        "width": 1280,
+        "height": 720,
+        "frames": 2375,
+        "fps": 24.99973684487532,
+        "clock": "pts",
+        "sha256": "b804ec997a7f8c3466d805111eaedb9f40e3257545695c90b2c96bf9496ddc6f",
+        "entry": [
+          320,
+          355,
+          1030,
+          625
+        ],
+        "parking": [
+          200,
+          280,
+          1120,
+          650
+        ],
+        "max_drift": 0.0007793684210568586,
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "garbage": [],
+          "trespassing": [],
+          "noparking": []
+        }
+      },
+      {
+        "cid": "street_wirosaban",
+        "family": "street",
+        "group": "wirosaban",
+        "width": 1280,
+        "height": 720,
+        "frames": 2379,
+        "fps": 25.033146031946462,
+        "clock": "pts",
+        "sha256": "56a50d04259505ae62aa9601bd42246061bbc58d2bf94706211d2c26a1493cef",
+        "parking": [
+          420,
+          290,
+          1000,
+          636
+        ],
+        "max_drift": 0.0009596469104666827,
+        "split": "paired_evaluation_consumed",
+        "events": {
+          "garbage": [],
+          "noparking": []
+        }
+      }
+    ]
+  }
+}

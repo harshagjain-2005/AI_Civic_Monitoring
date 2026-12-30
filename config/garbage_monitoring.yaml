@@ -1,5 +1,55 @@
 # normalized polygons. Empty monitored_zones forces observation only.
 mode: shadow
+# Opt-in validation profiles. The original profile preserves existing thresholds.
+profile: original
+match_threshold: 0.80
+track_buffer_frames: 12
+profiles:
+  # Opt-in single-class detector for recorded footage only. Keep review decisions manual.
+  academic_demo:
+    mode: review
+    imgsz: 960
+    detection_floor: 0.25
+    high_threshold: 0.35
+    new_track_threshold: 0.45
+    match_threshold: 0.92
+    lost_seconds: 0.75
+    background_warmup_seconds: 1.5
+    minimum_persistence_seconds: 2
+    retrieval_grace_seconds: 2
+    post_event_seconds: 2.5
+    enable_selective_pose: false
+  tracking: &trial
+    high_threshold: 0.20
+    new_track_threshold: 0.35
+    match_threshold: 0.83
+    lost_seconds: 0.75
+    background_warmup_seconds: 2
+    post_event_seconds: 7
+    retrieval_grace_seconds: 7
+  hybrid:
+    <<: *trial
+    enable_deposit_motion: true
+  # Research only. Revert with CIVICGUARD_GARBAGE_PROFILE=original.
+  # Partial/allowed zones or unavailable weights retain the hybrid checks.
+  action: &action
+    <<: *trial
+    enable_deposit_motion: true
+    enable_action: true
+    action_sha256: c6c90dbeba6649940afb48df1c8d767efbf84c1636ecdcf70ee30b32eb1fbe76
+  # Local development only. The original action checkpoint remains separate.
+  stage1: &stage1
+    <<: *action
+    stage1_sha256: 7c4db42c1c84ffab64e84a143839288bc92815a578af9a198ce2ba0d7f6a8dac
+  # Opt-in, anonymous full-view release proposals for supervised research.
+  stage3: &stage3
+    <<: *stage1
+    stage3_sha256: a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2
+    enable_small_release: true
+  # Research ablation only. Lower development recall than Stage 3.
+  advanced_group:
+    <<: *stage3
+    group_sha256: 1505b27694d4ab9df795c944285e31ca630b424bcfe6774efd64d578b2df2b71
 device: auto
 half: false
 detection_floor: 0.10
@@ -20,4 +70,8 @@ retention_days: 7
 continuous_cameras: []
 # Opt in by camera ID after budgeting source decoding and bandwidth.
 native_cameras: []
-cameras: {}
+cameras:
+  cam_demo_garbage_throwing_01:
+    monitored_zones: [[[0, 0], [1, 0], [1, 1], [0, 1]]]
+  cam_demo_garbage_throwing_02:
+    monitored_zones: [[[0, 0], [1, 0], [1, 1], [0, 1]]]

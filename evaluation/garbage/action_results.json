@@ -1,0 +1,562 @@
+{
+  "fit01": {
+    "candidates": [
+      {
+        "epoch": 5,
+        "train_loss": 0.9252867698669434,
+        "tp": 4,
+        "fp": 7,
+        "fn": 26,
+        "negative_alerts": 0,
+        "duplicates": 0,
+        "clip_tp": 11,
+        "static_tp": 3,
+        "dynamic_tp": 1,
+        "night_tp": 1,
+        "precision": 0.36363636363636365,
+        "recall": 0.13333333333333333,
+        "f1": 0.1951219512195122,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 0.0,
+        "latency_p50_p95_s": [
+          1.8070523166338148,
+          2.4000000000000004
+        ],
+        "threshold": 0.9,
+        "name": "r3d_18",
+        "variant": "appearance",
+        "file": "r3d_18_appearance.pt",
+        "sha256": "ca52ec7ce73cf6d995c28a730db86bca843da3ceea050efc3548cc0e388fd4fb",
+        "trained_epochs": 12,
+        "seconds": 3.41,
+        "supervised": {
+          "positives": 150,
+          "negatives": 163,
+          "no_onset_window": 3,
+          "no_normal_window": 0
+        },
+        "projection_change": 0.8497665524482727,
+        "trainable": 293234
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.4734238088130951,
+        "tp": 5,
+        "fp": 9,
+        "fn": 25,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 12,
+        "static_tp": 3,
+        "dynamic_tp": 2,
+        "night_tp": 0,
+        "precision": 0.35714285714285715,
+        "recall": 0.16666666666666666,
+        "f1": 0.22727272727272727,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.2305416666666638,
+          1.88
+        ],
+        "threshold": 0.95,
+        "name": "r3d_18",
+        "variant": "motion",
+        "file": "r3d_18_motion.pt",
+        "sha256": "1120a4b6fa569bc135c97ddbcc0a1e7d1121544210a5ffe6d4d778a1bc635079",
+        "trained_epochs": 19,
+        "seconds": 5.66,
+        "supervised": {
+          "positives": 150,
+          "negatives": 163,
+          "no_onset_window": 3,
+          "no_normal_window": 0
+        },
+        "projection_change": 1.2308467626571655,
+        "trainable": 538994
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.971756100654602,
+        "tp": 5,
+        "fp": 6,
+        "fn": 25,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 9,
+        "static_tp": 4,
+        "dynamic_tp": 1,
+        "night_tp": 0,
+        "precision": 0.45454545454545453,
+        "recall": 0.16666666666666666,
+        "f1": 0.24390243902439024,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.25,
+          2.7599999999999993
+        ],
+        "threshold": 0.9,
+        "name": "mc3_18",
+        "variant": "appearance",
+        "file": "mc3_18_appearance.pt",
+        "sha256": "8c92ad937001adaae81ec7225b008920096f75e56def54a51f81305cad18197a",
+        "trained_epochs": 11,
+        "seconds": 2.3,
+        "supervised": {
+          "positives": 150,
+          "negatives": 163,
+          "no_onset_window": 3,
+          "no_normal_window": 0
+        },
+        "projection_change": 0.7119370698928833,
+        "trainable": 293234
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.9922502636909485,
+        "tp": 6,
+        "fp": 7,
+        "fn": 24,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 10,
+        "static_tp": 3,
+        "dynamic_tp": 3,
+        "night_tp": 1,
+        "precision": 0.46153846153846156,
+        "recall": 0.2,
+        "f1": 0.27906976744186046,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.4152708333333317,
+          2.1875
+        ],
+        "threshold": 0.9,
+        "name": "mc3_18",
+        "variant": "motion",
+        "file": "mc3_18_motion.pt",
+        "sha256": "6455bc28411ce56ab3e871ca04da5295dfe28373becf75fec99c8fcfb68a46af",
+        "trained_epochs": 9,
+        "seconds": 2.36,
+        "supervised": {
+          "positives": 150,
+          "negatives": 163,
+          "no_onset_window": 3,
+          "no_normal_window": 0
+        },
+        "projection_change": 0.5845709443092346,
+        "trainable": 538994
+      }
+    ],
+    "selected": {
+      "epoch": 2,
+      "train_loss": 0.9922502636909485,
+      "tp": 6,
+      "fp": 7,
+      "fn": 24,
+      "negative_alerts": 2,
+      "duplicates": 0,
+      "clip_tp": 10,
+      "static_tp": 3,
+      "dynamic_tp": 3,
+      "night_tp": 1,
+      "precision": 0.46153846153846156,
+      "recall": 0.2,
+      "f1": 0.27906976744186046,
+      "negative_seconds": 786.3034429999999,
+      "negative_per_hour": 9.156770282640109,
+      "latency_p50_p95_s": [
+        1.4152708333333317,
+        2.1875
+      ],
+      "threshold": 0.9,
+      "name": "mc3_18",
+      "variant": "motion",
+      "file": "mc3_18_motion.pt",
+      "sha256": "6455bc28411ce56ab3e871ca04da5295dfe28373becf75fec99c8fcfb68a46af",
+      "trained_epochs": 9,
+      "seconds": 2.36,
+      "supervised": {
+        "positives": 150,
+        "negatives": 163,
+        "no_onset_window": 3,
+        "no_normal_window": 0
+      },
+      "projection_change": 0.5845709443092346,
+      "trainable": 538994
+    },
+    "peak_gpu_mib": 763.33642578125
+  },
+  "fit02": {
+    "candidates": [
+      {
+        "epoch": 4,
+        "train_loss": 0.9784685969352722,
+        "tp": 5,
+        "fp": 6,
+        "fn": 25,
+        "negative_alerts": 1,
+        "duplicates": 0,
+        "clip_tp": 10,
+        "static_tp": 2,
+        "dynamic_tp": 3,
+        "night_tp": 1,
+        "precision": 0.45454545454545453,
+        "recall": 0.16666666666666666,
+        "f1": 0.24390243902439024,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 4.578385141320054,
+        "latency_p50_p95_s": [
+          1.2141046332676293,
+          2.008800000000001
+        ],
+        "threshold": 0.75,
+        "name": "r3d_18",
+        "variant": "motion",
+        "file": "r3d_18_motion.pt",
+        "sha256": "9a9c9e57d449739ced2278c770adc2c45113ec7a84b122565002b14a2ff3ee81",
+        "trained_epochs": 11,
+        "seconds": 3.71,
+        "supervised": {
+          "positives": 150,
+          "negatives": 163,
+          "no_onset_window": 3,
+          "no_normal_window": 0
+        },
+        "projection_change": 0.8226627111434937,
+        "trainable": 538994
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.5960705280303955,
+        "tp": 6,
+        "fp": 11,
+        "fn": 24,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 12,
+        "static_tp": 2,
+        "dynamic_tp": 4,
+        "night_tp": 1,
+        "precision": 0.35294117647058826,
+        "recall": 0.2,
+        "f1": 0.2553191489361702,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          0.5046999999999997,
+          1.110578474950722
+        ],
+        "threshold": 0.65,
+        "name": "r3d_18",
+        "variant": "context",
+        "file": "r3d_18_context.pt",
+        "sha256": "a611f20cf9c48e3a35cda23887e2d8628cab4660b59440fdd22c162b44525bd2",
+        "trained_epochs": 12,
+        "seconds": 6.02,
+        "supervised": {
+          "positives": 150,
+          "negatives": 163,
+          "no_onset_window": 3,
+          "no_normal_window": 0
+        },
+        "projection_change": 0.9505446553230286,
+        "trainable": 833906
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.115126609802246,
+        "tp": 8,
+        "fp": 4,
+        "fn": 22,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 10,
+        "static_tp": 5,
+        "dynamic_tp": 3,
+        "night_tp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.26666666666666666,
+        "f1": 0.38095238095238093,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.4152708333333317,
+          2.6291666666666678
+        ],
+        "threshold": 0.9,
+        "name": "mc3_18",
+        "variant": "motion",
+        "file": "mc3_18_motion.pt",
+        "sha256": "d29936005ffe6184de91368aa462ff061b2616252dc18a2ccfb003413c612a71",
+        "trained_epochs": 10,
+        "seconds": 2.73,
+        "supervised": {
+          "positives": 150,
+          "negatives": 163,
+          "no_onset_window": 3,
+          "no_normal_window": 0
+        },
+        "projection_change": 0.7283856868743896,
+        "trainable": 538994
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.5396129488945007,
+        "tp": 10,
+        "fp": 6,
+        "fn": 20,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 13,
+        "static_tp": 5,
+        "dynamic_tp": 5,
+        "night_tp": 1,
+        "precision": 0.625,
+        "recall": 0.3333333333333333,
+        "f1": 0.43478260869565216,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          2.0,
+          2.4000000000000004
+        ],
+        "threshold": 0.9,
+        "name": "mc3_18",
+        "variant": "context",
+        "file": "mc3_18_context.pt",
+        "sha256": "c6c90dbeba6649940afb48df1c8d767efbf84c1636ecdcf70ee30b32eb1fbe76",
+        "trained_epochs": 13,
+        "seconds": 6.34,
+        "supervised": {
+          "positives": 150,
+          "negatives": 163,
+          "no_onset_window": 3,
+          "no_normal_window": 0
+        },
+        "projection_change": 1.2056788206100464,
+        "trainable": 833906
+      }
+    ],
+    "selected": {
+      "epoch": 6,
+      "train_loss": 0.5396129488945007,
+      "tp": 10,
+      "fp": 6,
+      "fn": 20,
+      "negative_alerts": 2,
+      "duplicates": 0,
+      "clip_tp": 13,
+      "static_tp": 5,
+      "dynamic_tp": 5,
+      "night_tp": 1,
+      "precision": 0.625,
+      "recall": 0.3333333333333333,
+      "f1": 0.43478260869565216,
+      "negative_seconds": 786.3034429999999,
+      "negative_per_hour": 9.156770282640109,
+      "latency_p50_p95_s": [
+        2.0,
+        2.4000000000000004
+      ],
+      "threshold": 0.9,
+      "name": "mc3_18",
+      "variant": "context",
+      "file": "mc3_18_context.pt",
+      "sha256": "c6c90dbeba6649940afb48df1c8d767efbf84c1636ecdcf70ee30b32eb1fbe76",
+      "trained_epochs": 13,
+      "seconds": 6.34,
+      "supervised": {
+        "positives": 150,
+        "negatives": 163,
+        "no_onset_window": 3,
+        "no_normal_window": 0
+      },
+      "projection_change": 1.2056788206100464,
+      "trainable": 833906
+    },
+    "peak_gpu_mib": 983.67138671875
+  },
+  "validation_sha256": "f54e8ad714faeade296f1107c00ab8bcc524fb6753abcda3ee20b7bc9499e0ca",
+  "integrated": {
+    "tp": 10,
+    "fp": 6,
+    "fn": 20,
+    "duplicates": 0,
+    "clips": 60,
+    "frames": 7596,
+    "positives": 30,
+    "playable": 16,
+    "negative_alerts": 2,
+    "precision": 0.625,
+    "recall": 0.3333333333333333,
+    "f1": 0.43478260869565216,
+    "negative_seconds": 786.305,
+    "false_alarms_per_negative_hour": 9.156748229875197,
+    "duplicate_rate": 0.0,
+    "evidence_rate": 1.0,
+    "onset_to_review_p50_p95_s": [
+      1.733,
+      2.4
+    ],
+    "frame_p50_p95_ms": [
+      41.796,
+      86.108
+    ],
+    "fps": 14.56,
+    "peak_rss_mb": 2028.2,
+    "gpu_sample_peak_mib": 1979
+  },
+  "breakdown": {
+    "tp": 10,
+    "fp": 6,
+    "fn": 20,
+    "negative_alerts": 2,
+    "duplicates": 0,
+    "clip_tp": 13,
+    "static_tp": 5,
+    "dynamic_tp": 5,
+    "night_tp": 1,
+    "precision": 0.625,
+    "recall": 0.3333333333333333,
+    "f1": 0.43478260869565216,
+    "negative_seconds": 786.3053367033697,
+    "negative_per_hour": 9.156748229875197,
+    "latency_p50_p95_s": [
+      1.7333333333333325,
+      2.4000000000000004
+    ]
+  },
+  "events": [
+    {
+      "clip": "vid0076",
+      "release": 14.899541577696802,
+      "decision": 16.6,
+      "onset": 34,
+      "score": 0.9270133972167969,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0076",
+      "release": 33.84610887169838,
+      "decision": 35.8,
+      "onset": 34,
+      "score": 0.9307446479797363,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0082",
+      "release": 4.798100172889233,
+      "decision": 6.206200000000001,
+      "onset": 4,
+      "score": 0.9119431972503662,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0107",
+      "release": 2.436788874864578,
+      "decision": 3.8,
+      "onset": 3,
+      "score": 0.9049299359321594,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0128",
+      "release": 7.585483813285828,
+      "decision": 9.4,
+      "onset": 7,
+      "score": 0.9284600019454956,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0157",
+      "release": 7.445707762241364,
+      "decision": 9.4,
+      "onset": 7,
+      "score": 0.9410967230796814,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0181",
+      "release": 29.51453339587897,
+      "decision": 31.0,
+      "onset": 24,
+      "score": 0.9397488832473755,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0292",
+      "release": 2.94834311902523,
+      "decision": 4.6,
+      "onset": 3,
+      "score": 0.9397581219673157,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0311",
+      "release": 36.048073530197144,
+      "decision": 37.333333333333336,
+      "onset": 37,
+      "score": 0.9177173376083374,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0316",
+      "release": 1.8940506756305693,
+      "decision": 3.8,
+      "onset": 6,
+      "score": 0.9121015667915344,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0334",
+      "release": 10.258168450991313,
+      "decision": 11.469791666666666,
+      "onset": 21,
+      "score": 0.9049070477485657,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0381",
+      "release": 24.033350889881454,
+      "decision": 25.666666666666668,
+      "onset": 24,
+      "score": 0.9315037131309509,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0418",
+      "release": 4.798382033407688,
+      "decision": 6.2,
+      "onset": 5,
+      "score": 0.9220391511917114,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0429",
+      "release": 1.4155299291014671,
+      "decision": 3.0,
+      "onset": 1,
+      "score": 0.9583652019500732,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0434",
+      "release": 6.145302134752273,
+      "decision": 7.8,
+      "onset": -1,
+      "score": 0.9362629652023315,
+      "post_roll_truncated": true
+    },
+    {
+      "clip": "vid0500",
+      "release": 1.9590881943702696,
+      "decision": 3.8,
+      "onset": -1,
+      "score": 0.9606133699417114,
+      "post_roll_truncated": true
+    }
+  ]
+}

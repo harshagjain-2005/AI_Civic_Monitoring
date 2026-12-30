@@ -1,0 +1,640 @@
+﻿{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}CivicGuard AI — Operations Console{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block breadcrumb %}Camera Wall &amp; Telemetry{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ asset_url('css/incidents.css') }}">
+<link rel="stylesheet" href="{{ asset_url('css/zones.css') }}">
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+{% endblock %}
+
+{% block sidebar_extra %}{% include "_telemetry.html" %}{% endblock %}
+
+{% block content %}
+{% set is_admin = (current_user and current_user.role == 'admin') %}
+
+<!-- ====================================================================== -->
+<!-- 1. OVERVIEW (Video-First Above-the-Fold Hierarchy)                     -->
+<!-- ====================================================================== -->
+<section class="dashboard-section active" id="dashboard" aria-label="Overview">
+  {% include "_wall.html" %}
+
+  <div class="stats-grid" aria-label="Incident totals">
+    {% for key, label, glyph, count, filter_name, style in [
+        ('total','Suspected','shield-check',total_violations,'all','total'),
+        ('today','Today','activity',today_violations,'today','today'),
+        ('garbage','Littering','trash',garbage,'garbage','garbage'),
+        ('trespass','Trespassing','user-x',trespassing,'trespassing','trespass'),
+        ('noparking','No parking','car',noparking,'noparking','nopark'),
+        ('highrisk','High risk','alert-triangle',high_risk_count,'highrisk','highrisk')] %}
+    <button class="stat-card {{ style }}-card" type="button" data-drill-filter="{{ filter_name }}" title="Filter recent incidents by {{ label | lower }}">
+      <span class="stat-label">{{ icon(glyph, 15) }} {{ label }}</span>
+      <span class="stat-numbers">
+        <span class="stat-value" id="kpi-{{ key }}">{{ count }}</span>
+        <span class="stat-share">{{ 'All time' if key == 'total' else '' }}</span>
+      </span>
+      <span class="stat-track" aria-hidden="true">
+        {% if key == 'total' %}
+          <i data-series="littering"></i><i data-series="trespassing"></i><i data-series="parking"></i>
+        {% else %}<i></i>{% endif %}
+      </span>
+    </button>
+    {% endfor %}
+  </div>
+  <div class="overview-bottom-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-eyebrow">Active Camera Monitor</span>
+          <h2 class="panel-title">{{ icon("shield-alert", 16) }} Active Event</h2>
+        </div>
+        <a class="btn btn-sm btn-primary" href="#live" data-section="live">Live Workspace</a>
+      </div>
+      <div id="overview-active-event-wrap">
+        {% include "_active_event.html" %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-eyebrow">Recent Activity</span>
+          <h2 class="panel-title">Latest Verified Incidents</h2>
+        </div>
+        <a class="btn btn-sm" href="#violations" data-section="violations">View All</a>
+      </div>
+      <div id="overview-recent-incidents">
+        {% for ev in recent_events[:5] %}
+        <a class="overview-incident-row" href="#violations" data-review-id="{{ ev.id }}">
+          <span class="marker-dot marker-{{ ev.category }}"></span>
+          <div style="flex:1;min-width:0;">
+            <strong style="display:block;font-size:13px;">{{ ev.violation }}{% if ev.camera_name %} <small style="font-weight:500;color:var(--text-muted);">&middot; {{ ev.camera_name }}</small>{% endif %}</strong>
+            <small class="mono" style="font-size:11px;color:var(--text-muted);">{{ ev.timestamp }} &middot; #{{ '%04d' % ev.id if ev.id is number else ev.id }}</small>
+          </div>
+          <span class="severity-pill pill-{{ 'high' if ev.risk >= 70 else ('medium' if ev.risk >= 40 else 'low') }}">{{ ev.risk }}/100</span>
+        </a>
+        {% else %}
+        <div style="padding:18px 4px;color:var(--text-muted);font-size:13px;">No verified incidents recorded yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-eyebrow">Category Breakdown</span>
+          <h2 class="panel-title">Incident Distribution</h2>
+        </div>
+        <a class="btn btn-sm" href="#analytics" data-section="analytics">Full Analytics</a>
+      </div>
+      <div class="chart-canvas-wrap mini-ring">
+        <canvas id="overviewMiniChart"></canvas>
+        <div class="ring-label" aria-hidden="true"><strong id="overview-total"></strong>Total</div>
+      </div>
+      <div id="overview-legend" class="category-legend"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 2. LIVE SURVEILLANCE (Theater-First 70/30 Layout)                      -->
+<!-- ====================================================================== -->
+<section class="dashboard-section" id="live" aria-label="Live Surveillance">
+  <!-- Compact Single-Row Control Bar + Collapsible Configuration Drawer -->
+  <div class="source-control-bar" id="source-selector-panel">
+    <div class="source-bar-compact">
+      <div class="source-compact-left">
+        <div class="source-tabs" role="group" aria-label="Video source type">
+          <button class="source-tab {% if not camera_running or source_type == 'webcam' %}active{% endif %}" type="button" data-source="webcam" id="tab-webcam">
+            {{ icon("video", 13) }} Camera
+          </button>
+          <button class="source-tab {% if camera_running and source_type == 'file' %}active{% endif %}" type="button" data-source="file" id="tab-file">
+            {{ icon("file-video", 13) }} Video File
+          </button>
+          <button class="source-tab {% if camera_running and source_type == 'stream' %}active{% endif %}" type="button" data-source="stream" id="tab-stream">
+            {{ icon("radio", 13) }} Live Stream
+          </button>
+        </div>
+
+        <div class="source-feedback" id="source-conn-status" role="status">
+          <span class="status-dot {{ 'is-live' if camera_running else '' }}" id="source-conn-dot"></span>
+          <span id="conn-label" class="mono">
+            {% if camera_running %}{{ source_label }} &mdash; {{ stream_status or 'LIVE' }}{% else %}Standby{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="source-compact-right">
+        <span class="section-tag" id="live-source-badge">{{ source_label if camera_running and source_label else 'STANDBY' }}</span>
+        <button class="btn btn-sm" type="button" id="btn-toggle-source-drawer" aria-expanded="false" aria-controls="source-drawer">
+          {{ icon("sliders", 13) }} <span>Configure Source</span>
+        </button>
+        {% if is_admin %}
+        <button class="btn btn-sm btn-success" type="button" id="btn-source-start" {% if camera_running %}disabled{% endif %}>
+          {{ icon("play", 13) }} <span>Start Monitoring</span>
+        </button>
+        <button class="btn btn-sm btn-danger" type="button" id="btn-source-stop" {% if not camera_running %}disabled{% endif %}>
+          {{ icon("square", 13) }} <span>Stop</span>
+        </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <p class="callout callout-error" id="source-error" role="alert" hidden></p>
+    <!-- Collapsible Source Settings Drawer -->
+    <div class="source-drawer hidden" id="source-drawer">
+      {% if not is_admin %}
+      <div class="callout callout-info" style="margin-bottom:10px;">
+        {{ icon("lock", 15) }}
+        <div><strong>Operator View:</strong> Starting or changing active video sources requires Administrator privileges.</div>
+      </div>
+      {% endif %}
+
+      <div class="source-input-panel {% if camera_running and source_type != 'webcam' %}hidden{% endif %}" id="panel-webcam">
+        <div style="font-size:12.5px;color:var(--text-secondary);">Uses local laptop or USB webcam (device index <code class="mono">0</code>).</div>
+      </div>
+
+      <div class="source-input-panel {% if not (camera_running and source_type == 'file') %}hidden{% endif %}" id="panel-file">
+        {% if is_admin %}
+        <label class="field-label" for="demo-video-select">Local demonstration clips</label>
+        <select class="select" id="demo-video-select" aria-describedby="demo-video-note">
+          <option value="">Custom file path</option>
+          {% for folder, title in [('garbage_throwing', 'Garbage Throwing'), ('trespassing', 'Trespassing'), ('no_parking', 'No-Parking')] %}
+          <optgroup label="{{ title }}">
+            {% for cam in wall_cameras if cam.enabled and cam.is_demo_footage and cam.source_type == 'file' and cam.source_uri.startswith('videos/demo_videos/' ~ folder ~ '/') %}
+            <option value="{{ cam.id }}" data-path="{{ cam.source_uri }}" {% if not cam.file_exists %}disabled{% endif %}>{{ cam.name }}{% if not cam.file_exists %} (missing){% endif %}</option>
+            {% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+        <p class="field-label" id="demo-video-note">Recorded demos use simulated restrictions. Verified events appear in Violations.</p>
+        {% endif %}
+        <label class="field-label" for="file-path-input">Local Video File Path</label>
+        <input class="input input-mono" type="text" id="file-path-input" placeholder="e.g. videos/demo_jogja_margo.mp4" value="{{ source_url if source_type == 'file' else '' }}" {% if not is_admin %}disabled{% endif %}>
+      </div>
+
+      <div class="source-input-panel {% if not (camera_running and source_type == 'stream') %}hidden{% endif %}" id="panel-stream">
+        <div class="source-stream-fields">
+          <div>
+            <label class="field-label" for="stream-preset-select">Public Camera Preset</label>
+            <select class="select" id="stream-preset-select" {% if not is_admin %}disabled{% endif %}>
+              <option value="">Loading presets&hellip;</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="stream-url-input">Stream URL (HLS / MJPEG / RTSP)</label>
+            <input class="input input-mono" type="url" id="stream-url-input" placeholder="https://example.com/live.m3u8" value="{{ source_url if source_type == 'stream' else '' }}" {% if not is_admin %}disabled{% endif %}>
+          </div>
+          <div>
+            <label class="field-label" for="stream-fps-cap">FPS Cap</label>
+            <input class="input input-mono" type="number" id="stream-fps-cap" min="1" max="30" value="{{ source_fps_cap or 10 }}" {% if not is_admin %}disabled{% endif %}>
+          </div>
+        </div>
+        <div id="stream-preset-notes" style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+          Only intentionally public, unauthenticated traffic/open feeds are permitted.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 70/30 Theater-First Grid -->
+  <div class="surveillance-grid">
+    <div class="cctv-primary-col">
+      <div class="cctv-viewport" id="live-viewport-container">
+        <img class="cctv-stream" id="cctv-stream-img" alt="Live CCTV Surveillance Stream">
+        <div class="wall-tile-placeholder live-viewport-placeholder {{ 'hidden' if camera_running else '' }}" id="live-viewport-overlay">
+          <div class="placeholder-icon">{{ icon("video", 28) }}</div>
+          <div class="placeholder-title" id="live-ph-title">No active feed</div>
+          <div class="placeholder-sub" id="live-ph-sub">
+            {{ source_label if source_label else 'Select a camera from the Wall or click Configure Source above' }}
+          </div>
+          {% if is_admin %}
+          <div class="placeholder-actions" id="live-ph-actions">
+            <button class="btn btn-sm btn-success" type="button" id="btn-live-quick-start">
+              {{ icon("play", 13) }} Start Monitoring
+            </button>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="hud-bar-top">
+          <div class="hud-chip">
+            <span class="status-dot {{ 'is-live' if camera_running else '' }}" id="hud-dot"></span>
+            <span id="hud-cam-status">
+              {% if camera_running %}
+                {{ source_label }} &middot; {{ stream_status or 'LIVE' }}{% if source_fps %} ({{ source_fps }} FPS){% elif source_fps_cap %} (CAP {{ source_fps_cap }} FPS){% endif %}
+              {% else %}
+                FEED STANDBY
+              {% endif %}
+            </span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="hud-chip" id="pipeline-mode">Checking…</div>
+            <button class="hud-chip hud-action-btn" type="button" id="btn-live-fullscreen" title="Toggle fullscreen theater">
+              {{ icon("maximize-2", 12) }}
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-bar-bottom">
+          <div class="hud-chip" id="hud-res-status">
+            {% if camera_running and source_width and source_height %}
+              RES: {{ source_width }}&times;{{ source_height }} &middot; MJPEG
+            {% else %}
+              RES: &mdash; &middot; MJPEG
+            {% endif %}
+          </div>
+          <div class="hud-chip" id="hud-clock">--:--:--</div>
+        </div>
+      </div>
+
+      <div class="live-strip">
+        <div class="strip-cell"><span>{{ 'Operational events' if academic_demo else 'Verified Events' }}</span><strong id="live-stat-events">{{ total_violations }}</strong></div>
+        <div class="strip-cell"><span>High Risk (&ge;70)</span><strong id="live-stat-risk">{{ high_risk_count }}</strong></div>
+        <div class="strip-cell"><span>AI Inference</span><strong id="live-stat-inference">{{ 'RUNNING' if tracking_active and models_loaded else 'STANDBY' }}</strong></div>
+        <div class="strip-cell"><span>Stream State</span><strong id="live-stat-source">{{ stream_status or ('LIVE' if camera_running else 'OFFLINE') }}</strong></div>
+      </div>
+
+      <div class="callout callout-info {% if not tracking_active or zones_configured %}hidden{% endif %}" id="live-zone-warning" role="status">
+        {{ icon("layers", 16) }}
+        <div style="flex:1;"><strong>Open Zone Configuration</strong> to check trespassing, parking and disposal areas. Disposal reviews require an enabled monitored area and active analysis.</div>
+        {% if is_admin %}
+        <a class="btn btn-sm btn-primary" href="#zones" id="btn-live-open-zones" data-section="zones">Open Zone Configuration</a>
+        {% endif %}
+      </div>
+
+      <div class="filmstrip" id="live-filmstrip" aria-label="Recent captured evidence frames">
+        <span class="mono" style="font-size:10.5px;color:var(--text-muted);padding:0 4px;white-space:nowrap;">RECENT CAPTURES</span>
+        {% for ev in recent_events[:8] %}
+          {% if ev.evidence %}
+          <div class="filmstrip-thumb evidence-dossier-card"
+               tabindex="0"
+               role="button"
+               data-fullsrc="{{ ev | evidence_url }}"
+               data-caption="#{{ ev.id }} &middot; {{ ev.violation }} &middot; {{ ev.timestamp }}"
+               data-meta="Risk {{ ev.risk }}/100 &middot; Confidence {{ '%.0f'|format(ev.confidence * 100) }}%">
+            <img src="{{ ev | evidence_url }}" alt="{{ ev.violation }} thumbnail" loading="lazy" decoding="async">
+          </div>
+          {% endif %}
+        {% endfor %}
+        {% if not recent_events %}
+        <span style="font-size:12px;color:var(--text-muted);">No captured snapshots yet.</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right-Hand Real-Time Dispatch Rail -->
+    <aside class="right-rail">
+      {% if is_admin %}
+      <div class="panel">
+        <div class="panel-header">
+          <div><span class="panel-eyebrow">Recorded video</span>
+            <h2 class="panel-title">AI-detected violations</h2></div>
+          <a class="btn btn-sm" href="#violations" data-section="violations">History</a>
+        </div>
+        <div id="demo-latest" aria-live="polite" class="demo-list">Checking demo history…</div>
+      </div>
+      {% endif %}
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="panel-eyebrow">{{ 'Operational dispatch' if academic_demo else 'Real-Time Dispatch' }}</span>
+            <h2 class="panel-title">{{ icon("shield-alert", 16) }} Latest Verified Event</h2>
+          </div>
+        </div>
+        <div id="incident-body-wrap">
+          {% include "_active_event.html" %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="panel-eyebrow">Live Dispatch Feed</span>
+            <h2 class="panel-title">{{ icon("activity", 15) }} Recent Alerts (Last 5)</h2>
+          </div>
+          <a class="btn btn-sm" href="#violations" data-section="violations">All</a>
+        </div>
+        <div class="session-alerts-list" id="live-session-feed">
+          {% for ev in recent_events[:5] %}
+          <a class="overview-incident-row" href="#violations" data-review-id="{{ ev.id }}">
+            <span class="marker-dot marker-{{ ev.category }}"></span>
+            <div style="flex:1;min-width:0;">
+              <strong style="display:block;font-size:12.5px;">{{ ev.violation }}{% if ev.camera_name %} &middot; {{ ev.camera_name }}{% endif %}</strong>
+              <small class="mono" style="font-size:10.5px;color:var(--text-muted);">{{ ev.timestamp }} &middot; #{{ '%04d' % ev.id if ev.id is number else ev.id }}</small>
+            </div>
+            <span class="severity-pill pill-{{ 'high' if ev.risk >= 70 else ('medium' if ev.risk >= 40 else 'low') }}">{{ ev.risk }}</span>
+          </a>
+          {% else %}
+          <div style="padding:14px 4px;color:var(--text-muted);font-size:12px;">No recent alerts in this session.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 3. VIOLATIONS LEDGER                                                   -->
+<!-- ====================================================================== -->
+<section class="dashboard-section" id="violations" aria-label="Violations">
+  {% if is_admin %}
+  <div class="panel">
+    <div class="panel-header">
+      <div><span class="panel-eyebrow">Recorded videos · Excluded from operational totals</span>
+        <h2 class="panel-title">AI-detected demonstration violations</h2></div>
+      <span id="demo-total" class="mono"></span>
+    </div>
+    <div id="demo-history" class="demo-list" aria-live="polite"></div>
+  </div>
+  <h2 class="panel-title">Operational history</h2>
+  {% endif %}
+  <div class="section-header">
+    <p class="section-desc">Review the latest 50 verified incidents. Select an ID for details.</p>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="mono" aria-live="polite" id="violations-visible-count" style="font-size:12px;color:var(--text-muted);"></span>
+      <button class="btn btn-sm" type="button" id="btn-export-violations-csv">{{ icon("download", 13) }} Export CSV</button>
+    </div>
+  </div>
+
+  <div class="filter-toolbar">
+    <div class="filter-chips" role="group" aria-label="Filter violations">
+      <button class="filter-chip active" type="button" data-filter="all">All Incidents</button>
+      <button class="filter-chip" type="button" data-filter="today">Today</button>
+      <button class="filter-chip" type="button" data-filter="garbage">Littering</button>
+      <button class="filter-chip" type="button" data-filter="trespassing">Trespassing</button>
+      <button class="filter-chip" type="button" data-filter="noparking">No Parking</button>
+      <button class="filter-chip" type="button" data-filter="highrisk" id="filter-highrisk">High Risk (&ge;70)</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <select class="select" id="violations-camera-filter" style="height:32px;width:auto;font-size:12px;" aria-label="Filter violations by camera">
+        <option value="all">All Cameras</option>
+        {% for c in wall_cameras %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+        <option value="_unrecorded">Legacy / Unrecorded</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="results-tools">
+    <button class="btn btn-sm hidden" type="button" id="reset-filters">Clear filters</button>
+    <select id="mobile-sort" class="select" aria-label="Sort incidents">
+      <option value="id">Newest first</option>
+      <option value="risk">Highest risk</option>
+      <option value="confidence">Highest confidence</option>
+      <option value="persistence">Most frames</option>
+    </select>
+  </div>
+  <div id="violations-table-wrap">
+    {% include "_violations_table.html" %}
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 4. EVIDENCE DOSSIER                                                    -->
+<!-- ====================================================================== -->
+<section class="dashboard-section" id="evidence" aria-label="Evidence Dossier">
+  {% include "_incidents.html" %}
+</section>
+
+<!-- ====================================================================== -->
+<!-- 5. ANALYTICS & RISK                                                    -->
+<!-- ====================================================================== -->
+<section class="dashboard-section" id="analytics" aria-label="Analytics and Risk">
+  <div class="section-header">
+    <p class="section-desc">Risk estimates use detector confidence, persistence and context. Totals include unclassified history and exclude known files, demos and tests.</p>
+    <span class="section-tag">{{ icon("clock", 13) }} All time</span>
+  </div>
+
+  <div class="analytics-summary-grid">
+    {% for key, label, glyph, value, series in [
+      ('total','Verified incidents','shield-check', analytics_summary.total, 'littering'),
+      ('highrisk-pct','High-risk share','alert-triangle', analytics_summary.high_risk_pct|string + '%', 'high'),
+      ('avg-risk','Average risk','activity', analytics_summary.avg_risk if analytics_summary.avg_risk is not none else '—', 'medium'),
+      ('avg-quality','Frame clarity','image', analytics_summary.avg_quality|string + '%' if analytics_summary.avg_quality is not none else '—', 'parking')
+    ] %}
+    <div class="panel metric" data-series="{{ series }}">
+      <div>
+        <div class="metric-label">{{ label }}</div>
+        <div class="stat-value" id="an-{{ key }}">{{ value }}</div>
+      </div>
+      <div class="metric-icon" aria-hidden="true">
+        {{ icon(glyph, 18) }}
+        {% if key != 'total' %}
+        <svg class="metric-ring" viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r="19"/>
+          <circle id="ring-{{ key }}" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="0 100"/>
+        </svg>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="analytics-grid">
+    <div class="panel category-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Incidents by category</h2>
+      </div>
+      <div class="category-breakdown">
+        <div class="chart-canvas-wrap">
+          <canvas id="barChart"></canvas>
+          <div class="ring-label" aria-hidden="true"><strong id="category-total"></strong>Total</div>
+        </div>
+        <div id="category-legend" class="category-legend"></div>
+      </div>
+    </div>
+
+    <div class="panel risk-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Risk distribution</h2>
+      </div>
+      <div id="riskChart" class="rank-list"></div>
+    </div>
+
+    <div class="panel timeline-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Daily incidents</h2>
+        <span class="chart-caption">Days with records</span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="timelineChart"></canvas>
+      </div>
+      <div class="hidden chart-empty" id="timeline-empty">No dated incidents yet.</div>
+    </div>
+
+    <div class="panel camera-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Incidents by camera</h2>
+        <span class="chart-caption"><i class="risk-key"></i><span id="camera-caption">High risk / Total</span></span>
+      </div>
+      <div id="cameraChart" class="rank-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 6. ZONE CONFIGURATION (Full-Bleed Polygon Studio)                      -->
+<!-- ====================================================================== -->
+<section class="dashboard-section" id="zones" aria-label="Zone Configuration">
+  <div id="zone-editor">
+    <header class="ze-head">
+      <div class="ze-title">{{ icon("layers", 20) }} <strong id="zone-title">Configure zones</strong></div>
+      <select class="select" id="zone-camera-select" aria-label="Camera or video">
+        <option value="default">Default / webcam</option>
+        {% for c in wall_cameras %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+      <span id="zone-dirty-badge" hidden>Unsaved</span>
+      <button type="button" class="btn btn-sm" id="zone-expand" title="Fullscreen" aria-label="Toggle fullscreen">{{ icon("maximize-2", 16) }}</button>
+      <button type="button" class="btn btn-sm" id="zone-close" aria-label="Close editor">✕</button>
+    </header>
+    <div class="ze-layout">
+      <div class="ze-workspace">
+        <div class="ze-tools">
+          <button type="button" class="btn btn-sm btn-primary" id="zone-new">{{ icon("plus", 15) }} Draw zone</button>
+          <button type="button" class="btn btn-sm" id="zone-undo">{{ icon("undo", 14) }} Undo</button>
+          <button type="button" class="btn btn-sm" id="zone-redo">{{ icon("undo", 14) }} Redo</button>
+          <button type="button" class="btn btn-sm" id="zone-finish">Finish</button>
+          <button type="button" class="btn btn-sm" id="zone-cancel-draw">Cancel drawing</button>
+          <button type="button" class="btn btn-sm" id="zone-remove">Remove vertex</button>
+        </div>
+        <div id="ze-stage">
+          <div id="ze-frame">
+            <video muted playsinline preload="metadata" id="ze-video"></video>
+            <img alt="Camera preview" id="ze-image" hidden>
+            <canvas id="zone-canvas" tabindex="0" aria-label="Zone boundaries" aria-describedby="zone-help"></canvas>
+          </div>
+          <span id="ze-placeholder">Select a camera to begin.</span>
+        </div>
+        <div class="ze-player">
+          <button type="button" class="btn btn-sm" id="zone-play">Play</button>
+          <input id="zone-seek" type="range" min="0" step="0.01" value="0" aria-label="Video position">
+          <span class="mono" id="zone-time"></span>
+          <button type="button" class="btn btn-sm" id="zone-refresh">{{ icon("refresh", 14) }} Reload</button>
+        </div>
+        <p id="zone-help"></p>
+      </div>
+      <aside class="ze-side">
+        <div class="ze-heading"><strong>Zones <span id="zone-count"></span></strong>
+          <button type="button" id="zone-clear" class="btn btn-sm">Clear all</button>
+        </div>
+        <div id="zone-list"></div>
+        <fieldset id="zone-fields">
+          <label for="zone-type">Zone type</label>
+          <select id="zone-type" class="select">
+            {% for key, details in zone_types.items() %}<option value="{{ key }}" data-color="{{ details[1] }}">{{ details[0] }}</option>{% endfor %}
+          </select>
+          <button type="button" class="btn" id="zone-repair" hidden>Preview uncrossed boundary</button>
+          <button type="button" class="btn" id="zone-full-view" hidden>Preview full frame</button>
+          <small id="zone-coverage" hidden></small>
+          <label id="zone-dwell-field" hidden>Stationary seconds
+            <input id="zone-dwell" class="input" type="number" min="1" max="86400" step="any" placeholder="Server default">
+          </label>
+          <label for="zone-name">Zone name</label>
+          <div class="ze-name"><input type="text" class="input" id="zone-name" maxlength="80">
+            <input type="color" id="zone-color" aria-label="Display color"></div>
+          <div class="ze-flags">
+            <label><input type="checkbox" id="zone-enabled"> Enabled</label>
+            <label><input type="checkbox" id="zone-visible"> Visible</label>
+            <button type="button" class="btn btn-sm" id="zone-delete" title="Delete selected zone" aria-label="Delete selected zone">{{ icon("trash", 16) }}</button>
+          </div>
+        </fieldset>
+      </aside>
+    </div>
+    <footer class="ze-footer">
+      <span id="zone-editor-status" role="status"></span>
+      <button type="button" id="zone-cancel" class="btn btn-sm">Cancel</button>
+      <button type="button" id="zone-save" class="btn btn-sm btn-primary" disabled>{{ icon("save", 15) }} Save changes</button>
+    </footer>
+  </div>
+</section>
+<dialog id="zone-dialog" aria-labelledby="zone-title"></dialog>
+
+<!-- ====================================================================== -->
+<!-- 7. SYSTEM STATUS                                                       -->
+<!-- ====================================================================== -->
+<section class="dashboard-section" id="system" aria-label="System Status">
+  <div class="callout {{ 'callout-success' if models_loaded and camera_running else ('callout-info' if models_loaded else 'callout-error') }}" id="sys-overall-banner">
+    {{ icon("check-circle" if models_loaded else "alert-triangle", 17) }}
+    <div>
+      {% if not models_loaded %}
+        <strong>Degraded Mode:</strong> Detection weights failed to load ({{ model_load_error or 'check model weights' }}).
+      {% elif tracking_active %}
+        <strong>Monitoring</strong> Active camera <code class="mono">{{ source_label }}</code> is running the multi-stage verification pipeline.
+      {% else %}
+        <strong>System Ready (Standby):</strong> Detection weights loaded and verified. Start any camera from the Wall or Live Surveillance.
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="system-status-grid" id="system-status-grid">
+    {% include "_system_status.html" %}
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <span class="panel-eyebrow">Architecture Flow</span>
+        <h2 class="panel-title">7-Stage Verification Pipeline</h2>
+      </div>
+    </div>
+    <ol class="pipeline-stepper" id="pipeline-stepper" aria-label="Verification pipeline stages">
+      <li class="{{ 'is-complete' if camera_running else '' }}">01. Acquisition</li>
+      <li class="{{ 'is-complete' if camera_running and models_loaded else '' }}">02. Detection</li>
+      <li class="{{ 'is-complete' if camera_running and models_loaded else '' }}">03. Tracking</li>
+      <li class="{{ 'is-complete' if camera_running and models_loaded else '' }}">04. Ground Zone</li>
+      <li class="{{ 'is-complete' if active_event else '' }}">05. Temporal</li>
+      <li class="{{ 'is-complete' if active_event else '' }}">06. Confirmed</li>
+      <li class="{{ 'is-complete' if active_event and active_event.evidence else '' }}">07. Archived</li>
+    </ol>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script id="civicguard-bootstrap" type="application/json">
+{{ {
+  "serverDate": server_date,
+  "initialEventId": (active_event.id if active_event else 0),
+  "sourceType": (source_type or "webcam"),
+  "sourceLabel": (source_label or ""),
+  "isAdmin": (current_user is not none and current_user.role == "admin"),
+  "zones": {
+    "trespass_zone": trespass_zone,
+    "no_parking_zone": no_parking_zone
+  },
+  "counts": {
+    "garbage": garbage,
+    "trespassing": trespassing,
+    "noparking": noparking,
+    "total": total_violations,
+    "today": today_violations,
+    "high_risk": high_risk_count
+  },
+  "riskDistribution": risk_distribution,
+  "analytics": {
+    "summary": analytics_summary,
+    "timeline": analytics_timeline,
+    "by_camera": analytics_by_camera
+  },
+  "wall": {
+    "cameras": wall_cameras,
+    "prefs": wall_prefs,
+    "monitoredCameraId": monitored_camera_id,
+    "maxAnalyzedCameras": max_analyzed_cameras,
+    "telemetry": telemetry
+  }
+} | tojson }}
+</script>
+<script src="{{ asset_url('js/core.js') }}"></script>
+<script src="{{ asset_url('js/charts.js') }}"></script>
+<script src="{{ asset_url('js/zones.js') }}"></script>
+<script src="{{ asset_url('js/demo-playback.js') }}"></script>
+<script src="{{ asset_url('js/sources.js') }}"></script>
+<script src="{{ asset_url('js/wall.js') }}"></script>
+<script src="{{ asset_url('js/dashboard.js') }}"></script>
+<script src="{{ asset_url('js/incidents.js') }}"></script>
+{% endblock %}

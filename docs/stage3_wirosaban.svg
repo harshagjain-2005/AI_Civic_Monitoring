@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 333" role="img" aria-labelledby="title desc">
+<title id="title">Wirosaban boundary review</title>
+<desc id="desc">Original and proposed trespassing polygons at the same magnification. Edges five and eight cross in the original. Reversing the last three vertices adds 416 covered pixels at 480 by 270. This proposal has not been applied.</desc>
+<defs>
+  <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0 H0 V10" fill="none" stroke="#dae2eb" stroke-width=".4"/></pattern>
+  <g id="base">
+    <rect x="12" y="103" width="125" height="78" fill="url(#grid)" stroke="#bdcddd" stroke-width=".4"/>
+    <g fill="#1b3654">
+      <circle cx="20" cy="135" r="1.3"/><circle cx="70" cy="113" r="1.3"/><circle cx="75" cy="124" r="1.3"/>
+      <circle cx="109" cy="112" r="1.3"/><circle cx="128" cy="132" r="1.3"/><circle cx="30" cy="167" r="1.3"/>
+      <circle cx="32" cy="171" r="1.3"/><circle cx="40" cy="170" r="1.3"/>
+    </g>
+  </g>
+</defs>
+<rect width="860" height="333" fill="#f9fbfe" rx="10"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#172e4b">
+  <g font-size="19" font-weight="bold"><text x="30" y="32">Saved outline</text><text x="454" y="32">Proposed outline · unsaved</text></g>
+  <g transform="translate(-6 -262) scale(3)">
+    <polygon points="20,135 70,113 75,124 109,112 128,132 30,167 32,171 40,170" stroke="#32558a" stroke-width=".8" fill="#c7dbf3"/>
+    <use href="#base"/>
+    <path d="M128 132 L30 167 M40 170 L20 135" stroke="#c13531" stroke-width="1.3"/>
+    <circle cx="36.8" cy="164.6" r="5.3" fill="none" stroke="#a32626" stroke-width=".8"/>
+  </g>
+  <g transform="translate(418 -262) scale(3)">
+    <polygon points="20,135 70,113 75,124 109,112 128,132 40,170 32,171 30,167" stroke="#0c6a62" stroke-width="1" fill="#bae6de"/>
+    <use href="#base"/>
+    <path d="M128 132 L40 170 32 171 30 167 20 135" stroke="#0c6a62" stroke-width="1.3" fill="none"/>
+  </g>
+  <g font-size="15"><text x="30" y="306">3,089 pixels · Edges 5 and 8 cross</text><text x="454" y="306">3,505 pixels · Adds 416 pixels</text></g>
+  <text x="30" y="325" font-size="12" fill="#49657b">Same crop and scale on both sides. Pixel counts refer to the 480 × 270 reference image.</text>
+</g>
+</svg>

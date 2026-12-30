@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 from evaluation.garbage.replay import isolate
-from test_disposal import CFG, POLICY, clip
+from tests.garbage_monitoring.test_disposal import CFG, POLICY, clip
 
 
 class ReviewAPI(unittest.TestCase):
@@ -17,7 +17,7 @@ class ReviewAPI(unittest.TestCase):
         cls.env = patch.dict(os.environ)
         cls.env.start()
         isolate(Path(cls.tmp.name), "review")
-        import dashboard_pro as dp
+        from backend import dashboard as dp
         cls.dp = dp
         assert Path(dp.HISTORY_FILE).is_relative_to(cls.tmp.name)
         cls.dp.disposal.cfg.update(CFG)
@@ -54,10 +54,27 @@ class ReviewAPI(unittest.TestCase):
         self.assertEqual(self.client.get("/api/garbage/policies/b").json,POLICY)
         self.assertEqual(self.client.put("/api/garbage/policies/b",headers=self.h,json={"unknown":[]}).status_code,400)
         self.assertEqual(self.client.get("/api/garbage/health").status_code,200)
+        health = self.client.get("/api/garbage/health").json
+        self.assertIn("profile", health)
+        self.assertIn("limit", health["registered_ai"])
+        self.assertIn("active", health["registered_ai"])
         self.user["role"] = "operator"
         self.assertEqual(self.client.get("/api/garbage/reviews").status_code,403)
         self.user = None
         self.assertEqual(self.client.get("/api/garbage/health").status_code,401)
+
+    def test_empty_gallery_mode_and_admin_link(self):
+        from flask import render_template
+        with self.dp.app.test_request_context("/"):
+            for mode, expected in (("shadow", "without saving"), ("review", "administrator confirms"),
+                                   ("disabled", "monitoring is disabled")):
+                html = render_template("_evidence_gallery.html", disposal_mode=mode,
+                                       current_user=self.user, evidence={})
+                self.assertIn(expected, html)
+                self.assertIn("/admin/disposal", html)
+            html = render_template("_evidence_gallery.html", disposal_mode="review",
+                                   current_user={"role": "operator"}, evidence={})
+            self.assertNotIn("/admin/disposal", html)
 
     def test_publish_once(self):
         before = len(self.dp.violation_history)
@@ -74,6 +91,8 @@ class ReviewAPI(unittest.TestCase):
         self.assertEqual(len(self.dp.violation_history),before+1)
         record = self.dp.violation_history[-1]
         self.assertEqual(record["review_id"],row["id"])
+        self.assertEqual(record["review_status"],"confirmed")
+        self.assertEqual(record["zone_id"],"monitored_zones[0]")
         self.assertTrue(Path(record["evidence"]).is_file())
         self.assertEqual(self.client.post(path+"/decision",headers=self.h,json={"decision":"rejected"}).status_code,409)
         self.assertEqual(self.client.get("/api/latest-event").json["category"],"garbage")

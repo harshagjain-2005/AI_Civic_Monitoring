@@ -7,8 +7,8 @@ import sqlite3
 from .config import validate
 
 
-def register_reviews(app, service, publish):
-    import auth
+def register_reviews(app, service, publish, save_policy=None, refresh=None, manager=None):
+    from backend import auth
     bp = Blueprint("disposal", __name__)
 
     @bp.before_request
@@ -24,14 +24,18 @@ def register_reviews(app, service, publish):
 
     def project(row):
         db = service.storage()
-        image = db.frame(row["id"], len(row["timestamps"])-1)
+        image = db.frame(row["id"], row["interaction_frame"])
         if not image:
             raise OSError("No landing evidence")
         publish(row, image)
         db.projected(row["id"])
+        if hasattr(service, "incidents"):
+            service.incidents.sync_review(dict(row, projected=1))
 
     def recover():
         try:
+            if hasattr(service, "incidents"):
+                service.incidents.recover_reviews(service.storage())
             for row in service.storage().list(unprojected=True):
                 project(row)
         except (OSError, sqlite3.Error) as exc:
@@ -49,8 +53,15 @@ def register_reviews(app, service, publish):
 
     @bp.get("/api/garbage/health")
     def health():
-        with service.lock:
-            return jsonify(mode=service.mode, device=service.cfg["device"], cameras=service.health, recent=list(service.recent))
+        # Read slot assignment independently. A previous frame in health is
+        # not proof that a camera is still being analyzed.
+        slots = None
+        if manager is not None:
+            slots = dict(active=manager.active_ai_camera_ids(), limit=manager.get_max_analyzed_cameras())
+        with service.lock, service.health_lock:
+            return jsonify(mode=service.mode, profile=service.cfg.get("profile", "original"),
+                           registered_ai=slots, device=service.cfg["device"],
+                           cameras=service.health, recent=list(service.recent))
 
     @bp.get("/api/garbage/reviews")
     def reviews():
@@ -99,17 +110,26 @@ def register_reviews(app, service, publish):
                 return jsonify(error="Decision already recorded"), 409
             if status == "confirmed" and not row["projected"]:
                 project(row)
+            if hasattr(service, "incidents"):
+                service.incidents.sync_review(get(uid))
             return jsonify(get(uid))
 
     @bp.route("/api/garbage/policies/<cid>", methods=["GET","PUT"])
     def policies(cid):
         if not re.fullmatch(r"[a-zA-Z0-9_-]{1,96}", cid):
             abort(400)
+        cid = cid.lower()
         if request.method == "PUT":
             try:
-                return jsonify(service.configure(cid, request.get_json(silent=True)))
+                return jsonify((save_policy or service.configure)(cid, request.get_json(silent=True)))
+            except OSError:
+                return jsonify(error="Could not persist disposal zones."), 500
+            except RuntimeError as exc:
+                return jsonify(error=str(exc)), 409
             except ValueError as exc:
                 return jsonify(error=str(exc)), 400
+        if refresh:
+            refresh()
         return jsonify(validate(service.policies.get(cid, {})))
 
     app.register_blueprint(bp)

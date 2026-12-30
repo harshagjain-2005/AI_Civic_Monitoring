@@ -1,0 +1,5792 @@
+{
+  "scope": "Experimental development and paired research pilot. No promotion.",
+  "deployment_ready": false,
+  "targets": {
+    "precision": 0.9,
+    "recall": 0.85,
+    "f1": 0.87
+  },
+  "hardware": {
+    "cpu": "i5-12450H",
+    "logical_cpus": 12,
+    "ram_gib": 15.65,
+    "gpu": "RTX 2050",
+    "vram_gib": 4
+  },
+  "stage3": {
+    "development": {
+      "tp": 12,
+      "fp": 5,
+      "fn": 18,
+      "duplicates": 0,
+      "clips": 60,
+      "frames": 7596,
+      "positives": 30,
+      "playable": 17,
+      "negative_alerts": 2,
+      "precision": 0.7058823529411765,
+      "recall": 0.4,
+      "f1": 0.5106382978723404,
+      "negative_seconds": 786.305,
+      "false_alarms_per_negative_hour": 9.156748229875197,
+      "duplicate_rate": 0.0,
+      "evidence_rate": 1.0,
+      "onset_to_review_p50_p95_s": [
+        1.15,
+        2.09
+      ],
+      "frame_p50_p95_ms": [
+        76.894,
+        306.626
+      ],
+      "fps": 5.69,
+      "peak_rss_mb": 2096.2,
+      "gpu_sample_peak_mib": 1165
+    },
+    "pilot": {
+      "trespassing": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 10,
+        "negative_alerts": 0,
+        "negative_seconds": 65.02301769230769,
+        "duplicates": 0,
+        "calls": 1300,
+        "elapsed": 99.87062770000375,
+        "source_seconds": 259.42301769230767,
+        "assets": 18,
+        "retrieved": 18,
+        "captured": 3,
+        "complete": 2,
+        "correct_meta": 3,
+        "videos": 6,
+        "precision": 1.0,
+        "recall": 0.23076923076923078,
+        "f1": 0.375,
+        "precision_wilson": [
+          0.4384939195509822,
+          1.0
+        ],
+        "recall_wilson": [
+          0.08179379092465712,
+          0.5025687399512693
+        ],
+        "duplicate_rate": 0.0,
+        "negative_per_hour": 0.0,
+        "fp_per_all_hours": 0.0,
+        "latency_p50_p95": [
+          1.8400000000000003,
+          2.2719999999999985
+        ],
+        "calls_per_s": 13.016840185534862,
+        "capture_rate": 1.0,
+        "category_source_rate": 1.0,
+        "asset_rate": 1.0,
+        "zero_alarm_poisson_upper_95_per_negative_hour": 165.85874614167903
+      },
+      "noparking": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 2,
+        "negative_alerts": 0,
+        "negative_seconds": 65.02301769230769,
+        "duplicates": 0,
+        "calls": 976,
+        "elapsed": 133.27517450000232,
+        "source_seconds": 195.05696486675487,
+        "assets": 12,
+        "retrieved": 12,
+        "captured": 2,
+        "complete": 1,
+        "correct_meta": 2,
+        "videos": 3,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "f1": 0.4,
+        "precision_wilson": [
+          0.09452865480086611,
+          0.905471345199134
+        ],
+        "recall_wilson": [
+          0.061490315276160515,
+          0.7923450448735121
+        ],
+        "duplicate_rate": 0.0,
+        "negative_per_hour": 0.0,
+        "fp_per_all_hours": 18.456146913078403,
+        "latency_p50_p95": [
+          7.99,
+          7.99
+        ],
+        "calls_per_s": 7.323194313281376,
+        "capture_rate": 1.0,
+        "category_source_rate": 1.0,
+        "asset_rate": 1.0,
+        "zero_alarm_poisson_upper_95_per_negative_hour": 165.85874614167903
+      },
+      "garbage": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "negative_alerts": 0,
+        "negative_seconds": 375.8512315334215,
+        "duplicates": 0,
+        "calls": 1949,
+        "elapsed": 213.26669730000322,
+        "source_seconds": 389.1078997972772,
+        "assets": 6,
+        "retrieved": 6,
+        "captured": 1,
+        "complete": 1,
+        "correct_meta": 1,
+        "videos": 10,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_wilson": [
+          0.20654329147389294,
+          1.0
+        ],
+        "recall_wilson": [
+          0.20654329147389294,
+          1.0
+        ],
+        "duplicate_rate": 0.0,
+        "negative_per_hour": 0.0,
+        "fp_per_all_hours": 0.0,
+        "latency_p50_p95": [
+          3.1873502635361763,
+          3.1873502635361763
+        ],
+        "calls_per_s": 9.138792060245267,
+        "capture_rate": 1.0,
+        "category_source_rate": 1.0,
+        "asset_rate": 1.0,
+        "zero_alarm_poisson_upper_95_per_negative_hour": 28.693896094990905
+      },
+      "garbage_iwdd": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "negative_alerts": 0,
+        "negative_seconds": 20.954266666666665,
+        "duplicates": 0,
+        "calls": 171,
+        "elapsed": 22.5657930999987,
+        "source_seconds": 34.21093493052228,
+        "assets": 6,
+        "retrieved": 6,
+        "captured": 1,
+        "complete": 1,
+        "correct_meta": 1,
+        "videos": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_wilson": [
+          0.20654329147389294,
+          1.0
+        ],
+        "recall_wilson": [
+          0.20654329147389294,
+          1.0
+        ],
+        "duplicate_rate": 0.0,
+        "negative_per_hour": 0.0,
+        "fp_per_all_hours": 0.0,
+        "latency_p50_p95": [
+          3.1873502635361763,
+          3.1873502635361763
+        ],
+        "calls_per_s": 7.5778413478412086,
+        "capture_rate": 1.0,
+        "category_source_rate": 1.0,
+        "asset_rate": 1.0
+      },
+      "garbage_street": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "negative_alerts": 0,
+        "negative_seconds": 195.05696486675487,
+        "duplicates": 0,
+        "calls": 976,
+        "elapsed": 133.27517450000232,
+        "source_seconds": 195.05696486675487,
+        "assets": 0,
+        "retrieved": 0,
+        "captured": 0,
+        "complete": 0,
+        "correct_meta": 0,
+        "videos": 3,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "precision_wilson": null,
+        "recall_wilson": null,
+        "duplicate_rate": null,
+        "negative_per_hour": 0.0,
+        "fp_per_all_hours": 0.0,
+        "latency_p50_p95": null,
+        "calls_per_s": 7.323194313281376,
+        "capture_rate": null,
+        "category_source_rate": null,
+        "asset_rate": null
+      },
+      "garbage_caviar": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "negative_alerts": 0,
+        "negative_seconds": 159.84,
+        "duplicates": 0,
+        "calls": 802,
+        "elapsed": 57.425729700002194,
+        "source_seconds": 159.84,
+        "assets": 0,
+        "retrieved": 0,
+        "captured": 0,
+        "complete": 0,
+        "correct_meta": 0,
+        "videos": 4,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "precision_wilson": null,
+        "recall_wilson": null,
+        "duplicate_rate": null,
+        "negative_per_hour": 0.0,
+        "fp_per_all_hours": 0.0,
+        "latency_p50_p95": null,
+        "calls_per_s": 13.965865199967487,
+        "capture_rate": null,
+        "category_source_rate": null,
+        "asset_rate": null
+      }
+    },
+    "storage": {
+      "matching_hashes": 30,
+      "different_roles": [],
+      "assets": 30,
+      "bytes_saved": 41169032,
+      "reduction": 0.4741768360908357
+    }
+  },
+  "saved": {
+    "zone_sha256": "148d3af4378503e86855b323835f6a80313bce8042a57ce14d5987ca512a894f",
+    "elapsed": 85.53355729999976,
+    "fps": 8.566708717205938,
+    "wall_fps": 8.429440125717793,
+    "evidence": [
+      {
+        "source": "cam_demo_garbage_throwing_02",
+        "category": "garbage",
+        "state": "available",
+        "assets": 6,
+        "frames": 57,
+        "max_downsampled_frame_mae": 0.6825,
+        "snapshot_mae": 1.0443989519032921
+      },
+      {
+        "source": "cam_demo_trespassing_01",
+        "category": "trespassing",
+        "state": "available",
+        "assets": 6,
+        "frames": 46,
+        "max_downsampled_frame_mae": 0.7786342592592592,
+        "snapshot_mae": 0.8262728266460906
+      }
+    ],
+    "streams": [
+      {
+        "source": "cam_demo_garbage_throwing_01",
+        "calls": 114,
+        "frames": 342,
+        "windows": 0
+      },
+      {
+        "source": "cam_demo_garbage_throwing_02",
+        "calls": 168,
+        "frames": 168,
+        "windows": 14
+      },
+      {
+        "source": "cam_demo_trespassing_01",
+        "calls": 130,
+        "frames": 780,
+        "windows": 0
+      },
+      {
+        "source": "cam_demo_trespassing_02",
+        "calls": 75,
+        "frames": 150,
+        "windows": 0
+      },
+      {
+        "source": "cam_demo_no_parking_01",
+        "calls": 140,
+        "frames": 420,
+        "windows": 0
+      },
+      {
+        "source": "cam_demo_no_parking_02",
+        "calls": 94,
+        "frames": 282,
+        "windows": 0
+      }
+    ]
+  },
+  "exposed_failures": {
+    "cases": {
+      "vid0001": {
+        "reason": "no crossing",
+        "subtype": "static dumping",
+        "onset": 4,
+        "peak": 0.6712572574615479,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 19,
+          "person_frames": 19,
+          "person_ids": [
+            7
+          ],
+          "raw_frames": 19,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0004": {
+        "reason": "no crossing",
+        "subtype": "dynamic dumping",
+        "onset": 15,
+        "peak": 0.3638343811035156,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 0,
+          "person_ids": [],
+          "raw_frames": 21,
+          "tracked_frames": 21,
+          "track_ids": [
+            1,
+            6,
+            9
+          ]
+        },
+        "events": []
+      },
+      "vid0026": {
+        "reason": "no crossing",
+        "subtype": "static dumping",
+        "onset": 11,
+        "peak": 0.03917579725384712,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 10,
+          "person_ids": [
+            5,
+            6,
+            12
+          ],
+          "raw_frames": 18,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0058": {
+        "reason": "no crossing",
+        "subtype": "static dumping",
+        "onset": 11,
+        "peak": 0.08239101618528366,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 21,
+          "person_ids": [
+            3
+          ],
+          "raw_frames": 21,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0128": {
+        "reason": "off-time trigger",
+        "subtype": "static dumping",
+        "onset": 7,
+        "peak": 0.9806936383247375,
+        "fp": 1,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 2,
+          "person_ids": [
+            1
+          ],
+          "raw_frames": 0,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": [
+          {
+            "release": 1.3839444294571877,
+            "time": 3.0,
+            "action": "suspected_disposal",
+            "confidence": 0.9329522848129272
+          }
+        ]
+      },
+      "vid0129": {
+        "reason": "no crossing",
+        "subtype": "static dumping",
+        "onset": 7,
+        "peak": 0.8178730607032776,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 0,
+          "person_ids": [],
+          "raw_frames": 21,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0157": {
+        "reason": "no crossing",
+        "subtype": "dynamic dumping",
+        "onset": 7,
+        "peak": 0.8860849738121033,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 0,
+          "person_ids": [],
+          "raw_frames": 21,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0195": {
+        "reason": "no crossing",
+        "subtype": "static dumping",
+        "onset": 9,
+        "peak": 0.7763814926147461,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 20,
+          "person_frames": 3,
+          "person_ids": [
+            20
+          ],
+          "raw_frames": 20,
+          "tracked_frames": 20,
+          "track_ids": [
+            2
+          ]
+        },
+        "events": []
+      },
+      "vid0246": {
+        "reason": "no crossing",
+        "subtype": "dynamic dumping",
+        "onset": 4,
+        "peak": 0.8840331435203552,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 11,
+          "person_ids": [
+            1
+          ],
+          "raw_frames": 21,
+          "tracked_frames": 9,
+          "track_ids": [
+            1
+          ]
+        },
+        "events": []
+      },
+      "vid0316": {
+        "reason": "off-time trigger",
+        "subtype": "dynamic dumping",
+        "onset": 6,
+        "peak": 0.972226083278656,
+        "fp": 1,
+        "fn": 1,
+        "context": {
+          "frames": 19,
+          "person_frames": 15,
+          "person_ids": [
+            4
+          ],
+          "raw_frames": 19,
+          "tracked_frames": 19,
+          "track_ids": [
+            1
+          ]
+        },
+        "events": [
+          {
+            "release": 3.0022099599242207,
+            "time": 4.6,
+            "action": "suspected_disposal",
+            "confidence": 0.9722363948822021
+          }
+        ]
+      },
+      "vid0334": {
+        "reason": "off-time trigger",
+        "subtype": "dynamic dumping",
+        "onset": 21,
+        "peak": 0.9874513745307922,
+        "fp": 1,
+        "fn": 1,
+        "context": {
+          "frames": 19,
+          "person_frames": 5,
+          "person_ids": [
+            3
+          ],
+          "raw_frames": 18,
+          "tracked_frames": 10,
+          "track_ids": [
+            2
+          ]
+        },
+        "events": [
+          {
+            "release": 10.783677884986002,
+            "time": 12.303958333333332,
+            "action": "suspected_disposal",
+            "confidence": 0.9656921029090881
+          }
+        ]
+      },
+      "vid0349": {
+        "reason": "no crossing",
+        "subtype": "static dumping",
+        "onset": 4,
+        "peak": 0.3256426155567169,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 6,
+          "person_ids": [
+            5,
+            6
+          ],
+          "raw_frames": 21,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0365": {
+        "reason": "no crossing",
+        "subtype": "dynamic dumping",
+        "onset": 3,
+        "peak": 0.7153164744377136,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 20,
+          "person_frames": 11,
+          "person_ids": [
+            3
+          ],
+          "raw_frames": 20,
+          "tracked_frames": 20,
+          "track_ids": [
+            1
+          ]
+        },
+        "events": []
+      },
+      "vid0386": {
+        "reason": "no crossing",
+        "subtype": "static dumping",
+        "onset": 7,
+        "peak": 0.3202333450317383,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 21,
+          "person_ids": [
+            1
+          ],
+          "raw_frames": 19,
+          "tracked_frames": 9,
+          "track_ids": [
+            3,
+            5
+          ]
+        },
+        "events": []
+      },
+      "vid0400": {
+        "reason": "no crossing",
+        "subtype": "dynamic dumping",
+        "onset": 3,
+        "peak": 0.06892159581184387,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 21,
+          "person_frames": 0,
+          "person_ids": [],
+          "raw_frames": 5,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0448": {
+        "reason": "normal false alert",
+        "subtype": "normal",
+        "onset": -1,
+        "peak": 0.9668319225311279,
+        "fp": 1,
+        "fn": 0,
+        "context": null,
+        "events": [
+          {
+            "release": 0.7795137771973024,
+            "time": 3.0030030030030033,
+            "action": "suspected_disposal",
+            "confidence": 0.9668697118759155
+          }
+        ]
+      },
+      "vid0483": {
+        "reason": "no crossing",
+        "subtype": "static dumping",
+        "onset": 23,
+        "peak": 0.006335429381579161,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 25,
+          "person_frames": 0,
+          "person_ids": [],
+          "raw_frames": 19,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0486": {
+        "reason": "no crossing",
+        "subtype": "dynamic dumping",
+        "onset": 13,
+        "peak": 0.8529329299926758,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 20,
+          "person_frames": 0,
+          "person_ids": [],
+          "raw_frames": 0,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0494": {
+        "reason": "no crossing",
+        "subtype": "static dumping",
+        "onset": 15,
+        "peak": 0.14645524322986603,
+        "fp": 0,
+        "fn": 1,
+        "context": {
+          "frames": 20,
+          "person_frames": 0,
+          "person_ids": [],
+          "raw_frames": 0,
+          "tracked_frames": 0,
+          "track_ids": []
+        },
+        "events": []
+      },
+      "vid0500": {
+        "reason": "normal false alert",
+        "subtype": "normal",
+        "onset": -1,
+        "peak": 0.9574446082115173,
+        "fp": 1,
+        "fn": 0,
+        "context": null,
+        "events": [
+          {
+            "release": 2.517729079723358,
+            "time": 4.6,
+            "action": "suspected_disposal",
+            "confidence": 0.9515241980552673
+          }
+        ]
+      },
+      "lab_walk2_0": {
+        "reason": "insufficient observations",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 13,
+        "observed": 1,
+        "distinct": 1,
+        "changes": 0,
+        "runs": 1
+      },
+      "lab_walk2_1": {
+        "reason": "no nearby track",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 17,
+        "observed": 0,
+        "distinct": 0,
+        "changes": 0,
+        "runs": 0
+      },
+      "lab_walk2_2": {
+        "reason": "no nearby track",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 8,
+        "observed": 0,
+        "distinct": 0,
+        "changes": 0,
+        "runs": 0
+      },
+      "lab_browse2_1": {
+        "reason": "no nearby track",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 18,
+        "observed": 0,
+        "distinct": 0,
+        "changes": 0,
+        "runs": 0
+      },
+      "lab_leftbox_0": {
+        "reason": "fragmented support",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 63,
+        "observed": 4,
+        "distinct": 3,
+        "changes": 2,
+        "runs": 3
+      },
+      "lab_leftbox_1": {
+        "reason": "no nearby track",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 31,
+        "observed": 0,
+        "distinct": 0,
+        "changes": 0,
+        "runs": 0
+      },
+      "lab_leftbag_pickedup_0": {
+        "reason": "interrupted support",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 17,
+        "observed": 3,
+        "distinct": 1,
+        "changes": 0,
+        "runs": 2
+      },
+      "lab_leftbag_pickedup_3": {
+        "reason": "no nearby track",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 12,
+        "observed": 0,
+        "distinct": 0,
+        "changes": 0,
+        "runs": 0
+      },
+      "lab_meet_walktogether1_0": {
+        "reason": "insufficient observations",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 18,
+        "observed": 1,
+        "distinct": 1,
+        "changes": 0,
+        "runs": 1
+      },
+      "lab_meet_walktogether1_1": {
+        "reason": "no nearby track",
+        "fp": 0,
+        "fn": 1,
+        "category": "trespassing",
+        "ticks": 7,
+        "observed": 0,
+        "distinct": 0,
+        "changes": 0,
+        "runs": 0
+      },
+      "field_teteg_0": {
+        "reason": "outside class vocabulary",
+        "fp": 0,
+        "fn": 1,
+        "category": "noparking",
+        "ticks": 325,
+        "observed": 55,
+        "distinct": 2,
+        "changes": 1,
+        "runs": 23
+      },
+      "field_teteg_1": {
+        "reason": "no nearby track",
+        "fp": 0,
+        "fn": 1,
+        "category": "noparking",
+        "ticks": 195,
+        "observed": 0,
+        "distinct": 0,
+        "changes": 0,
+        "runs": 0
+      },
+      "field_kemantren_extra": {
+        "reason": "traffic wait",
+        "fp": 1,
+        "fn": 0,
+        "decision": 31.359
+      }
+    },
+    "counts": {
+      "no crossing": 15,
+      "off-time trigger": 3,
+      "normal false alert": 2,
+      "insufficient observations": 2,
+      "no nearby track": 7,
+      "fragmented support": 1,
+      "interrupted support": 1,
+      "outside class vocabulary": 1,
+      "traffic wait": 1
+    }
+  },
+  "detector_screen": {
+    "lobby_rfnano": [
+      {
+        "name": "rfnano",
+        "samples": 975,
+        "p50_p95_ms": [
+          60.887300000104005,
+          73.45305999986067
+        ],
+        "detector_fps": 16.21487494127061,
+        "peak_mib": 149.51904296875,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "box_hits": 617,
+        "box_extras": 205,
+        "box_missed": 746,
+        "tp": 12,
+        "fp": 6,
+        "fn": 1,
+        "duplicates": 2,
+        "box_precision": 0.7506082725060828,
+        "box_recall": 0.45267791636096844,
+        "event_f1": 0.7741935483870968
+      },
+      {
+        "name": "rfnano",
+        "samples": 975,
+        "p50_p95_ms": [
+          60.887300000104005,
+          73.45305999986067
+        ],
+        "detector_fps": 16.21487494127061,
+        "peak_mib": 149.51904296875,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "box_hits": 617,
+        "box_extras": 205,
+        "box_missed": 746,
+        "tp": 12,
+        "fp": 6,
+        "fn": 1,
+        "duplicates": 2,
+        "box_precision": 0.7506082725060828,
+        "box_recall": 0.45267791636096844,
+        "event_f1": 0.7741935483870968
+      },
+      {
+        "name": "rfnano",
+        "samples": 975,
+        "p50_p95_ms": [
+          60.887300000104005,
+          73.45305999986067
+        ],
+        "detector_fps": 16.21487494127061,
+        "peak_mib": 149.51904296875,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "box_hits": 748,
+        "box_extras": 786,
+        "box_missed": 615,
+        "tp": 12,
+        "fp": 10,
+        "fn": 1,
+        "duplicates": 2,
+        "box_precision": 0.4876140808344198,
+        "box_recall": 0.5487894350696992,
+        "event_f1": 0.6857142857142857
+      }
+    ],
+    "lobby_v8large": [
+      {
+        "name": "v8large",
+        "samples": 975,
+        "p50_p95_ms": [
+          17.174399999930756,
+          22.058184999968926
+        ],
+        "detector_fps": 56.05738876897981,
+        "peak_mib": 134.83251953125,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "box_hits": 137,
+        "box_extras": 6,
+        "box_missed": 1226,
+        "tp": 5,
+        "fp": 1,
+        "fn": 8,
+        "duplicates": 0,
+        "box_precision": 0.958041958041958,
+        "box_recall": 0.10051357300073367,
+        "event_f1": 0.5263157894736842
+      },
+      {
+        "name": "v8large",
+        "samples": 975,
+        "p50_p95_ms": [
+          17.174399999930756,
+          22.058184999968926
+        ],
+        "detector_fps": 56.05738876897981,
+        "peak_mib": 134.83251953125,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "box_hits": 137,
+        "box_extras": 6,
+        "box_missed": 1226,
+        "tp": 6,
+        "fp": 1,
+        "fn": 7,
+        "duplicates": 0,
+        "box_precision": 0.958041958041958,
+        "box_recall": 0.10051357300073367,
+        "event_f1": 0.6
+      },
+      {
+        "name": "v8large",
+        "samples": 975,
+        "p50_p95_ms": [
+          17.174399999930756,
+          22.058184999968926
+        ],
+        "detector_fps": 56.05738876897981,
+        "peak_mib": 134.83251953125,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "box_hits": 233,
+        "box_extras": 158,
+        "box_missed": 1130,
+        "tp": 9,
+        "fp": 1,
+        "fn": 4,
+        "duplicates": 0,
+        "box_precision": 0.5959079283887468,
+        "box_recall": 0.17094644167278064,
+        "event_f1": 0.782608695652174
+      }
+    ],
+    "lobby_v8rotated": [
+      {
+        "name": "v8rotated",
+        "samples": 975,
+        "p50_p95_ms": [
+          11.415700000043216,
+          21.804960000122257
+        ],
+        "detector_fps": 76.35991620890007,
+        "peak_mib": 90.98046875,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "box_hits": 212,
+        "box_extras": 1,
+        "box_missed": 1151,
+        "tp": 8,
+        "fp": 2,
+        "fn": 5,
+        "duplicates": 1,
+        "box_precision": 0.9953051643192489,
+        "box_recall": 0.15553925165077037,
+        "event_f1": 0.6956521739130435
+      },
+      {
+        "name": "v8rotated",
+        "samples": 975,
+        "p50_p95_ms": [
+          11.415700000043216,
+          21.804960000122257
+        ],
+        "detector_fps": 76.35991620890007,
+        "peak_mib": 90.98046875,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "box_hits": 212,
+        "box_extras": 1,
+        "box_missed": 1151,
+        "tp": 9,
+        "fp": 5,
+        "fn": 4,
+        "duplicates": 3,
+        "box_precision": 0.9953051643192489,
+        "box_recall": 0.15553925165077037,
+        "event_f1": 0.6666666666666666
+      },
+      {
+        "name": "v8rotated",
+        "samples": 975,
+        "p50_p95_ms": [
+          11.415700000043216,
+          21.804960000122257
+        ],
+        "detector_fps": 76.35991620890007,
+        "peak_mib": 90.98046875,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "box_hits": 324,
+        "box_extras": 12,
+        "box_missed": 1039,
+        "tp": 10,
+        "fp": 5,
+        "fn": 3,
+        "duplicates": 3,
+        "box_precision": 0.9642857142857143,
+        "box_recall": 0.23771093176815847,
+        "event_f1": 0.7142857142857143
+      }
+    ],
+    "lobby_yolo11s": [
+      {
+        "name": "yolo11s",
+        "samples": 975,
+        "p50_p95_ms": [
+          18.823299999894516,
+          33.94520999997894
+        ],
+        "detector_fps": 47.984430500692085,
+        "peak_mib": 117.9375,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "box_hits": 166,
+        "box_extras": 13,
+        "box_missed": 1197,
+        "tp": 6,
+        "fp": 1,
+        "fn": 7,
+        "duplicates": 0,
+        "box_precision": 0.9273743016759777,
+        "box_recall": 0.12179016874541453,
+        "event_f1": 0.6
+      },
+      {
+        "name": "yolo11s",
+        "samples": 975,
+        "p50_p95_ms": [
+          18.823299999894516,
+          33.94520999997894
+        ],
+        "detector_fps": 47.984430500692085,
+        "peak_mib": 117.9375,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "box_hits": 166,
+        "box_extras": 13,
+        "box_missed": 1197,
+        "tp": 8,
+        "fp": 1,
+        "fn": 5,
+        "duplicates": 0,
+        "box_precision": 0.9273743016759777,
+        "box_recall": 0.12179016874541453,
+        "event_f1": 0.7272727272727273
+      },
+      {
+        "name": "yolo11s",
+        "samples": 975,
+        "p50_p95_ms": [
+          18.823299999894516,
+          33.94520999997894
+        ],
+        "detector_fps": 47.984430500692085,
+        "peak_mib": 117.9375,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "box_hits": 259,
+        "box_extras": 51,
+        "box_missed": 1104,
+        "tp": 9,
+        "fp": 3,
+        "fn": 4,
+        "duplicates": 2,
+        "box_precision": 0.8354838709677419,
+        "box_recall": 0.19002201027146,
+        "event_f1": 0.72
+      }
+    ],
+    "lobby_yolo26n": [
+      {
+        "name": "yolo26n",
+        "samples": 975,
+        "p50_p95_ms": [
+          14.362099999971178,
+          22.997644999895783
+        ],
+        "detector_fps": 64.14992546260964,
+        "peak_mib": 70.7783203125,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "box_hits": 76,
+        "box_extras": 0,
+        "box_missed": 1287,
+        "tp": 3,
+        "fp": 0,
+        "fn": 10,
+        "duplicates": 0,
+        "box_precision": 1.0,
+        "box_recall": 0.05575935436537051,
+        "event_f1": 0.375
+      },
+      {
+        "name": "yolo26n",
+        "samples": 975,
+        "p50_p95_ms": [
+          14.362099999971178,
+          22.997644999895783
+        ],
+        "detector_fps": 64.14992546260964,
+        "peak_mib": 70.7783203125,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "box_hits": 76,
+        "box_extras": 0,
+        "box_missed": 1287,
+        "tp": 5,
+        "fp": 0,
+        "fn": 8,
+        "duplicates": 0,
+        "box_precision": 1.0,
+        "box_recall": 0.05575935436537051,
+        "event_f1": 0.5555555555555556
+      },
+      {
+        "name": "yolo26n",
+        "samples": 975,
+        "p50_p95_ms": [
+          14.362099999971178,
+          22.997644999895783
+        ],
+        "detector_fps": 64.14992546260964,
+        "peak_mib": 70.7783203125,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "box_hits": 152,
+        "box_extras": 40,
+        "box_missed": 1211,
+        "tp": 6,
+        "fp": 1,
+        "fn": 7,
+        "duplicates": 1,
+        "box_precision": 0.7916666666666666,
+        "box_recall": 0.11151870873074102,
+        "event_f1": 0.6
+      }
+    ],
+    "lobby_yolo26s": [
+      {
+        "name": "yolo26s",
+        "samples": 975,
+        "p50_p95_ms": [
+          15.73804999998174,
+          23.932719999720565
+        ],
+        "detector_fps": 58.49422894675287,
+        "peak_mib": 117.986328125,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "box_hits": 237,
+        "box_extras": 14,
+        "box_missed": 1126,
+        "tp": 8,
+        "fp": 0,
+        "fn": 5,
+        "duplicates": 0,
+        "box_precision": 0.9442231075697212,
+        "box_recall": 0.17388114453411593,
+        "event_f1": 0.7619047619047619
+      },
+      {
+        "name": "yolo26s",
+        "samples": 975,
+        "p50_p95_ms": [
+          15.73804999998174,
+          23.932719999720565
+        ],
+        "detector_fps": 58.49422894675287,
+        "peak_mib": 117.986328125,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "box_hits": 237,
+        "box_extras": 14,
+        "box_missed": 1126,
+        "tp": 9,
+        "fp": 2,
+        "fn": 4,
+        "duplicates": 1,
+        "box_precision": 0.9442231075697212,
+        "box_recall": 0.17388114453411593,
+        "event_f1": 0.75
+      },
+      {
+        "name": "yolo26s",
+        "samples": 975,
+        "p50_p95_ms": [
+          15.73804999998174,
+          23.932719999720565
+        ],
+        "detector_fps": 58.49422894675287,
+        "peak_mib": 117.986328125,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "box_hits": 339,
+        "box_extras": 116,
+        "box_missed": 1024,
+        "tp": 9,
+        "fp": 2,
+        "fn": 4,
+        "duplicates": 1,
+        "box_precision": 0.7450549450549451,
+        "box_recall": 0.2487160674981658,
+        "event_f1": 0.75
+      }
+    ],
+    "lobby_yolov8n": [
+      {
+        "name": "yolov8n",
+        "samples": 975,
+        "p50_p95_ms": [
+          10.680449999881603,
+          18.061360000001503
+        ],
+        "detector_fps": 83.6758530784231,
+        "peak_mib": 39.54150390625,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "box_hits": 64,
+        "box_extras": 1,
+        "box_missed": 1299,
+        "tp": 3,
+        "fp": 0,
+        "fn": 10,
+        "duplicates": 0,
+        "box_precision": 0.9846153846153847,
+        "box_recall": 0.04695524578136464,
+        "event_f1": 0.375
+      },
+      {
+        "name": "yolov8n",
+        "samples": 975,
+        "p50_p95_ms": [
+          10.680449999881603,
+          18.061360000001503
+        ],
+        "detector_fps": 83.6758530784231,
+        "peak_mib": 39.54150390625,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "box_hits": 64,
+        "box_extras": 1,
+        "box_missed": 1299,
+        "tp": 4,
+        "fp": 0,
+        "fn": 9,
+        "duplicates": 0,
+        "box_precision": 0.9846153846153847,
+        "box_recall": 0.04695524578136464,
+        "event_f1": 0.47058823529411764
+      },
+      {
+        "name": "yolov8n",
+        "samples": 975,
+        "p50_p95_ms": [
+          10.680449999881603,
+          18.061360000001503
+        ],
+        "detector_fps": 83.6758530784231,
+        "peak_mib": 39.54150390625,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "box_hits": 120,
+        "box_extras": 5,
+        "box_missed": 1243,
+        "tp": 4,
+        "fp": 0,
+        "fn": 9,
+        "duplicates": 0,
+        "box_precision": 0.96,
+        "box_recall": 0.0880410858400587,
+        "event_f1": 0.47058823529411764
+      }
+    ],
+    "roads_yolo11s": [
+      {
+        "name": "yolo11s",
+        "samples": 976,
+        "p50_p95_ms": [
+          36.05299999981071,
+          37.731660000054035
+        ],
+        "detector_fps": 27.525791935242232,
+        "peak_mib": 223.3291015625,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.8
+      },
+      {
+        "name": "yolo11s",
+        "samples": 976,
+        "p50_p95_ms": [
+          36.05299999981071,
+          37.731660000054035
+        ],
+        "detector_fps": 27.525791935242232,
+        "peak_mib": 223.3291015625,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.6666666666666666
+      },
+      {
+        "name": "yolo11s",
+        "samples": 976,
+        "p50_p95_ms": [
+          36.05299999981071,
+          37.731660000054035
+        ],
+        "detector_fps": 27.525791935242232,
+        "peak_mib": 223.3291015625,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.8571428571428571
+      }
+    ],
+    "roads_yolo26n": [
+      {
+        "name": "yolo26n",
+        "samples": 976,
+        "p50_p95_ms": [
+          32.05400000024383,
+          51.22168999996575
+        ],
+        "detector_fps": 30.698017665278677,
+        "peak_mib": 107.25634765625,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.8
+      },
+      {
+        "name": "yolo26n",
+        "samples": 976,
+        "p50_p95_ms": [
+          32.05400000024383,
+          51.22168999996575
+        ],
+        "detector_fps": 30.698017665278677,
+        "peak_mib": 107.25634765625,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.8
+      },
+      {
+        "name": "yolo26n",
+        "samples": 976,
+        "p50_p95_ms": [
+          32.05400000024383,
+          51.22168999996575
+        ],
+        "detector_fps": 30.698017665278677,
+        "peak_mib": 107.25634765625,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.8
+      }
+    ],
+    "roads_yolo26s": [
+      {
+        "name": "yolo26s",
+        "samples": 976,
+        "p50_p95_ms": [
+          37.00720000006186,
+          38.73511000010694
+        ],
+        "detector_fps": 26.79694993762965,
+        "peak_mib": 187.4169921875,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.8571428571428571
+      },
+      {
+        "name": "yolo26s",
+        "samples": 976,
+        "p50_p95_ms": [
+          37.00720000006186,
+          38.73511000010694
+        ],
+        "detector_fps": 26.79694993762965,
+        "peak_mib": 187.4169921875,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 1.0
+      },
+      {
+        "name": "yolo26s",
+        "samples": 976,
+        "p50_p95_ms": [
+          37.00720000006186,
+          38.73511000010694
+        ],
+        "detector_fps": 26.79694993762965,
+        "peak_mib": 187.4169921875,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.8
+      }
+    ],
+    "roads_yolov8n": [
+      {
+        "name": "yolov8n",
+        "samples": 976,
+        "p50_p95_ms": [
+          39.097899999887886,
+          53.23843000023771
+        ],
+        "detector_fps": 26.04509767698931,
+        "peak_mib": 95.8818359375,
+        "gate": 0.55,
+        "association_floor": 0.55,
+        "tp": 1,
+        "fp": 1,
+        "fn": 2,
+        "duplicates": 0,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.4
+      },
+      {
+        "name": "yolov8n",
+        "samples": 976,
+        "p50_p95_ms": [
+          39.097899999887886,
+          53.23843000023771
+        ],
+        "detector_fps": 26.04509767698931,
+        "peak_mib": 95.8818359375,
+        "gate": 0.55,
+        "association_floor": 0.1,
+        "tp": 1,
+        "fp": 2,
+        "fn": 2,
+        "duplicates": 1,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.3333333333333333
+      },
+      {
+        "name": "yolov8n",
+        "samples": 976,
+        "p50_p95_ms": [
+          39.097899999887886,
+          53.23843000023771
+        ],
+        "detector_fps": 26.04509767698931,
+        "peak_mib": 95.8818359375,
+        "gate": 0.35,
+        "association_floor": 0.1,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "duplicates": 1,
+        "box_precision": null,
+        "box_recall": null,
+        "event_f1": 0.6666666666666666
+      }
+    ]
+  },
+  "prior_occupancy": [
+    {
+      "detector": "roads_yolov8n",
+      "cid": "field_kemantren",
+      "zone": 0,
+      "time": 7.99,
+      "ticks": 15,
+      "support": 14,
+      "prior_majority": false
+    },
+    {
+      "detector": "roads_yolov8n",
+      "cid": "field_kemantren",
+      "zone": 1,
+      "time": 31.359,
+      "ticks": 25,
+      "support": 7,
+      "prior_majority": false
+    },
+    {
+      "detector": "roads_yolo26s",
+      "cid": "field_teteg",
+      "zone": 0,
+      "time": 5.0,
+      "ticks": 0,
+      "support": 0,
+      "prior_majority": false
+    },
+    {
+      "detector": "roads_yolo26s",
+      "cid": "field_teteg",
+      "zone": 0,
+      "time": 41.0,
+      "ticks": 25,
+      "support": 10,
+      "prior_majority": false
+    },
+    {
+      "detector": "roads_yolo26s",
+      "cid": "field_kemantren",
+      "zone": 0,
+      "time": 26.365000000000002,
+      "ticks": 25,
+      "support": 25,
+      "prior_majority": true
+    },
+    {
+      "detector": "roads_yolo26s",
+      "cid": "field_kemantren",
+      "zone": 1,
+      "time": 31.159000000000002,
+      "ticks": 25,
+      "support": 6,
+      "prior_majority": false
+    }
+  ],
+  "waste_probes": {
+    "original_640": {
+      "hits": 1,
+      "proposals": 51,
+      "p50_p95_ms": [
+        14.570000000048822,
+        25.299179999933585
+      ]
+    },
+    "original_1280": {
+      "hits": 3,
+      "proposals": 116,
+      "p50_p95_ms": [
+        29.460599999993065,
+        59.694399999989386
+      ]
+    },
+    "original_tiles": {
+      "hits": 5,
+      "proposals": 206,
+      "p50_p95_ms": [
+        62.84449999998287,
+        86.55987999995887
+      ]
+    },
+    "trial_640": {
+      "hits": 1,
+      "proposals": 62,
+      "p50_p95_ms": [
+        17.162099999950442,
+        42.3271399999976
+      ]
+    },
+    "trial_1280": {
+      "hits": 2,
+      "proposals": 89,
+      "p50_p95_ms": [
+        35.241400000018075,
+        50.97818000001553
+      ]
+    },
+    "trial_tiles": {
+      "hits": 5,
+      "proposals": 226,
+      "p50_p95_ms": [
+        72.19040000006771,
+        112.84282000001438
+      ]
+    }
+  },
+  "training": {
+    "detector": {
+      "model": "YOLO26n",
+      "checkpoint_sha256": "fc720b56ffec6dacc33f02bf716e13f2d2e66324530a816be824b734a1375886",
+      "input": "c831f83b5736d4f5e737c67afbfd0176a590a3c143a82b0ba9c7586d16d89dae",
+      "dataset": {
+        "source": "https://universe.roboflow.com/akash-my5s0/litter-vw3ru-h7yrt",
+        "version": "litter v1, local export dated May 6 2026",
+        "license": "CC BY 4.0 per README.dataset.txt",
+        "classes": [
+          "can",
+          "lifesaver",
+          "mask",
+          "plasticbottle",
+          "plasticbottlecap",
+          "plasticcover",
+          "thermocoal",
+          "wood"
+        ],
+        "annotation": "YOLO normalized center width height",
+        "original": 1282,
+        "group_holdout": [
+          "Monitoring",
+          "Screenshot",
+          "b",
+          "prepared"
+        ],
+        "counts": {
+          "val": 192,
+          "train": 936
+        },
+        "labels": {
+          "val": {
+            "mask": 24,
+            "plasticcover": 47,
+            "wood": 17,
+            "plasticbottle": 204,
+            "thermocoal": 11,
+            "plasticbottlecap": 16,
+            "can": 92
+          },
+          "train": {
+            "plasticcover": 295,
+            "mask": 92,
+            "wood": 79,
+            "plasticbottlecap": 254,
+            "lifesaver": 28,
+            "plasticbottle": 333,
+            "thermocoal": 249,
+            "can": 186
+          }
+        },
+        "small_at_640": {
+          "val": 6,
+          "train": 27
+        },
+        "screen": {
+          "clipped_rounding": 95,
+          "empty": 3,
+          "polygons_to_boxes": 389,
+          "possible_near": 28,
+          "cross_vendor_split": 13
+        },
+        "limitations": "Filename families proxy for source. Test images audited only for de-duplication. Static labels cannot establish a disposal."
+      },
+      "epochs": 8,
+      "best_map_epoch": 8.0,
+      "settings": {
+        "epochs": 8,
+        "imgsz": 448,
+        "batch": 4,
+        "seed": 317,
+        "device": 0,
+        "workers": 0,
+        "amp": true,
+        "cache": false,
+        "deterministic": true,
+        "patience": 7,
+        "optimizer": "AdamW",
+        "lr0": 0.001,
+        "weight_decay": 0.001,
+        "cos_lr": true,
+        "warmup_epochs": 1.0,
+        "mosaic": 0.45,
+        "close_mosaic": 2,
+        "mixup": 0.0,
+        "save": true,
+        "plots": false,
+        "name": "fit",
+        "verbose": false,
+        "exist_ok": true
+      },
+      "peak_mib": 412.7548828125,
+      "validation": {
+        "metrics/precision(B)": 0.4681231618549952,
+        "metrics/recall(B)": 0.18907563025210083,
+        "metrics/mAP50(B)": 0.16883718962934013,
+        "metrics/mAP50-95(B)": 0.11378129596519014,
+        "fitness": 0.11378129596519014
+      },
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "torch": "2.14.1+cu126"
+    },
+    "group": {
+      "best": {
+        "tp": 7,
+        "fp": 5,
+        "fn": 23,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 10,
+        "static_tp": 4,
+        "dynamic_tp": 3,
+        "night_tp": 1,
+        "precision": 0.5833333333333334,
+        "recall": 0.23333333333333334,
+        "f1": 0.3333333333333333,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.7999999999999972,
+          2.6999999999999993
+        ],
+        "threshold": 0.95,
+        "epoch": 16,
+        "validation_loss": 2.090341806411743,
+        "train_loss": 0.4297046363353729
+      },
+      "stopped": 23,
+      "settings": {
+        "seed": 317,
+        "epochs": 32,
+        "patience": 7,
+        "batch": 6,
+        "learning_rate": 0.0006,
+        "projection_lr": 0.0001,
+        "weight_decay": 0.04,
+        "radius": 1.25,
+        "rank_weight": 0.5,
+        "offset_weight": 0.25,
+        "thresholds": [
+          0.5,
+          0.65,
+          0.75,
+          0.8,
+          0.85,
+          0.875,
+          0.9,
+          0.925,
+          0.95,
+          0.975,
+          0.99,
+          0.995,
+          0.999
+        ],
+        "max_negative_alerts": 2,
+        "mode": "group",
+        "localize": true,
+        "device": "cuda:0",
+        "manifest": "2ac27cb97af208d0ac4a97d30a03912739bcc3952f52029283aef5968638b7b0",
+        "amp": true
+      },
+      "sha256": "1505b27694d4ab9df795c944285e31ca630b424bcfe6774efd64d578b2df2b71",
+      "wall_s": 27.692285299999924,
+      "torch": "2.14.1+cu126",
+      "peak_mib": 506.4365234375,
+      "hardware": "NVIDIA GeForce RTX 2050",
+      "parameters": 833906
+    },
+    "early": {
+      "best": {
+        "tp": 6,
+        "fp": 3,
+        "fn": 24,
+        "negative_alerts": 1,
+        "duplicates": 0,
+        "clip_tp": 8,
+        "static_tp": 1,
+        "dynamic_tp": 5,
+        "night_tp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.2,
+        "f1": 0.3076923076923077,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 4.578385141320054,
+        "latency_p50_p95_s": [
+          1.8999999999999986,
+          2.80155
+        ],
+        "threshold": 0.975,
+        "epoch": 11,
+        "validation_loss": 2.180473804473877,
+        "train_loss": 0.45813262462615967
+      },
+      "stopped": 18,
+      "settings": {
+        "seed": 317,
+        "epochs": 32,
+        "patience": 7,
+        "batch": 6,
+        "learning_rate": 0.0006,
+        "projection_lr": 0.0001,
+        "weight_decay": 0.04,
+        "radius": 1.25,
+        "rank_weight": 0.35,
+        "offset_weight": 0.25,
+        "thresholds": [
+          0.5,
+          0.65,
+          0.75,
+          0.8,
+          0.85,
+          0.875,
+          0.9,
+          0.925,
+          0.95,
+          0.975,
+          0.99,
+          0.995,
+          0.999
+        ],
+        "max_negative_alerts": 2,
+        "mode": "early",
+        "localize": true,
+        "device": "cuda:0",
+        "manifest": "2ac27cb97af208d0ac4a97d30a03912739bcc3952f52029283aef5968638b7b0",
+        "amp": true,
+        "onset_rank": true
+      },
+      "sha256": "468217999fc289a7716b16b5caa22df25bf40bf48dc2e54ba7a4b241fca6ae57",
+      "wall_s": 17.23911989999999,
+      "torch": "2.14.1+cu126",
+      "peak_mib": 498.2265625,
+      "hardware": "NVIDIA GeForce RTX 2050",
+      "parameters": 833906
+    }
+  },
+  "fusion": [
+    {
+      "heads": [
+        "mixed"
+      ],
+      "scheme": "mean",
+      "best": {
+        "tp": 12,
+        "fp": 5,
+        "fn": 18,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 15,
+        "static_tp": 5,
+        "dynamic_tp": 7,
+        "night_tp": 1,
+        "precision": 0.7058823529411765,
+        "recall": 0.4,
+        "f1": 0.5106382978723404,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.149895833333332,
+          2.0899999999999994
+        ],
+        "threshold": 0.925
+      }
+    },
+    {
+      "heads": [
+        "mixed"
+      ],
+      "scheme": "logit",
+      "best": {
+        "tp": 12,
+        "fp": 5,
+        "fn": 18,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 15,
+        "static_tp": 5,
+        "dynamic_tp": 7,
+        "night_tp": 1,
+        "precision": 0.7058823529411765,
+        "recall": 0.4,
+        "f1": 0.5106382978723404,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.149895833333332,
+          2.0899999999999994
+        ],
+        "threshold": 0.925
+      }
+    },
+    {
+      "heads": [
+        "global",
+        "mixed"
+      ],
+      "scheme": "mean",
+      "best": {
+        "tp": 11,
+        "fp": 4,
+        "fn": 19,
+        "negative_alerts": 1,
+        "duplicates": 0,
+        "clip_tp": 14,
+        "static_tp": 5,
+        "dynamic_tp": 6,
+        "night_tp": 1,
+        "precision": 0.7333333333333333,
+        "recall": 0.36666666666666664,
+        "f1": 0.4888888888888889,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 4.578385141320054,
+        "latency_p50_p95_s": [
+          1.5999999999999996,
+          2.2031
+        ],
+        "threshold": 0.85
+      }
+    },
+    {
+      "heads": [
+        "global",
+        "mixed"
+      ],
+      "scheme": "logit",
+      "best": {
+        "tp": 11,
+        "fp": 4,
+        "fn": 19,
+        "negative_alerts": 1,
+        "duplicates": 0,
+        "clip_tp": 14,
+        "static_tp": 5,
+        "dynamic_tp": 6,
+        "night_tp": 1,
+        "precision": 0.7333333333333333,
+        "recall": 0.36666666666666664,
+        "f1": 0.4888888888888889,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 4.578385141320054,
+        "latency_p50_p95_s": [
+          1.2000000000000002,
+          2.2031
+        ],
+        "threshold": 0.9
+      }
+    },
+    {
+      "heads": [
+        "mixed",
+        "group"
+      ],
+      "scheme": "mean",
+      "best": {
+        "tp": 10,
+        "fp": 5,
+        "fn": 20,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 13,
+        "static_tp": 4,
+        "dynamic_tp": 6,
+        "night_tp": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.3333333333333333,
+        "f1": 0.4444444444444444,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.149895833333332,
+          2.909750629722922
+        ],
+        "threshold": 0.925
+      }
+    },
+    {
+      "heads": [
+        "mixed",
+        "group"
+      ],
+      "scheme": "logit",
+      "best": {
+        "tp": 11,
+        "fp": 5,
+        "fn": 19,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 14,
+        "static_tp": 5,
+        "dynamic_tp": 6,
+        "night_tp": 1,
+        "precision": 0.6875,
+        "recall": 0.36666666666666664,
+        "f1": 0.4782608695652174,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.1666666666666643,
+          2.899722921914358
+        ],
+        "threshold": 0.925
+      }
+    },
+    {
+      "heads": [
+        "mixed",
+        "early"
+      ],
+      "scheme": "mean",
+      "best": {
+        "tp": 10,
+        "fp": 10,
+        "fn": 20,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 17,
+        "static_tp": 4,
+        "dynamic_tp": 6,
+        "night_tp": 1,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "f1": 0.4,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.149895833333332,
+          2.008194593271686
+        ],
+        "threshold": 0.875
+      }
+    },
+    {
+      "heads": [
+        "mixed",
+        "early"
+      ],
+      "scheme": "logit",
+      "best": {
+        "tp": 8,
+        "fp": 5,
+        "fn": 22,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 11,
+        "static_tp": 3,
+        "dynamic_tp": 5,
+        "night_tp": 1,
+        "precision": 0.6153846153846154,
+        "recall": 0.26666666666666666,
+        "f1": 0.37209302325581395,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.5027,
+          2.1299999999999994
+        ],
+        "threshold": 0.95
+      }
+    },
+    {
+      "heads": [
+        "global",
+        "mixed",
+        "group",
+        "early"
+      ],
+      "scheme": "mean",
+      "best": {
+        "tp": 9,
+        "fp": 6,
+        "fn": 21,
+        "negative_alerts": 2,
+        "duplicates": 0,
+        "clip_tp": 12,
+        "static_tp": 4,
+        "dynamic_tp": 5,
+        "night_tp": 1,
+        "precision": 0.6,
+        "recall": 0.3,
+        "f1": 0.4,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 9.156770282640109,
+        "latency_p50_p95_s": [
+          1.1666666666666643,
+          2.20372
+        ],
+        "threshold": 0.85
+      }
+    },
+    {
+      "heads": [
+        "global",
+        "mixed",
+        "group",
+        "early"
+      ],
+      "scheme": "logit",
+      "best": {
+        "tp": 9,
+        "fp": 4,
+        "fn": 21,
+        "negative_alerts": 1,
+        "duplicates": 0,
+        "clip_tp": 12,
+        "static_tp": 4,
+        "dynamic_tp": 5,
+        "night_tp": 1,
+        "precision": 0.6923076923076923,
+        "recall": 0.3,
+        "f1": 0.4186046511627907,
+        "negative_seconds": 786.3034429999999,
+        "negative_per_hour": 4.578385141320054,
+        "latency_p50_p95_s": [
+          1.7999999999999972,
+          2.68248
+        ],
+        "threshold": 0.925
+      }
+    }
+  ],
+  "integrated_group": {
+    "tp": 7,
+    "fp": 5,
+    "fn": 23,
+    "duplicates": 0,
+    "clips": 60,
+    "frames": 7596,
+    "positives": 30,
+    "playable": 12,
+    "negative_alerts": 2,
+    "precision": 0.5833333333333334,
+    "recall": 0.23333333333333334,
+    "f1": 0.3333333333333333,
+    "negative_seconds": 786.305,
+    "false_alarms_per_negative_hour": 9.156748229875197,
+    "duplicate_rate": 0.0,
+    "evidence_rate": 1.0,
+    "onset_to_review_p50_p95_s": [
+      1.8,
+      2.7
+    ],
+    "frame_p50_p95_ms": [
+      47.647,
+      107.431
+    ],
+    "fps": 12.62,
+    "peak_rss_mb": 2070.0,
+    "gpu_sample_peak_mib": 1109
+  },
+  "all_profiles_smoke": {
+    "frames": 29,
+    "actor": {
+      "active": "yolo26s",
+      "label": "YOLO26s COCO",
+      "fallback": null
+    },
+    "waste": {
+      "active": "litter26n",
+      "label": "YOLO26n litter pilot",
+      "fallback": null
+    },
+    "windows": 4,
+    "action": "1505b27694d4ab9df795c944285e31ca630b424bcfe6774efd64d578b2df2b71"
+  },
+  "paired": {
+    "yolov8n": {
+      "metrics": {
+        "trespassing": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 2,
+          "negative_alerts": 0,
+          "negative_seconds": 95.00100042105262,
+          "duplicates": 1,
+          "calls": 1522,
+          "elapsed": 73.31845720000024,
+          "source_seconds": 304.1610004210526,
+          "assets": 82,
+          "retrieved": 82,
+          "captured": 14,
+          "complete": 11,
+          "correct_meta": 14,
+          "videos": 7,
+          "precision": 0.9285714285714286,
+          "recall": 0.8666666666666667,
+          "f1": 0.896551724137931,
+          "precision_wilson": [
+            0.6853073044604219,
+            0.9872781138877085
+          ],
+          "recall_wilson": [
+            0.6211750079348376,
+            0.9626395301086408
+          ],
+          "duplicate_rate": 0.07142857142857142,
+          "negative_per_hour": 0.0,
+          "fp_per_all_hours": 11.835836925235286,
+          "latency_p50_p95": [
+            1.6400000000000006,
+            2.5360000000000027
+          ],
+          "calls_per_s": 20.758756500402672,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 208.71533203125,
+          "groups": [
+            "lisbon_cor",
+            "lisbon_front",
+            "terban"
+          ]
+        },
+        "noparking": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "negative_alerts": 0,
+          "negative_seconds": 190.0349474576226,
+          "duplicates": 0,
+          "calls": 1767,
+          "elapsed": 118.4086158,
+          "source_seconds": 353.0949527636603,
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "videos": 5,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "precision_wilson": null,
+          "recall_wilson": [
+            0,
+            0.3903430336530645
+          ],
+          "duplicate_rate": null,
+          "negative_per_hour": 0.0,
+          "fp_per_all_hours": 0.0,
+          "latency_p50_p95": null,
+          "calls_per_s": 14.922900568186524,
+          "capture_rate": null,
+          "category_source_rate": null,
+          "asset_rate": null,
+          "peak_mib": 182.3662109375,
+          "groups": [
+            140,
+            431,
+            "margo",
+            "terban",
+            "wirosaban"
+          ]
+        },
+        "garbage": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 3,
+          "negative_alerts": 3,
+          "negative_seconds": 503.9436613219294,
+          "duplicates": 0,
+          "calls": 3002,
+          "elapsed": 176.64876789999994,
+          "source_seconds": 598.4341276442466,
+          "assets": 24,
+          "retrieved": 24,
+          "captured": 4,
+          "complete": 4,
+          "correct_meta": 4,
+          "videos": 14,
+          "precision": 0.25,
+          "recall": 0.25,
+          "f1": 0.25,
+          "precision_wilson": [
+            0.045586062644636216,
+            0.6993639475573634
+          ],
+          "recall_wilson": [
+            0.045586062644636216,
+            0.6993639475573634
+          ],
+          "duplicate_rate": 0.0,
+          "negative_per_hour": 21.430967048319992,
+          "fp_per_all_hours": 18.047099089275733,
+          "latency_p50_p95": [
+            0.19492826159492882,
+            0.19492826159492882
+          ],
+          "calls_per_s": 16.994174574143752,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 208.71533203125,
+          "groups": [
+            140,
+            19,
+            315,
+            431,
+            433,
+            "lisbon_cor",
+            "lisbon_front",
+            "margo",
+            "terban",
+            "wirosaban"
+          ]
+        },
+        "garbage_iwdd": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "negative_alerts": 0,
+          "negative_seconds": 9.716666666666667,
+          "duplicates": 0,
+          "calls": 529,
+          "elapsed": 39.31588839999972,
+          "source_seconds": 104.20713298898382,
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "videos": 5,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "precision_wilson": [
+            0.20654329147389294,
+            1.0
+          ],
+          "recall_wilson": [
+            0.045586062644636216,
+            0.6993639475573634
+          ],
+          "duplicate_rate": 0.0,
+          "negative_per_hour": 0.0,
+          "fp_per_all_hours": 0.0,
+          "latency_p50_p95": [
+            0.19492826159492882,
+            0.19492826159492882
+          ],
+          "calls_per_s": 13.455120093381986,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 182.3662109375,
+          "groups": [
+            140,
+            19,
+            315,
+            431,
+            433
+          ]
+        },
+        "garbage_street": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "negative_alerts": 2,
+          "negative_seconds": 285.06699465526276,
+          "duplicates": 0,
+          "calls": 1426,
+          "elapsed": 95.15679920000002,
+          "source_seconds": 285.06699465526276,
+          "assets": 12,
+          "retrieved": 12,
+          "captured": 2,
+          "complete": 2,
+          "correct_meta": 2,
+          "videos": 3,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "precision_wilson": [
+            0,
+            0.6576280471103807
+          ],
+          "recall_wilson": null,
+          "duplicate_rate": 0.0,
+          "negative_per_hour": 25.257220705985638,
+          "fp_per_all_hours": 25.257220705985638,
+          "latency_p50_p95": null,
+          "calls_per_s": 14.985791997930082,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 170.45361328125,
+          "groups": [
+            "margo",
+            "terban",
+            "wirosaban"
+          ]
+        },
+        "garbage_caviar": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "negative_alerts": 1,
+          "negative_seconds": 209.16,
+          "duplicates": 0,
+          "calls": 1047,
+          "elapsed": 42.176080300000194,
+          "source_seconds": 209.16,
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "videos": 6,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "precision_wilson": [
+            0,
+            0.7934567085261071
+          ],
+          "recall_wilson": null,
+          "duplicate_rate": 0.0,
+          "negative_per_hour": 17.21170395869191,
+          "fp_per_all_hours": 17.21170395869191,
+          "latency_p50_p95": null,
+          "calls_per_s": 24.82449750077878,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 208.71533203125,
+          "groups": [
+            "lisbon_cor",
+            "lisbon_front"
+          ]
+        }
+      },
+      "rows": [
+        {
+          "cid": "vid0019",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 11.66,
+          "elapsed": 7.550900299999967,
+          "calls": 65
+        },
+        {
+          "cid": "vid0140",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 17.93898284902002,
+          "elapsed": 8.802487700000029,
+          "calls": 90
+        },
+        {
+          "cid": "vid0140",
+          "family": "iwdd",
+          "category": "noparking",
+          "targets": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [
+            {
+              "category": "noparking",
+              "ticks": 90,
+              "observed": 12,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 9
+            }
+          ],
+          "source_seconds": 17.93898284902002,
+          "elapsed": 8.802487700000029,
+          "calls": 90
+        },
+        {
+          "cid": "vid0315",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 9.716666666666667,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 9.716666666666667,
+          "elapsed": 3.8292337999998836,
+          "calls": 49
+        },
+        {
+          "cid": "vid0431",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 50.0889752593775,
+          "elapsed": 14.449328899999955,
+          "calls": 251
+        },
+        {
+          "cid": "vid0431",
+          "family": "iwdd",
+          "category": "noparking",
+          "targets": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [
+            {
+              "category": "noparking",
+              "ticks": 251,
+              "observed": 0,
+              "distinct": 0,
+              "changes": 0,
+              "runs": 0
+            }
+          ],
+          "source_seconds": 50.0889752593775,
+          "elapsed": 14.449328899999955,
+          "calls": 251
+        },
+        {
+          "cid": "vid0433",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            0.19492826159492882
+          ],
+          "predictions": [
+            {
+              "start": 6.5347962697903865,
+              "confirmed": 7.194928261594929,
+              "state": "available",
+              "matched": 0
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [],
+          "source_seconds": 14.802508213919625,
+          "elapsed": 4.683937699999888,
+          "calls": 74
+        },
+        {
+          "cid": "lis_ceecp1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 4,
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.2,
+            1.2,
+            1.7200000000000006
+          ],
+          "predictions": [
+            {
+              "start": 0.0,
+              "confirmed": 1.2,
+              "state": "partial",
+              "matched": 1
+            },
+            {
+              "start": 0.0,
+              "confirmed": 1.2,
+              "state": "partial",
+              "matched": 0
+            },
+            {
+              "start": 7.0,
+              "confirmed": 8.4,
+              "state": "available",
+              "matched": 3
+            }
+          ],
+          "assets": 16,
+          "retrieved": 16,
+          "captured": 3,
+          "complete": 1,
+          "correct_meta": 3,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 35,
+              "observed": 35,
+              "distinct": 2,
+              "changes": 2,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 34,
+              "observed": 34,
+              "distinct": 2,
+              "changes": 2,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 19,
+              "observed": 17,
+              "distinct": 2,
+              "changes": 1,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 27,
+              "observed": 26,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            }
+          ],
+          "source_seconds": 15.319999999999999,
+          "elapsed": 3.4598545000001195,
+          "calls": 77
+        },
+        {
+          "cid": "lis_ceecp1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 15.319999999999999,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 15.319999999999999,
+          "elapsed": 3.4598545000001195,
+          "calls": 77
+        },
+        {
+          "cid": "lis_folsr1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 1,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "duplicates": 1,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.4800000000000004
+          ],
+          "predictions": [
+            {
+              "start": 7.0,
+              "confirmed": 8.4,
+              "state": "available",
+              "matched": 0
+            },
+            {
+              "start": 11.8,
+              "confirmed": 13.2,
+              "state": "partial",
+              "matched": null
+            }
+          ],
+          "assets": 12,
+          "retrieved": 12,
+          "captured": 2,
+          "complete": 1,
+          "correct_meta": 2,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 31,
+              "observed": 22,
+              "distinct": 2,
+              "changes": 1,
+              "runs": 3
+            }
+          ],
+          "source_seconds": 15.6,
+          "elapsed": 3.054339499999969,
+          "calls": 78
+        },
+        {
+          "cid": "lis_folsr1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 15.6,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 15.6,
+          "elapsed": 3.054339499999969,
+          "calls": 78
+        },
+        {
+          "cid": "lis_cosow1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            0.03999999999999915,
+            1.6400000000000006,
+            1.7199999999999989,
+            1.7200000000000024,
+            2.5600000000000023
+          ],
+          "predictions": [
+            {
+              "start": 9.6,
+              "confirmed": 11.2,
+              "state": "available",
+              "matched": 1
+            },
+            {
+              "start": 11.4,
+              "confirmed": 12.8,
+              "state": "available",
+              "matched": 0
+            },
+            {
+              "start": 13.8,
+              "confirmed": 15.2,
+              "state": "available",
+              "matched": 2
+            },
+            {
+              "start": 23.2,
+              "confirmed": 24.6,
+              "state": "available",
+              "matched": 3
+            },
+            {
+              "start": 42.0,
+              "confirmed": 43.2,
+              "state": "available",
+              "matched": 4
+            }
+          ],
+          "assets": 30,
+          "retrieved": 30,
+          "captured": 5,
+          "complete": 5,
+          "correct_meta": 5,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 29,
+              "observed": 29,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 175,
+              "observed": 174,
+              "distinct": 2,
+              "changes": 3,
+              "runs": 2
+            },
+            {
+              "category": "trespassing",
+              "ticks": 52,
+              "observed": 51,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 69,
+              "observed": 69,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 27,
+              "observed": 27,
+              "distinct": 3,
+              "changes": 2,
+              "runs": 1
+            }
+          ],
+          "source_seconds": 55.08,
+          "elapsed": 12.094130300000188,
+          "calls": 276
+        },
+        {
+          "cid": "lis_cosow1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 1,
+          "negative_seconds": 55.08,
+          "latencies": [],
+          "predictions": [
+            {
+              "start": 25.0,
+              "confirmed": 27.0,
+              "state": "available",
+              "matched": null
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [],
+          "source_seconds": 55.08,
+          "elapsed": 12.094130300000188,
+          "calls": 276
+        },
+        {
+          "cid": "lis_cols1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.4000000000000004
+          ],
+          "predictions": [
+            {
+              "start": 4.2,
+              "confirmed": 5.4,
+              "state": "available",
+              "matched": 0
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 31,
+              "observed": 25,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            }
+          ],
+          "source_seconds": 11.799999999999999,
+          "elapsed": 2.3735741000000417,
+          "calls": 59
+        },
+        {
+          "cid": "lis_cols1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 11.799999999999999,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 11.799999999999999,
+          "elapsed": 2.3735741000000417,
+          "calls": 59
+        },
+        {
+          "cid": "lis_cols2gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.4799999999999995,
+            2.520000000000003
+          ],
+          "predictions": [
+            {
+              "start": 6.4,
+              "confirmed": 7.8,
+              "state": "available",
+              "matched": 0
+            },
+            {
+              "start": 28.2,
+              "confirmed": 29.6,
+              "state": "available",
+              "matched": 1
+            }
+          ],
+          "assets": 12,
+          "retrieved": 12,
+          "captured": 2,
+          "complete": 2,
+          "correct_meta": 2,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 40,
+              "observed": 40,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 14,
+              "observed": 9,
+              "distinct": 2,
+              "changes": 1,
+              "runs": 2
+            }
+          ],
+          "source_seconds": 44.76,
+          "elapsed": 9.006546599999865,
+          "calls": 224
+        },
+        {
+          "cid": "lis_cols2gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 44.76,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 44.76,
+          "elapsed": 9.006546599999865,
+          "calls": 224
+        },
+        {
+          "cid": "lis_fosmne1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 2,
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            2.4800000000000004
+          ],
+          "predictions": [
+            {
+              "start": 20.8,
+              "confirmed": 22.2,
+              "state": "available",
+              "matched": 0
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 14,
+              "observed": 7,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 2
+            },
+            {
+              "category": "trespassing",
+              "ticks": 6,
+              "observed": 3,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 2
+            }
+          ],
+          "source_seconds": 66.60000000000001,
+          "elapsed": 12.18763530000001,
+          "calls": 333
+        },
+        {
+          "cid": "lis_fosmne1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 66.60000000000001,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 66.60000000000001,
+          "elapsed": 12.18763530000001,
+          "calls": 333
+        },
+        {
+          "cid": "street_margo",
+          "family": "street",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 1,
+          "negative_seconds": 95.03204719764013,
+          "latencies": [],
+          "predictions": [
+            {
+              "start": 54.9781319731474,
+              "confirmed": 56.667,
+              "state": "available",
+              "matched": null
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [],
+          "source_seconds": 95.03204719764013,
+          "elapsed": 32.07789879999996,
+          "calls": 475
+        },
+        {
+          "cid": "street_margo",
+          "family": "street",
+          "category": "noparking",
+          "targets": 4,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [
+            {
+              "category": "noparking",
+              "ticks": 475,
+              "observed": 0,
+              "distinct": 0,
+              "changes": 0,
+              "runs": 0
+            },
+            {
+              "category": "noparking",
+              "ticks": 475,
+              "observed": 0,
+              "distinct": 0,
+              "changes": 0,
+              "runs": 0
+            },
+            {
+              "category": "noparking",
+              "ticks": 475,
+              "observed": 13,
+              "distinct": 2,
+              "changes": 1,
+              "runs": 8
+            },
+            {
+              "category": "noparking",
+              "ticks": 475,
+              "observed": 0,
+              "distinct": 0,
+              "changes": 0,
+              "runs": 0
+            }
+          ],
+          "source_seconds": 95.03204719764013,
+          "elapsed": 32.07789879999996,
+          "calls": 475
+        },
+        {
+          "cid": "street_terban",
+          "family": "street",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 1,
+          "negative_seconds": 95.00100042105262,
+          "latencies": [],
+          "predictions": [
+            {
+              "start": 20.634828623116015,
+              "confirmed": 22.201,
+              "state": "available",
+              "matched": null
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [],
+          "source_seconds": 95.00100042105262,
+          "elapsed": 31.142376900000045,
+          "calls": 475
+        },
+        {
+          "cid": "street_terban",
+          "family": "street",
+          "category": "trespassing",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 95.00100042105262,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 95.00100042105262,
+          "elapsed": 31.142376900000045,
+          "calls": 475
+        },
+        {
+          "cid": "street_terban",
+          "family": "street",
+          "category": "noparking",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 95.00100042105262,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 95.00100042105262,
+          "elapsed": 31.142376900000045,
+          "calls": 475
+        },
+        {
+          "cid": "street_wirosaban",
+          "family": "street",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 95.03394703656998,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 95.03394703656998,
+          "elapsed": 31.93652350000002,
+          "calls": 476
+        },
+        {
+          "cid": "street_wirosaban",
+          "family": "street",
+          "category": "noparking",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 95.03394703656998,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 95.03394703656998,
+          "elapsed": 31.93652350000002,
+          "calls": 476
+        }
+      ],
+      "unscored": [],
+      "source_audit": [
+        {
+          "source": "vid0433",
+          "category": "garbage",
+          "state": "available",
+          "assets": 6,
+          "frames": 44,
+          "max_downsampled_frame_mae": 0.9459722222222222,
+          "snapshot_mae": 1.826318359375
+        },
+        {
+          "source": "lis_ceecp1gt",
+          "category": "trespassing",
+          "state": "partial",
+          "assets": 5,
+          "frames": 27,
+          "max_downsampled_frame_mae": 1.8964814814814814,
+          "snapshot_mae": 1.7191207320601851
+        },
+        {
+          "source": "lis_ceecp1gt",
+          "category": "trespassing",
+          "state": "partial",
+          "assets": 5,
+          "frames": 27,
+          "max_downsampled_frame_mae": 1.8964814814814814,
+          "snapshot_mae": 1.7191207320601851
+        },
+        {
+          "source": "lis_ceecp1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.9270601851851852,
+          "snapshot_mae": 1.7395109953703705
+        },
+        {
+          "source": "lis_folsr1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 2.150138888888889,
+          "snapshot_mae": 2.1461769386574074
+        },
+        {
+          "source": "lis_folsr1gt",
+          "category": "trespassing",
+          "state": "partial",
+          "assets": 6,
+          "frames": 38,
+          "max_downsampled_frame_mae": 2.039953703703704,
+          "snapshot_mae": 2.2013828607253085
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 49,
+          "max_downsampled_frame_mae": 1.9547916666666667,
+          "snapshot_mae": 1.6912555459104939
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.9716666666666667,
+          "snapshot_mae": 1.7120949074074074
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.9106944444444445,
+          "snapshot_mae": 1.5970594618055556
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 2.0077314814814815,
+          "snapshot_mae": 1.7074743200231481
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "garbage",
+          "state": "available",
+          "assets": 6,
+          "frames": 51,
+          "max_downsampled_frame_mae": 1.9058564814814816,
+          "snapshot_mae": 1.714867862654321
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 47,
+          "max_downsampled_frame_mae": 1.9419907407407409,
+          "snapshot_mae": 1.7276746961805556
+        },
+        {
+          "source": "lis_cols1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 46,
+          "max_downsampled_frame_mae": 1.8525925925925926,
+          "snapshot_mae": 1.726170669367284
+        },
+        {
+          "source": "lis_cols2gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 47,
+          "max_downsampled_frame_mae": 1.8789814814814816,
+          "snapshot_mae": 1.6599934895833333
+        },
+        {
+          "source": "lis_cols2gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.9026157407407407,
+          "snapshot_mae": 1.6727912808641976
+        },
+        {
+          "source": "lis_fosmne1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 2.130462962962963,
+          "snapshot_mae": 2.2887279369212963
+        },
+        {
+          "source": "street_margo",
+          "category": "garbage",
+          "state": "available",
+          "assets": 6,
+          "frames": 49,
+          "max_downsampled_frame_mae": 1.143912037037037,
+          "snapshot_mae": 2.051695240162037
+        },
+        {
+          "source": "street_terban",
+          "category": "garbage",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.0016666666666667,
+          "snapshot_mae": 1.6837814670138889
+        }
+      ],
+      "runs": {
+        "vid0019": {
+          "cid": "vid0019",
+          "frames": 194,
+          "stride": 3,
+          "calls": 65,
+          "elapsed": 7.550900299999967,
+          "source_seconds": 11.66,
+          "fps": 8.608245032714878,
+          "ms": [
+            47.059199999921475,
+            88.10908000000381
+          ],
+          "cpu": 15.966666666666667,
+          "rss_mib": 1591.65625,
+          "windows": 10,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "vid0140": {
+          "cid": "vid0140",
+          "frames": 538,
+          "stride": 6,
+          "calls": 90,
+          "elapsed": 8.802487700000029,
+          "source_seconds": 17.93898284902002,
+          "fps": 10.224382364090063,
+          "ms": [
+            65.06464999995387,
+            105.88673000000881
+          ],
+          "cpu": 14.216666666666667,
+          "rss_mib": 1596.37109375,
+          "windows": 19,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "vid0315": {
+          "cid": "vid0315",
+          "frames": 194,
+          "stride": 4,
+          "calls": 49,
+          "elapsed": 3.8292337999998836,
+          "source_seconds": 9.716666666666667,
+          "fps": 12.796293608397976,
+          "ms": [
+            49.43230000003496,
+            102.10503999996945
+          ],
+          "cpu": 17.175,
+          "rss_mib": 1610.5,
+          "windows": 9,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "vid0431": {
+          "cid": "vid0431",
+          "frames": 1253,
+          "stride": 5,
+          "calls": 251,
+          "elapsed": 14.449328899999955,
+          "source_seconds": 50.0889752593775,
+          "fps": 17.371048976537644,
+          "ms": [
+            45.4403999999613,
+            76.616950000016
+          ],
+          "cpu": 10.266666666666667,
+          "rss_mib": 1608.51953125,
+          "windows": 59,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "vid0433": {
+          "cid": "vid0433",
+          "frames": 444,
+          "stride": 6,
+          "calls": 74,
+          "elapsed": 4.683937699999888,
+          "source_seconds": 14.802508213919625,
+          "fps": 15.798672984058216,
+          "ms": [
+            38.28639999994721,
+            84.80237000009083
+          ],
+          "cpu": 13.924999999999999,
+          "rss_mib": 1630.64453125,
+          "windows": 15,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_ceecp1gt": {
+          "cid": "lis_ceecp1gt",
+          "frames": 383,
+          "stride": 5,
+          "calls": 77,
+          "elapsed": 3.4598545000001195,
+          "source_seconds": 15.319999999999999,
+          "fps": 22.25527113929136,
+          "ms": [
+            34.65479999999843,
+            67.36913999980061
+          ],
+          "cpu": 14.183333333333332,
+          "rss_mib": 1623.84375,
+          "windows": 16,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_folsr1gt": {
+          "cid": "lis_folsr1gt",
+          "frames": 390,
+          "stride": 5,
+          "calls": 78,
+          "elapsed": 3.054339499999969,
+          "source_seconds": 15.6,
+          "fps": 25.53743616254866,
+          "ms": [
+            28.488900000070316,
+            63.39413000004007
+          ],
+          "cpu": 14.708333333333334,
+          "rss_mib": 1607.64453125,
+          "windows": 16,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_cosow1gt": {
+          "cid": "lis_cosow1gt",
+          "frames": 1377,
+          "stride": 5,
+          "calls": 276,
+          "elapsed": 12.094130300000188,
+          "source_seconds": 55.08,
+          "fps": 22.820987797691885,
+          "ms": [
+            33.95635000003949,
+            69.6431249999705
+          ],
+          "cpu": 9.933333333333334,
+          "rss_mib": 1606.8828125,
+          "windows": 66,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_cols1gt": {
+          "cid": "lis_cols1gt",
+          "frames": 295,
+          "stride": 5,
+          "calls": 59,
+          "elapsed": 2.3735741000000417,
+          "source_seconds": 11.799999999999999,
+          "fps": 24.85702890000315,
+          "ms": [
+            28.768700000000536,
+            65.11340999995807
+          ],
+          "cpu": 15.575000000000001,
+          "rss_mib": 1609.16796875,
+          "windows": 11,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_cols2gt": {
+          "cid": "lis_cols2gt",
+          "frames": 1119,
+          "stride": 5,
+          "calls": 224,
+          "elapsed": 9.006546599999865,
+          "source_seconds": 44.76,
+          "fps": 24.870797870518246,
+          "ms": [
+            31.01749999996173,
+            64.51138000002175
+          ],
+          "cpu": 10.116666666666667,
+          "rss_mib": 1604.15234375,
+          "windows": 53,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_fosmne1gt": {
+          "cid": "lis_fosmne1gt",
+          "frames": 1665,
+          "stride": 5,
+          "calls": 333,
+          "elapsed": 12.18763530000001,
+          "source_seconds": 66.60000000000001,
+          "fps": 27.322773598254923,
+          "ms": [
+            27.747800000042844,
+            61.06581999997615
+          ],
+          "cpu": 9.466666666666667,
+          "rss_mib": 1605.04296875,
+          "windows": 80,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "street_margo": {
+          "cid": "street_margo",
+          "frames": 2373,
+          "stride": 5,
+          "calls": 475,
+          "elapsed": 32.07789879999996,
+          "source_seconds": 95.03204719764013,
+          "fps": 14.807703053168826,
+          "ms": [
+            49.35839999984637,
+            82.20397999998568
+          ],
+          "cpu": 11.608333333333334,
+          "rss_mib": 1608.71484375,
+          "windows": 115,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "street_terban": {
+          "cid": "street_terban",
+          "frames": 2375,
+          "stride": 5,
+          "calls": 475,
+          "elapsed": 31.142376900000045,
+          "source_seconds": 95.00100042105262,
+          "fps": 15.252528781770646,
+          "ms": [
+            48.12549999996918,
+            78.86372999994364
+          ],
+          "cpu": 11.358333333333334,
+          "rss_mib": 1518.6015625,
+          "windows": 115,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "street_wirosaban": {
+          "cid": "street_wirosaban",
+          "frames": 2379,
+          "stride": 5,
+          "calls": 476,
+          "elapsed": 31.93652350000002,
+          "source_seconds": 95.03394703656998,
+          "fps": 14.904565301229475,
+          "ms": [
+            50.56799999999839,
+            81.20647500004452
+          ],
+          "cpu": 10.383333333333333,
+          "rss_mib": 1525.62890625,
+          "windows": 115,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        }
+      },
+      "lock_sha256": "542862d0760c3ae99031153e40cccacdef86d66aeaa149045cfd6f1d9fd6fd11",
+      "started": "2026-12-29T04:21:14.452111+00:00",
+      "hours": 0.16623170212340183,
+      "fps": 16.994174574143752,
+      "evidence": {
+        "records": 18,
+        "assets": 106,
+        "frames": 809,
+        "states": {
+          "available": 15,
+          "partial": 3
+        }
+      },
+      "browser": {
+        "records": 18,
+        "played": 18,
+        "assets": 106
+      },
+      "parking_sensitivity": {
+        "rule": "Post hoc, nearest eligible anchor only, earliest confirmation per anchor",
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "negative_alerts": 0,
+        "negative_seconds": 190.0349474576226,
+        "duplicates": 0,
+        "calls": 1767,
+        "elapsed": 118.4086158,
+        "source_seconds": 353.0949527636603,
+        "assets": 0,
+        "retrieved": 0,
+        "captured": 0,
+        "complete": 0,
+        "correct_meta": 0,
+        "videos": 5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_wilson": null,
+        "recall_wilson": [
+          0,
+          0.3903430336530645
+        ],
+        "duplicate_rate": null,
+        "negative_per_hour": 0.0,
+        "fp_per_all_hours": 0.0,
+        "latency_p50_p95": null,
+        "calls_per_s": 14.922900568186524,
+        "capture_rate": null,
+        "category_source_rate": null,
+        "asset_rate": null
+      }
+    },
+    "yolo26s": {
+      "metrics": {
+        "trespassing": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 2,
+          "negative_alerts": 0,
+          "negative_seconds": 95.00100042105262,
+          "duplicates": 0,
+          "calls": 1522,
+          "elapsed": 88.21181489999981,
+          "source_seconds": 304.1610004210526,
+          "assets": 82,
+          "retrieved": 82,
+          "captured": 14,
+          "complete": 11,
+          "correct_meta": 14,
+          "videos": 7,
+          "precision": 0.9285714285714286,
+          "recall": 0.8666666666666667,
+          "f1": 0.896551724137931,
+          "precision_wilson": [
+            0.6853073044604219,
+            0.9872781138877085
+          ],
+          "recall_wilson": [
+            0.6211750079348376,
+            0.9626395301086408
+          ],
+          "duplicate_rate": 0.0,
+          "negative_per_hour": 0.0,
+          "fp_per_all_hours": 11.835836925235286,
+          "latency_p50_p95": [
+            1.6400000000000006,
+            13.583999999999959
+          ],
+          "calls_per_s": 17.253924564701403,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 339.1298828125,
+          "groups": [
+            "lisbon_cor",
+            "lisbon_front",
+            "terban"
+          ]
+        },
+        "noparking": {
+          "tp": 5,
+          "fp": 3,
+          "fn": 1,
+          "negative_alerts": 1,
+          "negative_seconds": 190.0349474576226,
+          "duplicates": 2,
+          "calls": 1767,
+          "elapsed": 156.1144901,
+          "source_seconds": 353.0949527636603,
+          "assets": 47,
+          "retrieved": 47,
+          "captured": 8,
+          "complete": 5,
+          "correct_meta": 8,
+          "videos": 5,
+          "precision": 0.625,
+          "recall": 0.8333333333333334,
+          "f1": 0.7142857142857143,
+          "precision_wilson": [
+            0.3057378545838018,
+            0.863158240538479
+          ],
+          "recall_wilson": [
+            0.4364905634363539,
+            0.9699474141282696
+          ],
+          "duplicate_rate": 0.25,
+          "negative_per_hour": 18.94388399693058,
+          "fp_per_all_hours": 30.586673401782793,
+          "latency_p50_p95": [
+            7.208,
+            46.614999999999995
+          ],
+          "calls_per_s": 11.31861622113449,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 339.1298828125,
+          "groups": [
+            140,
+            431,
+            "margo",
+            "terban",
+            "wirosaban"
+          ]
+        },
+        "garbage": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 3,
+          "negative_alerts": 3,
+          "negative_seconds": 503.9436613219294,
+          "duplicates": 0,
+          "calls": 3002,
+          "elapsed": 219.97677049999947,
+          "source_seconds": 598.4341276442466,
+          "assets": 24,
+          "retrieved": 24,
+          "captured": 4,
+          "complete": 4,
+          "correct_meta": 4,
+          "videos": 14,
+          "precision": 0.25,
+          "recall": 0.25,
+          "f1": 0.25,
+          "precision_wilson": [
+            0.045586062644636216,
+            0.6993639475573634
+          ],
+          "recall_wilson": [
+            0.045586062644636216,
+            0.6993639475573634
+          ],
+          "duplicate_rate": 0.0,
+          "negative_per_hour": 21.430967048319992,
+          "fp_per_all_hours": 18.047099089275733,
+          "latency_p50_p95": [
+            0.19492826159492882,
+            0.19492826159492882
+          ],
+          "calls_per_s": 13.64689550254129,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 339.1298828125,
+          "groups": [
+            140,
+            19,
+            315,
+            431,
+            433,
+            "lisbon_cor",
+            "lisbon_front",
+            "margo",
+            "terban",
+            "wirosaban"
+          ]
+        },
+        "garbage_iwdd": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "negative_alerts": 0,
+          "negative_seconds": 9.716666666666667,
+          "duplicates": 0,
+          "calls": 529,
+          "elapsed": 46.42977149999979,
+          "source_seconds": 104.20713298898382,
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "videos": 5,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "precision_wilson": [
+            0.20654329147389294,
+            1.0
+          ],
+          "recall_wilson": [
+            0.045586062644636216,
+            0.6993639475573634
+          ],
+          "duplicate_rate": 0.0,
+          "negative_per_hour": 0.0,
+          "fp_per_all_hours": 0.0,
+          "latency_p50_p95": [
+            0.19492826159492882,
+            0.19492826159492882
+          ],
+          "calls_per_s": 11.393551656828688,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 303.1552734375,
+          "groups": [
+            140,
+            19,
+            315,
+            431,
+            433
+          ]
+        },
+        "garbage_street": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "negative_alerts": 2,
+          "negative_seconds": 285.06699465526276,
+          "duplicates": 0,
+          "calls": 1426,
+          "elapsed": 126.22649980000006,
+          "source_seconds": 285.06699465526276,
+          "assets": 12,
+          "retrieved": 12,
+          "captured": 2,
+          "complete": 2,
+          "correct_meta": 2,
+          "videos": 3,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "precision_wilson": [
+            0,
+            0.6576280471103807
+          ],
+          "recall_wilson": null,
+          "duplicate_rate": 0.0,
+          "negative_per_hour": 25.257220705985638,
+          "fp_per_all_hours": 25.257220705985638,
+          "latency_p50_p95": null,
+          "calls_per_s": 11.297152359127677,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 339.1298828125,
+          "groups": [
+            "margo",
+            "terban",
+            "wirosaban"
+          ]
+        },
+        "garbage_caviar": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "negative_alerts": 1,
+          "negative_seconds": 209.16,
+          "duplicates": 0,
+          "calls": 1047,
+          "elapsed": 47.32049919999963,
+          "source_seconds": 209.16,
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "videos": 6,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "precision_wilson": [
+            0,
+            0.7934567085261071
+          ],
+          "recall_wilson": null,
+          "duplicate_rate": 0.0,
+          "negative_per_hour": 17.21170395869191,
+          "fp_per_all_hours": 17.21170395869191,
+          "latency_p50_p95": null,
+          "calls_per_s": 22.12571755794174,
+          "capture_rate": 1.0,
+          "category_source_rate": 1.0,
+          "asset_rate": 1.0,
+          "peak_mib": 281.53515625,
+          "groups": [
+            "lisbon_cor",
+            "lisbon_front"
+          ]
+        }
+      },
+      "rows": [
+        {
+          "cid": "vid0019",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 11.66,
+          "elapsed": 7.741029199999957,
+          "calls": 65
+        },
+        {
+          "cid": "vid0140",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 17.93898284902002,
+          "elapsed": 10.740966500000013,
+          "calls": 90
+        },
+        {
+          "cid": "vid0140",
+          "family": "iwdd",
+          "category": "noparking",
+          "targets": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            5.192926259592927
+          ],
+          "predictions": [
+            {
+              "start": 0.0,
+              "confirmed": 5.192926259592927,
+              "state": "partial",
+              "matched": 0
+            }
+          ],
+          "assets": 5,
+          "retrieved": 5,
+          "captured": 1,
+          "complete": 0,
+          "correct_meta": 1,
+          "tracks": [
+            {
+              "category": "noparking",
+              "ticks": 90,
+              "observed": 90,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            }
+          ],
+          "source_seconds": 17.93898284902002,
+          "elapsed": 10.740966500000013,
+          "calls": 90
+        },
+        {
+          "cid": "vid0315",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 9.716666666666667,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 9.716666666666667,
+          "elapsed": 3.905204799999865,
+          "calls": 49
+        },
+        {
+          "cid": "vid0431",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 50.0889752593775,
+          "elapsed": 19.147023799999943,
+          "calls": 251
+        },
+        {
+          "cid": "vid0431",
+          "family": "iwdd",
+          "category": "noparking",
+          "targets": 1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [
+            {
+              "category": "noparking",
+              "ticks": 251,
+              "observed": 0,
+              "distinct": 0,
+              "changes": 0,
+              "runs": 0
+            }
+          ],
+          "source_seconds": 50.0889752593775,
+          "elapsed": 19.147023799999943,
+          "calls": 251
+        },
+        {
+          "cid": "vid0433",
+          "family": "iwdd",
+          "category": "garbage",
+          "targets": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            0.19492826159492882
+          ],
+          "predictions": [
+            {
+              "start": 6.5347962697903865,
+              "confirmed": 7.194928261594929,
+              "state": "available",
+              "matched": 0
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [],
+          "source_seconds": 14.802508213919625,
+          "elapsed": 4.89554720000001,
+          "calls": 74
+        },
+        {
+          "cid": "lis_ceecp1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.2,
+            1.2,
+            2.08,
+            1.7200000000000006
+          ],
+          "predictions": [
+            {
+              "start": 0.0,
+              "confirmed": 1.2,
+              "state": "partial",
+              "matched": 1
+            },
+            {
+              "start": 0.0,
+              "confirmed": 1.2,
+              "state": "partial",
+              "matched": 0
+            },
+            {
+              "start": 2.6,
+              "confirmed": 4.2,
+              "state": "partial",
+              "matched": 2
+            },
+            {
+              "start": 7.0,
+              "confirmed": 8.4,
+              "state": "available",
+              "matched": 3
+            }
+          ],
+          "assets": 22,
+          "retrieved": 22,
+          "captured": 4,
+          "complete": 1,
+          "correct_meta": 4,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 35,
+              "observed": 35,
+              "distinct": 2,
+              "changes": 2,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 34,
+              "observed": 34,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 19,
+              "observed": 17,
+              "distinct": 2,
+              "changes": 2,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 27,
+              "observed": 26,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            }
+          ],
+          "source_seconds": 15.319999999999999,
+          "elapsed": 3.959285699999782,
+          "calls": 77
+        },
+        {
+          "cid": "lis_ceecp1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 15.319999999999999,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 15.319999999999999,
+          "elapsed": 3.959285699999782,
+          "calls": 77
+        },
+        {
+          "cid": "lis_folsr1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.4800000000000004
+          ],
+          "predictions": [
+            {
+              "start": 7.0,
+              "confirmed": 8.4,
+              "state": "available",
+              "matched": 0
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 31,
+              "observed": 29,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 2
+            }
+          ],
+          "source_seconds": 15.6,
+          "elapsed": 3.6108463000000484,
+          "calls": 78
+        },
+        {
+          "cid": "lis_folsr1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 15.6,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 15.6,
+          "elapsed": 3.6108463000000484,
+          "calls": 78
+        },
+        {
+          "cid": "lis_cosow1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 5,
+          "tp": 4,
+          "fp": 1,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.6400000000000006,
+            1.7199999999999989,
+            1.7200000000000024,
+            30.84
+          ],
+          "predictions": [
+            {
+              "start": 9.6,
+              "confirmed": 10.8,
+              "state": "available",
+              "matched": null
+            },
+            {
+              "start": 11.4,
+              "confirmed": 12.8,
+              "state": "available",
+              "matched": 0
+            },
+            {
+              "start": 13.8,
+              "confirmed": 15.2,
+              "state": "available",
+              "matched": 2
+            },
+            {
+              "start": 23.2,
+              "confirmed": 24.6,
+              "state": "available",
+              "matched": 3
+            },
+            {
+              "start": 40.8,
+              "confirmed": 42.0,
+              "state": "available",
+              "matched": 1
+            }
+          ],
+          "assets": 30,
+          "retrieved": 30,
+          "captured": 5,
+          "complete": 5,
+          "correct_meta": 5,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 29,
+              "observed": 29,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 175,
+              "observed": 174,
+              "distinct": 3,
+              "changes": 3,
+              "runs": 2
+            },
+            {
+              "category": "trespassing",
+              "ticks": 52,
+              "observed": 52,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 69,
+              "observed": 69,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 27,
+              "observed": 27,
+              "distinct": 2,
+              "changes": 2,
+              "runs": 1
+            }
+          ],
+          "source_seconds": 55.08,
+          "elapsed": 12.816909299999907,
+          "calls": 276
+        },
+        {
+          "cid": "lis_cosow1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 1,
+          "negative_seconds": 55.08,
+          "latencies": [],
+          "predictions": [
+            {
+              "start": 25.0,
+              "confirmed": 27.0,
+              "state": "available",
+              "matched": null
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [],
+          "source_seconds": 55.08,
+          "elapsed": 12.816909299999907,
+          "calls": 276
+        },
+        {
+          "cid": "lis_cols1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.4000000000000004
+          ],
+          "predictions": [
+            {
+              "start": 4.2,
+              "confirmed": 5.4,
+              "state": "available",
+              "matched": 0
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 31,
+              "observed": 24,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            }
+          ],
+          "source_seconds": 11.799999999999999,
+          "elapsed": 2.8996184000000085,
+          "calls": 59
+        },
+        {
+          "cid": "lis_cols1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 11.799999999999999,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 11.799999999999999,
+          "elapsed": 2.8996184000000085,
+          "calls": 59
+        },
+        {
+          "cid": "lis_cols2gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.4799999999999995,
+            1.9200000000000017
+          ],
+          "predictions": [
+            {
+              "start": 6.4,
+              "confirmed": 7.8,
+              "state": "available",
+              "matched": 0
+            },
+            {
+              "start": 27.6,
+              "confirmed": 29.0,
+              "state": "available",
+              "matched": 1
+            }
+          ],
+          "assets": 12,
+          "retrieved": 12,
+          "captured": 2,
+          "complete": 2,
+          "correct_meta": 2,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 40,
+              "observed": 40,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            },
+            {
+              "category": "trespassing",
+              "ticks": 14,
+              "observed": 11,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            }
+          ],
+          "source_seconds": 44.76,
+          "elapsed": 10.2258511,
+          "calls": 224
+        },
+        {
+          "cid": "lis_cols2gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 44.76,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 44.76,
+          "elapsed": 10.2258511,
+          "calls": 224
+        },
+        {
+          "cid": "lis_fosmne1gt",
+          "family": "caviar",
+          "category": "trespassing",
+          "targets": 2,
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            1.4800000000000004
+          ],
+          "predictions": [
+            {
+              "start": 19.8,
+              "confirmed": 21.2,
+              "state": "available",
+              "matched": 0
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [
+            {
+              "category": "trespassing",
+              "ticks": 14,
+              "observed": 13,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 2
+            },
+            {
+              "category": "trespassing",
+              "ticks": 6,
+              "observed": 6,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 1
+            }
+          ],
+          "source_seconds": 66.60000000000001,
+          "elapsed": 13.807988399999886,
+          "calls": 333
+        },
+        {
+          "cid": "lis_fosmne1gt",
+          "family": "caviar",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 66.60000000000001,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 66.60000000000001,
+          "elapsed": 13.807988399999886,
+          "calls": 333
+        },
+        {
+          "cid": "street_margo",
+          "family": "street",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 1,
+          "negative_seconds": 95.03204719764013,
+          "latencies": [],
+          "predictions": [
+            {
+              "start": 54.9781319731474,
+              "confirmed": 56.667,
+              "state": "available",
+              "matched": null
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [],
+          "source_seconds": 95.03204719764013,
+          "elapsed": 43.0813455,
+          "calls": 475
+        },
+        {
+          "cid": "street_margo",
+          "family": "street",
+          "category": "noparking",
+          "targets": 4,
+          "tp": 4,
+          "fp": 2,
+          "fn": 0,
+          "duplicates": 2,
+          "negative_alerts": 0,
+          "negative_seconds": 0,
+          "latencies": [
+            5.406000000000001,
+            53.463,
+            19.223000000000003,
+            7.208
+          ],
+          "predictions": [
+            {
+              "start": 0.4,
+              "confirmed": 5.406000000000001,
+              "state": "partial",
+              "matched": 3
+            },
+            {
+              "start": 1.4020000000000001,
+              "confirmed": 7.208,
+              "state": "partial",
+              "matched": 1
+            },
+            {
+              "start": 13.216000000000001,
+              "confirmed": 19.223000000000003,
+              "state": "available",
+              "matched": 2
+            },
+            {
+              "start": 48.457,
+              "confirmed": 53.463,
+              "state": "available",
+              "matched": 0
+            },
+            {
+              "start": 60.471,
+              "confirmed": 65.477,
+              "state": "available",
+              "matched": null
+            },
+            {
+              "start": 69.88300000000001,
+              "confirmed": 76.29,
+              "state": "available",
+              "matched": null
+            }
+          ],
+          "assets": 36,
+          "retrieved": 36,
+          "captured": 6,
+          "complete": 4,
+          "correct_meta": 6,
+          "tracks": [
+            {
+              "category": "noparking",
+              "ticks": 475,
+              "observed": 147,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 74
+            },
+            {
+              "category": "noparking",
+              "ticks": 475,
+              "observed": 147,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 74
+            },
+            {
+              "category": "noparking",
+              "ticks": 475,
+              "observed": 162,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 70
+            },
+            {
+              "category": "noparking",
+              "ticks": 475,
+              "observed": 284,
+              "distinct": 1,
+              "changes": 0,
+              "runs": 84
+            }
+          ],
+          "source_seconds": 95.03204719764013,
+          "elapsed": 43.0813455,
+          "calls": 475
+        },
+        {
+          "cid": "street_terban",
+          "family": "street",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 1,
+          "negative_seconds": 95.00100042105262,
+          "latencies": [],
+          "predictions": [
+            {
+              "start": 20.634828623116015,
+              "confirmed": 22.201,
+              "state": "available",
+              "matched": null
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [],
+          "source_seconds": 95.00100042105262,
+          "elapsed": 40.89131570000018,
+          "calls": 475
+        },
+        {
+          "cid": "street_terban",
+          "family": "street",
+          "category": "trespassing",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 95.00100042105262,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 95.00100042105262,
+          "elapsed": 40.89131570000018,
+          "calls": 475
+        },
+        {
+          "cid": "street_terban",
+          "family": "street",
+          "category": "noparking",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 95.00100042105262,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 95.00100042105262,
+          "elapsed": 40.89131570000018,
+          "calls": 475
+        },
+        {
+          "cid": "street_wirosaban",
+          "family": "street",
+          "category": "garbage",
+          "targets": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 0,
+          "negative_seconds": 95.03394703656998,
+          "latencies": [],
+          "predictions": [],
+          "assets": 0,
+          "retrieved": 0,
+          "captured": 0,
+          "complete": 0,
+          "correct_meta": 0,
+          "tracks": [],
+          "source_seconds": 95.03394703656998,
+          "elapsed": 42.25383859999988,
+          "calls": 476
+        },
+        {
+          "cid": "street_wirosaban",
+          "family": "street",
+          "category": "noparking",
+          "targets": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "duplicates": 0,
+          "negative_alerts": 1,
+          "negative_seconds": 95.03394703656998,
+          "latencies": [],
+          "predictions": [
+            {
+              "start": 35.154,
+              "confirmed": 40.347,
+              "state": "available",
+              "matched": null
+            }
+          ],
+          "assets": 6,
+          "retrieved": 6,
+          "captured": 1,
+          "complete": 1,
+          "correct_meta": 1,
+          "tracks": [],
+          "source_seconds": 95.03394703656998,
+          "elapsed": 42.25383859999988,
+          "calls": 476
+        }
+      ],
+      "unscored": [],
+      "source_audit": [
+        {
+          "source": "vid0140",
+          "category": "noparking",
+          "state": "partial",
+          "assets": 5,
+          "frames": 47,
+          "max_downsampled_frame_mae": 0.849837962962963,
+          "snapshot_mae": 1.54819637345679
+        },
+        {
+          "source": "vid0433",
+          "category": "garbage",
+          "state": "available",
+          "assets": 6,
+          "frames": 44,
+          "max_downsampled_frame_mae": 0.9459722222222222,
+          "snapshot_mae": 1.826318359375
+        },
+        {
+          "source": "lis_ceecp1gt",
+          "category": "trespassing",
+          "state": "partial",
+          "assets": 5,
+          "frames": 27,
+          "max_downsampled_frame_mae": 1.8964814814814814,
+          "snapshot_mae": 1.7191207320601851
+        },
+        {
+          "source": "lis_ceecp1gt",
+          "category": "trespassing",
+          "state": "partial",
+          "assets": 5,
+          "frames": 27,
+          "max_downsampled_frame_mae": 1.8964814814814814,
+          "snapshot_mae": 1.7191207320601851
+        },
+        {
+          "source": "lis_ceecp1gt",
+          "category": "trespassing",
+          "state": "partial",
+          "assets": 6,
+          "frames": 42,
+          "max_downsampled_frame_mae": 1.9470601851851852,
+          "snapshot_mae": 1.9714385609567902
+        },
+        {
+          "source": "lis_ceecp1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.9270601851851852,
+          "snapshot_mae": 1.7395109953703705
+        },
+        {
+          "source": "lis_folsr1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 2.150138888888889,
+          "snapshot_mae": 2.1461769386574074
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 47,
+          "max_downsampled_frame_mae": 2.040462962962963,
+          "snapshot_mae": 1.6912555459104939
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.9716666666666667,
+          "snapshot_mae": 1.7120949074074074
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.9106944444444445,
+          "snapshot_mae": 1.5970594618055556
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 2.0077314814814815,
+          "snapshot_mae": 1.7074743200231481
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "garbage",
+          "state": "available",
+          "assets": 6,
+          "frames": 51,
+          "max_downsampled_frame_mae": 1.9058564814814816,
+          "snapshot_mae": 1.714867862654321
+        },
+        {
+          "source": "lis_cosow1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 47,
+          "max_downsampled_frame_mae": 1.9548611111111112,
+          "snapshot_mae": 1.6629261911651234
+        },
+        {
+          "source": "lis_cols1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 46,
+          "max_downsampled_frame_mae": 1.8525925925925926,
+          "snapshot_mae": 1.726170669367284
+        },
+        {
+          "source": "lis_cols2gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 47,
+          "max_downsampled_frame_mae": 1.8789814814814816,
+          "snapshot_mae": 1.6599934895833333
+        },
+        {
+          "source": "lis_cols2gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.878425925925926,
+          "snapshot_mae": 1.724292896412037
+        },
+        {
+          "source": "lis_fosmne1gt",
+          "category": "trespassing",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 2.0758564814814813,
+          "snapshot_mae": 2.222508559992284
+        },
+        {
+          "source": "street_margo",
+          "category": "noparking",
+          "state": "partial",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.0961342592592593,
+          "snapshot_mae": 2.0654058159722224
+        },
+        {
+          "source": "street_margo",
+          "category": "noparking",
+          "state": "partial",
+          "assets": 6,
+          "frames": 57,
+          "max_downsampled_frame_mae": 1.09625,
+          "snapshot_mae": 2.061974103009259
+        },
+        {
+          "source": "street_margo",
+          "category": "noparking",
+          "state": "available",
+          "assets": 6,
+          "frames": 70,
+          "max_downsampled_frame_mae": 1.1181481481481481,
+          "snapshot_mae": 2.0595930989583335
+        },
+        {
+          "source": "street_margo",
+          "category": "noparking",
+          "state": "available",
+          "assets": 6,
+          "frames": 65,
+          "max_downsampled_frame_mae": 1.0903472222222221,
+          "snapshot_mae": 2.057955005787037
+        },
+        {
+          "source": "street_margo",
+          "category": "garbage",
+          "state": "available",
+          "assets": 6,
+          "frames": 49,
+          "max_downsampled_frame_mae": 1.143912037037037,
+          "snapshot_mae": 2.051695240162037
+        },
+        {
+          "source": "street_margo",
+          "category": "noparking",
+          "state": "available",
+          "assets": 6,
+          "frames": 65,
+          "max_downsampled_frame_mae": 1.1009722222222222,
+          "snapshot_mae": 2.0700712528935186
+        },
+        {
+          "source": "street_margo",
+          "category": "noparking",
+          "state": "available",
+          "assets": 6,
+          "frames": 72,
+          "max_downsampled_frame_mae": 1.1997222222222221,
+          "snapshot_mae": 2.1046549479166665
+        },
+        {
+          "source": "street_terban",
+          "category": "garbage",
+          "state": "available",
+          "assets": 6,
+          "frames": 48,
+          "max_downsampled_frame_mae": 1.0016666666666667,
+          "snapshot_mae": 1.6837814670138889
+        },
+        {
+          "source": "street_wirosaban",
+          "category": "noparking",
+          "state": "available",
+          "assets": 6,
+          "frames": 68,
+          "max_downsampled_frame_mae": 0.93,
+          "snapshot_mae": 2.325533854166667
+        }
+      ],
+      "runs": {
+        "vid0019": {
+          "cid": "vid0019",
+          "frames": 194,
+          "stride": 3,
+          "calls": 65,
+          "elapsed": 7.741029199999957,
+          "source_seconds": 11.66,
+          "fps": 8.396816278641651,
+          "ms": [
+            51.931199999899036,
+            88.11403999993672
+          ],
+          "cpu": 15.591666666666667,
+          "rss_mib": 1660.62109375,
+          "windows": 10,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "vid0140": {
+          "cid": "vid0140",
+          "frames": 538,
+          "stride": 6,
+          "calls": 90,
+          "elapsed": 10.740966500000013,
+          "source_seconds": 17.93898284902002,
+          "fps": 8.379134224094255,
+          "ms": [
+            83.39739999996709,
+            115.31471500003363
+          ],
+          "cpu": 13.516666666666666,
+          "rss_mib": 1595.453125,
+          "windows": 19,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "vid0315": {
+          "cid": "vid0315",
+          "frames": 194,
+          "stride": 4,
+          "calls": 49,
+          "elapsed": 3.905204799999865,
+          "source_seconds": 9.716666666666667,
+          "fps": 12.547357311453089,
+          "ms": [
+            52.798200000097495,
+            94.07552000006945
+          ],
+          "cpu": 17.433333333333334,
+          "rss_mib": 1644.98828125,
+          "windows": 9,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "vid0431": {
+          "cid": "vid0431",
+          "frames": 1253,
+          "stride": 5,
+          "calls": 251,
+          "elapsed": 19.147023799999943,
+          "source_seconds": 50.0889752593775,
+          "fps": 13.109086958987367,
+          "ms": [
+            64.22130000009929,
+            95.02465000002758
+          ],
+          "cpu": 9.883333333333333,
+          "rss_mib": 1603.984375,
+          "windows": 59,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "vid0433": {
+          "cid": "vid0433",
+          "frames": 444,
+          "stride": 6,
+          "calls": 74,
+          "elapsed": 4.89554720000001,
+          "source_seconds": 14.802508213919625,
+          "fps": 15.11577704735435,
+          "ms": [
+            43.74465000000782,
+            82.1869499998911
+          ],
+          "cpu": 14.391666666666666,
+          "rss_mib": 1668.7578125,
+          "windows": 15,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_ceecp1gt": {
+          "cid": "lis_ceecp1gt",
+          "frames": 383,
+          "stride": 5,
+          "calls": 77,
+          "elapsed": 3.959285699999782,
+          "source_seconds": 15.319999999999999,
+          "fps": 19.447952442533822,
+          "ms": [
+            40.283600000066144,
+            78.26677999992171
+          ],
+          "cpu": 14.366666666666667,
+          "rss_mib": 1622.5859375,
+          "windows": 16,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_folsr1gt": {
+          "cid": "lis_folsr1gt",
+          "frames": 390,
+          "stride": 5,
+          "calls": 78,
+          "elapsed": 3.6108463000000484,
+          "source_seconds": 15.6,
+          "fps": 21.601584094011134,
+          "ms": [
+            32.79265000003306,
+            69.94743499994907
+          ],
+          "cpu": 16.583333333333332,
+          "rss_mib": 1596.7265625,
+          "windows": 16,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_cosow1gt": {
+          "cid": "lis_cosow1gt",
+          "frames": 1377,
+          "stride": 5,
+          "calls": 276,
+          "elapsed": 12.816909299999907,
+          "source_seconds": 55.08,
+          "fps": 21.53405267524223,
+          "ms": [
+            35.220500000036736,
+            70.72617500006118
+          ],
+          "cpu": 9.591666666666667,
+          "rss_mib": 1634.08984375,
+          "windows": 66,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_cols1gt": {
+          "cid": "lis_cols1gt",
+          "frames": 295,
+          "stride": 5,
+          "calls": 59,
+          "elapsed": 2.8996184000000085,
+          "source_seconds": 11.799999999999999,
+          "fps": 20.347505037214493,
+          "ms": [
+            37.356499999987136,
+            84.58787000006393
+          ],
+          "cpu": 15.133333333333333,
+          "rss_mib": 1637.33203125,
+          "windows": 11,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_cols2gt": {
+          "cid": "lis_cols2gt",
+          "frames": 1119,
+          "stride": 5,
+          "calls": 224,
+          "elapsed": 10.2258511,
+          "source_seconds": 44.76,
+          "fps": 21.905267132238997,
+          "ms": [
+            37.09964999995918,
+            66.98089999985086
+          ],
+          "cpu": 10.049999999999999,
+          "rss_mib": 1593.4453125,
+          "windows": 53,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "lis_fosmne1gt": {
+          "cid": "lis_fosmne1gt",
+          "frames": 1665,
+          "stride": 5,
+          "calls": 333,
+          "elapsed": 13.807988399999886,
+          "source_seconds": 66.60000000000001,
+          "fps": 24.11647448950658,
+          "ms": [
+            32.57179999991422,
+            64.8181800000202
+          ],
+          "cpu": 9.441666666666666,
+          "rss_mib": 1631.76171875,
+          "windows": 80,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "street_margo": {
+          "cid": "street_margo",
+          "frames": 2373,
+          "stride": 5,
+          "calls": 475,
+          "elapsed": 43.0813455,
+          "source_seconds": 95.03204719764013,
+          "fps": 11.025653783259857,
+          "ms": [
+            70.89320000000043,
+            107.46921999998449
+          ],
+          "cpu": 10.741666666666667,
+          "rss_mib": 1610.29296875,
+          "windows": 115,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "street_terban": {
+          "cid": "street_terban",
+          "frames": 2375,
+          "stride": 5,
+          "calls": 475,
+          "elapsed": 40.89131570000018,
+          "source_seconds": 95.00100042105262,
+          "fps": 11.616158391303559,
+          "ms": [
+            67.14820000001964,
+            100.75981999998474
+          ],
+          "cpu": 10.741666666666667,
+          "rss_mib": 1635.01171875,
+          "windows": 115,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        },
+        "street_wirosaban": {
+          "cid": "street_wirosaban",
+          "frames": 2379,
+          "stride": 5,
+          "calls": 476,
+          "elapsed": 42.25383859999988,
+          "source_seconds": 95.03394703656998,
+          "fps": 11.265248691511813,
+          "ms": [
+            70.11175000002368,
+            101.65645000012091
+          ],
+          "cpu": 9.866666666666667,
+          "rss_mib": 1609.0,
+          "windows": 115,
+          "sha256": "a8c82685abe76594e77a1a32555d4d05eaa1a94e6f01ea29111207ebd9b7e7d2"
+        }
+      },
+      "lock_sha256": "542862d0760c3ae99031153e40cccacdef86d66aeaa149045cfd6f1d9fd6fd11",
+      "started": "2026-12-29T04:24:18.515535+00:00",
+      "hours": 0.16623170212340183,
+      "fps": 13.64689550254129,
+      "evidence": {
+        "records": 26,
+        "assets": 153,
+        "frames": 1303,
+        "states": {
+          "partial": 6,
+          "available": 20
+        }
+      },
+      "browser": {
+        "records": 26,
+        "played": 26,
+        "assets": 153
+      },
+      "parking_sensitivity": {
+        "rule": "Post hoc, nearest eligible anchor only, earliest confirmation per anchor",
+        "tp": 4,
+        "fp": 4,
+        "fn": 2,
+        "negative_alerts": 1,
+        "negative_seconds": 190.0349474576226,
+        "duplicates": 3,
+        "calls": 1767,
+        "elapsed": 156.1144901,
+        "source_seconds": 353.0949527636603,
+        "assets": 47,
+        "retrieved": 47,
+        "captured": 8,
+        "complete": 5,
+        "correct_meta": 8,
+        "videos": 5,
+        "precision": 0.5,
+        "recall": 0.6666666666666666,
+        "f1": 0.5714285714285714,
+        "precision_wilson": [
+          0.2152125268244419,
+          0.7847874731755581
+        ],
+        "recall_wilson": [
+          0.2999883213415286,
+          0.903230667440783
+        ],
+        "duplicate_rate": 0.375,
+        "negative_per_hour": 18.94388399693058,
+        "fp_per_all_hours": 40.78223120237706,
+        "latency_p50_p95": [
+          6.307,
+          17.420749999999998
+        ],
+        "calls_per_s": 11.31861622113449,
+        "capture_rate": 1.0,
+        "category_source_rate": 1.0,
+        "asset_rate": 1.0
+      }
+    }
+  },
+  "delta": {
+    "garbage": {
+      "groups": 9,
+      "f1": 0.0,
+      "valid_draws": 9945,
+      "exploratory_interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "trespassing": {
+      "groups": 2,
+      "f1": 0.0,
+      "valid_draws": 7472,
+      "exploratory_interval": null
+    },
+    "noparking": {
+      "groups": 5,
+      "f1": 0.7142857142857143,
+      "valid_draws": 9885,
+      "exploratory_interval": [
+        0.0,
+        0.8571428571428571
+      ]
+    }
+  },
+  "packages": {
+    "boxes": {
+      "zip": "CivicGuard_Objects.zip",
+      "sha256": "d79b8c13b79361c441bcd714ea0c18d204aa773879c209b822c357b73312672c",
+      "bytes": 132398819,
+      "notebook": "training/notebooks/CivicGuard_Custom_Training.ipynb",
+      "notebook_sha256": "74740d583203754395a5dcbe0a944ffd30213a823acf232b7d2606c633671d73"
+    },
+    "temporal": {
+      "zip": "CivicGuard_Temporal.zip",
+      "sha256": "519e4c80b9266f15eaa67ad9e7db29a5b4aab759b5ed16bbb5b988735283fb87",
+      "bytes": 115599919,
+      "notebook": "training/notebooks/CivicGuard_Temporal_Training.ipynb",
+      "notebook_sha256": "8f438d5fdf44b26250ba01428805c2858e03a556e5bd4bca11d0d6f70d3d1abb"
+    }
+  },
+  "verification": {
+    "unit": 124,
+    "pipeline": 102,
+    "exit_codes": {
+      "tests.pipeline": "0",
+      "tests.zone_integration": "0",
+      "tests.incident_integration": "0",
+      "tests.smoke": "0",
+      "tests.zone_process": "0"
+    },
+    "notebook_dry_run": {
+      "boxes": {
+        "files": [
+          "ATTRIBUTION.txt",
+          "best.pt",
+          "curves.json",
+          "environment.txt",
+          "manifest.json",
+          "precision_recall.png",
+          "results.csv",
+          "results.json"
+        ],
+        "steps": [
+          "skip_install",
+          "use_local_fit"
+        ],
+        "sha256": "d79b8c13b79361c441bcd714ea0c18d204aa773879c209b822c357b73312672c"
+      },
+      "temporal": {
+        "files": [
+          "environment.txt",
+          "events.json",
+          "history.json",
+          "iwdd_advanced.pt",
+          "manifest.json",
+          "precision_recall.png",
+          "result.json"
+        ],
+        "steps": [
+          "skip_install",
+          "use_local_fit"
+        ],
+        "sha256": "519e4c80b9266f15eaa67ad9e7db29a5b4aab759b5ed16bbb5b988735283fb87"
+      }
+    },
+    "cloud_training": false,
+    "zone_browser": true
+  }
+}

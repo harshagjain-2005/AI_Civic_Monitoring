@@ -1,0 +1,105 @@
+{% from "_icons.html" import icon %}
+<div class="sys-card {{ 'card-ok' if garbage_model_loaded else 'card-warn' }}">
+  <div class="sys-card-top">
+    <div class="sys-icon-wrap">{{ icon("trash", 16) }}</div>
+    <div class="sys-status-badge {{ 'status-ready' if garbage_model_loaded else 'status-offline' }}">
+      <span class="status-dot {{ 'is-live' if garbage_model_loaded else '' }}"></span>
+      <span>{{ 'MODEL READY' if garbage_model_loaded else 'UNAVAILABLE' }}</span>
+    </div>
+  </div>
+  {% if academic_demo %}
+  <div class="sys-name">Garbage detection &middot; YOLO26n</div>
+  <div class="sys-desc">{% if demo_detector_ready %}Recorded files only &middot; one garbage class &middot; 960 px{% else %}Demo checkpoint unavailable. Demo reviews disabled.{% endif %}</div>
+  <div class="sys-footer">Disposal &middot; {{ 'Automatic demo history' if disposal_mode == 'review' else disposal_mode }}</div>
+  {% else %}
+  <div class="sys-name">Litter Detection Engine</div>
+  <div class="sys-desc">Custom 8-class litter model (threshold &ge; {{ '%.2f'|format(garbage_conf | default(0.60)) }})</div>
+  <div class="sys-footer">Custom Litter Detector &middot; 8 Classes</div>
+  {% endif %}
+</div>
+
+<div class="sys-card {{ 'card-ok' if coco_model_loaded else 'card-warn' }}">
+  <div class="sys-card-top">
+    <div class="sys-icon-wrap">{{ icon("cpu", 16) }}</div>
+    <div class="sys-status-badge {{ 'status-ready' if coco_model_loaded else 'status-offline' }}">
+      <span class="status-dot {{ 'is-live' if coco_model_loaded else '' }}"></span>
+      <span>{{ 'MODEL READY' if coco_model_loaded else 'UNAVAILABLE' }}</span>
+    </div>
+  </div>
+  <div class="sys-name">Person &amp; Vehicle Detector</div>
+  <div class="sys-desc">Detection weights for people, cars, motorcycles, buses &amp; trucks (&ge; {{ '%.2f'|format(person_conf | default(0.55)) }})</div>
+  <div class="sys-footer">COCO entity weights</div>
+</div>
+
+<div class="sys-card {{ 'card-ok' if tracking_active else 'card-warn' }}">
+  <div class="sys-card-top">
+    <div class="sys-icon-wrap">{{ icon("activity", 16) }}</div>
+    <div class="sys-status-badge {{ 'status-ready' if tracking_active else 'status-offline' }}">
+      <span class="status-dot {{ 'is-live' if tracking_active else '' }}"></span>
+      <span>{{ 'TRACKING ACTIVE' if tracking_active else 'STANDBY' }}</span>
+    </div>
+  </div>
+  <div class="sys-name">Multi-Object Motion Tracker</div>
+  <div class="sys-desc">Persistent track IDs across frames with occlusion grace buffering and TTL eviction</div>
+  <div class="sys-footer">Persistent ID Association</div>
+</div>
+
+<div class="sys-card {{ 'card-ok' if verification_active else 'card-warn' }}">
+  <div class="sys-card-top">
+    <div class="sys-icon-wrap">{{ icon("shield-check", 16) }}</div>
+    <div class="sys-status-badge {{ 'status-ready' if verification_active else 'status-offline' }}">
+      <span class="status-dot {{ 'is-live' if verification_active else '' }}"></span>
+      <span>{{ 'VERIFYING' if verification_active else 'STANDBY' }}</span>
+    </div>
+  </div>
+  <div class="sys-name">Spatial-Temporal Verifier</div>
+  <div class="sys-desc">Time-based dwell windows, boundary hysteresis, stationary tolerances &amp; spatial deduplication</div>
+  <div class="sys-footer">5-Stage Littering + Polygon Zones</div>
+</div>
+
+<div class="sys-card {{ 'card-ok' if logging_active else 'card-warn' }}">
+  <div class="sys-card-top">
+    <div class="sys-icon-wrap">{{ icon("save", 16) }}</div>
+    <div class="sys-status-badge {{ 'status-ready' if logging_active else 'status-offline' }}">
+      <span class="status-dot {{ 'is-live' if logging_active else '' }}"></span>
+      <span>{{ 'ATOMIC LOGGING' if logging_active else 'INACTIVE' }}</span>
+    </div>
+  </div>
+  <div class="sys-name">Incident Audit Ledger</div>
+  <div class="sys-desc">Thread-safe atomic incident ledger paired with authentication and alert audit trails</div>
+  <div class="sys-footer">Atomic ledger writes</div>
+</div>
+
+<div class="sys-card {{ 'card-ok' if evidence_storage_active else 'card-warn' }}">
+  <div class="sys-card-top">
+    <div class="sys-icon-wrap">{{ icon("image", 16) }}</div>
+    <div class="sys-status-badge {{ 'status-ready' if evidence_storage_active else 'status-offline' }}">
+      <span class="status-dot {{ 'is-live' if evidence_storage_active else '' }}"></span>
+      <span>{{ 'ARCHIVE READY' if evidence_storage_active else 'INACTIVE' }}</span>
+    </div>
+  </div>
+  <div class="sys-name">Forensic Evidence Archive</div>
+  <div class="sys-desc">Microsecond JPEG frame captures scored for clarity and severity risk</div>
+  <div class="sys-footer">Categorized Evidence Storage</div>
+</div>
+
+<div class="sys-card {{ 'card-ok' if camera_running else 'card-warn' }}">
+  <div class="sys-card-top">
+    <div class="sys-icon-wrap">{{ icon("video", 16) }}</div>
+    <div class="sys-status-badge {{ 'status-ready' if camera_running else 'status-offline' }}">
+      <span class="status-dot {{ 'is-live' if camera_running else '' }}"></span>
+      <span>{{ stream_status or ('LIVE' if camera_running else 'OFFLINE') }}</span>
+    </div>
+  </div>
+  <div class="sys-name">Primary Monitored Feed</div>
+  <div class="sys-desc">
+    {% if camera_running %}
+      {{ source_label }} ({{ source_type }}) &middot;
+      {% if source_width and source_height %}{{ source_width }}&times;{{ source_height }}{% else %}&mdash;{% endif %}
+      {% if source_fps %} &middot; {{ source_fps }} FPS{% elif source_fps_cap %} &middot; Cap {{ source_fps_cap }} FPS{% endif %}
+    {% else %}
+      No active AI-monitored source connected. Select a camera on the Wall or Live Surveillance.
+    {% endif %}
+  </div>
+  <div class="sys-footer">{{ stream_status_detail if stream_status_detail else ('MJPEG Live Stream' if camera_running else 'Standby') }}</div>
+</div>

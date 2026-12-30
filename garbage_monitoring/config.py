@@ -9,8 +9,19 @@ ZONES = ("monitored_zones", "authorized_bin_zones", "exclusion_zones", "permitte
 DEFAULTS = Path(__file__).resolve().parents[1] / "config" / "garbage_monitoring.yaml"
 
 
-def settings():
+def settings(profile=None):
     cfg = yaml.safe_load(Path(os.getenv("CIVICGUARD_GARBAGE_CONFIG", DEFAULTS)).read_text(encoding="utf8"))
+    profiles = cfg.pop("profiles", {})
+    profile = profile or os.getenv("CIVICGUARD_GARBAGE_PROFILE", cfg.get("profile", "original"))
+    if profile != "original":
+        if profile not in profiles:
+            raise ValueError("Unknown garbage profile")
+        cfg.update(profiles[profile])
+    cfg["profile"] = profile
+    if not 0 < cfg.get("match_threshold", .8) <= 1 or not 1 <= cfg.get("track_buffer_frames", 12) <= 600:
+        raise ValueError("Invalid tracker settings")
+    if cfg.get("enable_deposit_motion") and (not cfg["enable_scene_change"] or cfg["buffer_limit_mb"] < 4):
+        raise ValueError("Deposit motion requires scene changes and at least 4 MiB of buffer")
     cfg["mode"] = os.getenv("CIVICGUARD_GARBAGE_MODE", cfg["mode"])
     cfg["device"] = os.getenv("CIVICGUARD_GARBAGE_DEVICE", cfg["device"])
     if cfg["device"] == "auto":
@@ -37,7 +48,7 @@ def validate(value):
     if not isinstance(value, dict) or set(value).difference(ZONES):
         raise ValueError("Expected an object of named polygon lists")
     for key, polys in value.items():
-        if not isinstance(polys, list) or len(polys) > 32:
+        if not isinstance(polys, list):
             raise ValueError(key)
         for points in polys:
             try:
@@ -57,10 +68,12 @@ def destination(policy, point, size):
         return "unknown"
     for key, label in (("exclusion_zones", "excluded"), ("authorized_bin_zones", "authorized"),
                        ("permitted_collection_zones", "authorized"), ("monitored_zones", "monitored")):
+        boundary = False
         for poly in policy.get(key, []):
             d = cv2.pointPolygonTest(np.asarray(poly, np.float32), (x, y), True)
-            if d >= 0:
-                return label if d > .005 or label != "monitored" else "boundary"
-            if d >= -.005:
-                return "boundary"
+            if d > .005 or (label != "monitored" and d >= 0):
+                return label
+            boundary |= d >= -.005
+        if boundary:
+            return "boundary"
     return "unknown"

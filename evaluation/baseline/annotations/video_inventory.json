@@ -1,0 +1,82 @@
+[
+  {
+    "filename": "runs/detect/runs/parking_test/parking_test.avi",
+    "origin": "Existing repository AVI file",
+    "duration_sec": 37.75,
+    "resolution": "1920x1080",
+    "fps": 24.0,
+    "frames": 906,
+    "contains_people": false,
+    "contains_vehicles": true,
+    "contains_littering": false,
+    "suitability": {
+      "trespassing": "Unsuitable (moving dashcam with pre-rendered YOLO boxes; 0 ground-truth trespassing)",
+      "noparking": "Unsuitable (moving dashcam with pre-rendered boxes over dashboard; 0 stationary CCTV parking)",
+      "littering": "Unsuitable as positive test (0 litter); usable as negative FP stress clip"
+    }
+  },
+  {
+    "filename": "runs/detect/runs/parking_test-2/parking_test.avi",
+    "origin": "Existing repository AVI file",
+    "duration_sec": 123.67,
+    "resolution": "1920x1080",
+    "fps": 24.0,
+    "frames": 2968,
+    "contains_people": false,
+    "contains_vehicles": true,
+    "contains_littering": false,
+    "suitability": {
+      "trespassing": "Unsuitable (moving dashcam driving through lot/garage with pre-rendered YOLO boxes)",
+      "noparking": "Unsuitable (moving dashcam with pre-rendered boxes; camera rotates onto glovebox at end)",
+      "littering": "Unsuitable as positive test (0 litter); usable as negative FP stress clip"
+    }
+  },
+  {
+    "filename": "evaluation/baseline/clips/jogja_margo_baseline.mp4",
+    "origin": "Captured deterministically from configured config/cameras.json feed cam_id_jogja_margo",
+    "duration_sec": 45.0,
+    "resolution": "1280x720",
+    "fps": 24.98,
+    "frames": 1124,
+    "contains_people": true,
+    "contains_vehicles": true,
+    "contains_littering": false,
+    "suitability": {
+      "trespassing": "Suitable (exact 1280x720 camera matching config/zones_config.json TRESPASS_ZONE; active pedestrians & scooters)",
+      "noparking": "Suitable (exact 1280x720 camera matching config/zones_config.json NO_PARKING_ZONE; contains parked white car + parked scooters + moving bus negative)",
+      "littering": "Unsuitable as positive test (no observed throwing event); valid negative FP test"
+    }
+  },
+  {
+    "filename": "evaluation/baseline/clips/seoul_spatic46_baseline.mp4",
+    "origin": "Captured deterministically from configured config/cameras.json feed cam_kr_spatic_46",
+    "duration_sec": 20.02,
+    "resolution": "1280x720",
+    "fps": 29.13,
+    "frames": 583,
+    "contains_people": true,
+    "contains_vehicles": true,
+    "contains_littering": false,
+    "suitability": {
+      "trespassing": "Uncalibrated in config (tests uncalibrated zero-zone safety vs legacy global-zone bleed)",
+      "noparking": "Uncalibrated in config (tests traffic-signal stopped cars false-positive risk if global zone applied)",
+      "littering": "Negative FP stress test (nighttime multi-lane urban street, 0 observed littering)"
+    }
+  },
+  {
+    "filename": "evaluation/baseline/clips/caltrans_la196_baseline.mp4",
+    "origin": "Captured deterministically from configured config/cameras.json feed cam_us_caltrans_la196",
+    "duration_sec": 20.0,
+    "resolution": "1280x720",
+    "fps": 15.0,
+    "frames": 300,
+    "contains_people": false,
+    "contains_vehicles": true,
+    "contains_littering": false,
+    "suitability": {
+      "trespassing": "Uncalibrated in config (freeway night glare negative/stress clip)",
+      "noparking": "Uncalibrated in config (freeway night glare negative/stress clip)",
+      "littering": "Negative FP stress test (nighttime highway ramp, 0 people, 0 litter)"
+    }
+  }
+]

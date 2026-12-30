@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CivicGuard · Annotation review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px;max-width:1520px;background:#0d141a;color:#eff6f3;font:15px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header span{color:#68d5bb;letter-spacing:2px;font-weight:600;font-size:12px}
+h1{font-size:26px;font-weight:600;letter-spacing:-.7px;margin:3px 0}
+p{color:#a5bbc7;margin:0 0 16px}
+button,select,label{font:inherit;color:inherit;background:#1e2b34;border:1px solid #324452;padding:7px 13px;border-radius:7px}
+button,select,input{cursor:pointer}button:hover,button:focus{border-color:#68d5bb}
+input{accent-color:#60efbf}nav{justify-content:flex-start}
+#view{width:100%;height:60vh;margin:14px auto;background:#080d11;border:1px solid #253640;display:block;border-radius:8px}
+#seek{width:100%;margin:0 0 10px}#info{color:#73edc9;font-weight:600}
+small{color:#acc2cb}#index{font-variant-numeric:tabular-nums}strong{color:#fafbf5}
+</style>
+<header><div><span>CIVICGUARD &nbsp; / &nbsp; ACADEMIC DEMO</span>
+<h1>Garbage annotation review</h1></div><div id="total"></div></header>
+<p>Both demonstration clips belong to training. The validation images come from separate scenes. Use the arrow keys to step through frames.</p>
+<nav>
+<select id="filter" aria-label="Image selection">
+<option value="all">All images</option><option value="sidewalk">Sidewalk · full frames</option>
+<option value="kerb">Kerb · full frames</option><option value="detail">Close views</option>
+<option value="negative">Negatives</option><option value="additional">Additional street scenes</option>
+<option value="packaging">Extra packaging</option><option value="val">Validation</option></select>
+<button id="prev">← Previous</button><button id="next">Next →</button>
+<label><input id="boxes" type="checkbox" checked> Boxes</label>
+<label><input id="zoom" type="checkbox" checked> Zoom to objects</label>
+<span id="index"></span></nav>
+<canvas id="view" aria-label="Selected frame with annotated object boundaries"></canvas>
+<input id="seek" aria-label="Frame number" type="range" min="0" value="0">
+<div class="row"><strong id="name"></strong><span id="info"></span></div>
+<p id="where"></p>
+<small>Every box maps to class 0, garbage. Descriptions identify visible items for review only. Frame numbers start at zero. Keep the source material private.</small>
+<script>
+const rows=__ROWS__;
+const el=id=>document.getElementById(id), cv=el('view'), ctx=cv.getContext('2d');
+let list=[],pos=0,picture=null;
+el('total').textContent=rows.length+' images · '+rows.reduce((a,r)=>a+r.boxes.length,0)+' boxes';
+function choose(){
+ const f=el('filter').value;
+ list=rows.filter(r=>f==='all'||(f==='negative'&&!r.boxes.length)||(f==='val'&&r.split==='val')||
+ (f==='detail'&&r.view==='detail')||(f===r.scene&&(!['kerb','sidewalk'].includes(f)||r.view==='full')));
+ el('seek').max=list.length-1;
+ move(0);
+}
+function move(v){
+ pos=(v+list.length)%list.length;
+ const r=list[pos];
+ el('seek').value=pos;
+ el('index').textContent=(pos+1)+' / '+list.length;
+ el('name').textContent=r.id+'   ·   '+r.split+'   ·   '+r.phase;
+ el('info').textContent=r.boxes.length?r.boxes.map(b=>b[0]).join('   /   '):'Negative · no target';
+ el('where').textContent=r.source.file+(r.frame===null?'':' · frame '+r.frame)+' · '+r.size.join(' × ')+' px';
+ const img=new Image();
+ picture=img;
+ img.onload=()=>{if(img===picture) draw()};
+ img.src='images/'+r.split+'/'+r.id+'.jpg';
+}
+function draw(){
+ if(!picture||!picture.naturalWidth)return;
+ const r=list[pos], d=window.devicePixelRatio||1;
+ const W=cv.clientWidth,H=cv.clientHeight;
+ cv.width=W*d;cv.height=H*d;ctx.scale(d,d);
+ let [w,h]=r.size,x=0,y=0;
+ if(el('zoom').checked&&r.boxes.length){
+  const ext=k=>r.boxes.map(b=>b[k]);
+  x=Math.max(0,Math.min(...ext(1))-48); y=Math.max(0,Math.min(...ext(2))-48);
+  w=Math.min(w,Math.max(...ext(3))+48)-x;h=Math.min(h,Math.max(...ext(4))+48)-y;
+ }
+ const z=Math.min(W/w,H/h),l=(W-z*w)/2-x*z,t=(H-z*h)/2-y*z;
+ ctx.drawImage(picture,l,t,r.size[0]*z,r.size[1]*z);
+ if(el('boxes').checked)for(const [tag,x1,y1,x2,y2] of r.boxes){
+  for(const [c,n] of [['#09291c',3],['#67ffd4',1.6]]){
+   ctx.strokeStyle=c;ctx.lineWidth=n;ctx.strokeRect(l+x1*z,t+y1*z,(x2-x1)*z,(y2-y1)*z);
+  }
+ }
+}
+el('filter').onchange=choose;
+el('seek').oninput=e=>move(Number(e.target.value));
+el('next').onclick=()=>move(pos+1);el('prev').onclick=()=>move(pos-1);
+el('zoom').onchange=el('boxes').onchange=window.onresize=draw;
+window.addEventListener('keydown',e=>{
+ if(['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowRight')move(pos+1);
+ if(e.key==='ArrowLeft')move(pos-1);
+});
+choose();
+</script>
+</html>

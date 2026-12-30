@@ -1,5 +1,6 @@
 """One SQLite transaction publishes metadata and all compressed evidence together."""
 import json
+import math
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -59,17 +60,23 @@ class Repository:
             raise ValueError("Missing before or after evidence")
         if not any(abs(t-event["release"]) <= .5 for t,_ in frames):
             raise ValueError("Missing interaction evidence")
-        for _, data in frames:
+        last = -math.inf
+        for t, data in frames:
+            if not math.isfinite(t) or t <= last:
+                raise ValueError("Evidence timestamps out of order")
+            last = t
             if not data or not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
                 raise ValueError("Invalid JPEG")
-        nearest = min(range(len(frames)), key=lambda i: abs(frames[i][0]-event["release"]))
-        for idx in (0, nearest, len(frames)-1):
-            if cv2.imdecode(np.frombuffer(frames[idx][1], np.uint8), cv2.IMREAD_COLOR) is None:
+            if cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR) is None:
                 raise ValueError("Unreadable evidence")
-        event = dict(event, timestamps=[round(t,4) for t,_ in frames], interaction_frame=nearest)
+        nearest = min(range(len(frames)), key=lambda i: abs(frames[i][0]-event["release"]))
+        event = dict(event, timestamps=[round(t,4) for t,_ in frames], interaction_frame=nearest,
+                     evidence_codec="JPEG sequence", evidence_start=frames[0][0], evidence_end=frames[-1][0],
+                     maximum_frame_gap=max(b[0]-a[0] for a,b in zip(frames,frames[1:])))
         with self.db() as db:
-            added = db.execute("INSERT OR IGNORE INTO reviews(id,created,meta) VALUES(?,?,?)",
-                               (event["id"], time.time(), json.dumps(event, allow_nan=False))).rowcount
+            status = "ai_detected" if event.get("publication") == "ai_demo" else "pending"
+            added = db.execute("INSERT OR IGNORE INTO reviews(id,created,meta,status) VALUES(?,?,?,?)",
+                               (event["id"], time.time(), json.dumps(event, allow_nan=False),status)).rowcount
             if added:
                 db.executemany("INSERT INTO frames VALUES(?,?,?,?)",
                                ((event["id"],i,t,b) for i,(t,b) in enumerate(frames)))

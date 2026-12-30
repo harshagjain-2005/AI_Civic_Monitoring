@@ -10,21 +10,36 @@ class WasteDetector:
     def __init__(self, cfg):
         from ultralytics.trackers.byte_tracker import BYTETracker
         self.cfg = cfg
-        self.tracker = BYTETracker(SimpleNamespace(track_buffer=12, match_thresh=.8, fuse_score=True,
+        self.last = self.period = None
+        self.tracker = BYTETracker(SimpleNamespace(track_buffer=cfg.get("track_buffer_frames",12),
+            match_thresh=cfg.get("match_threshold",.8), fuse_score=True,
             track_high_thresh=cfg["high_threshold"], track_low_thresh=cfg["detection_floor"],
             new_track_thresh=cfg["new_track_threshold"]))
 
-    def detect(self, model, frame):
-        result = model.predict(frame, conf=self.cfg["detection_floor"], device=self.cfg["device"],
+    def _advance_clock(self, now):
+        if now is not None and "lost_seconds" in self.cfg:
+            if self.last is not None and now > self.last:
+                delta = now-self.last
+                self.period = delta if self.period is None else .8*self.period + .2*delta
+                self.tracker.max_frames_lost = min(120, max(1, round(self.cfg["lost_seconds"]/self.period)))
+            self.last = now
+
+    def detect(self, model, frame, now=None):
+        self._advance_clock(now)
+        options = {"imgsz": self.cfg["imgsz"]} if "imgsz" in self.cfg else {}
+        result = model.predict(frame, conf=self.cfg["detection_floor"], device=self.cfg["device"], **options,
                                quantize=16 if self.cfg["half"] else 32, verbose=False)[0]
         boxes = result.boxes.cpu().numpy()
+        return self.associate(boxes, frame, result.names)
+
+    def associate(self, boxes, frame, names):
         tracked = self.tracker.update(boxes, frame)
         ids = {int(row[-1]): int(row[4]) for row in tracked}
         items = []
         for i, b in enumerate(boxes):
             x, y, r, s = map(float, b.xyxy[0])
             items.append(dict(id=ids.get(i), bbox=(x, y, r, s), center=((x+r)/2, (y+s)/2),
-                              confidence=float(b.conf[0]), label=result.names[int(b.cls[0])]))
+                              confidence=float(b.conf[0]), label=names[int(b.cls[0])]))
         return items
 
 

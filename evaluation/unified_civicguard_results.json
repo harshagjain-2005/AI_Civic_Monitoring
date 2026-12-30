@@ -1,0 +1,136 @@
+{
+  "scope": "Presentation rehearsals on registered recordings. Operational deletion used isolated fixtures.",
+  "tests": {
+    "unittest": 159,
+    "pipeline": 102
+  },
+  "recordings": [
+    {
+      "camera": "cam_demo_garbage_throwing_01",
+      "category": "garbage",
+      "source_seconds": 9.9,
+      "model": "YOLOv8n COCO, YOLO26n garbage, pose not used",
+      "first_pass": 1,
+      "indication": "LITTERING DETECTED",
+      "loop_boundaries": 2,
+      "first_id": "482206035d3541d49bee12e9173f83e5",
+      "new_id": "55d0c32be324436b9fcf3e060f44b276",
+      "fresh_seconds": 9.9,
+      "clip_frames": 57,
+      "status": "available"
+    },
+    {
+      "camera": "cam_demo_garbage_throwing_02",
+      "category": "garbage",
+      "source_seconds": 8,
+      "model": "YOLOv8n COCO, YOLO26n garbage, pose not used",
+      "first_pass": 1,
+      "indication": "LITTERING DETECTED",
+      "loop_boundaries": 3,
+      "first_id": "cbe69a62932f44fa9601111a17793015",
+      "new_id": "805a697ba4bb4819a65bdf40ea6c8f3a",
+      "fresh_seconds": 8,
+      "clip_frames": 49,
+      "status": "available"
+    },
+    {
+      "camera": "cam_demo_no_parking_01",
+      "category": "noparking",
+      "source_seconds": 11.333,
+      "model": "YOLOv8n COCO / ByteTrack",
+      "first_pass": 1,
+      "indication": "NO PARKING DETECTED",
+      "loop_boundaries": 2,
+      "first_id": "83f28e9cf8d442ab9cc4f7a1536bf423",
+      "new_id": "d163fd87e863463b950039d650ab1305",
+      "fresh_seconds": 11.333,
+      "clip_frames": 70,
+      "status": "available"
+    },
+    {
+      "camera": "cam_demo_no_parking_02",
+      "category": "noparking",
+      "source_seconds": 7.674,
+      "model": "YOLOv8n COCO / ByteTrack",
+      "first_pass": 1,
+      "indication": "NO PARKING DETECTED",
+      "loop_boundaries": 3,
+      "first_id": "3b345e468e8a45eda56b4a612dfc9ece",
+      "new_id": "7a4e058d5fcf4224bc276df22a0c5586",
+      "fresh_seconds": 7.674,
+      "clip_frames": 57,
+      "status": "available"
+    },
+    {
+      "camera": "cam_demo_trespassing_01",
+      "category": "trespassing",
+      "source_seconds": 4.938,
+      "model": "YOLOv8n COCO / ByteTrack",
+      "first_pass": 1,
+      "indication": "TRESPASSING DETECTED",
+      "loop_boundaries": 2,
+      "first_id": "b7e1baa94946412aacb950619e059556",
+      "new_id": "12885b768ccc404f9ab0aa9319c0d822",
+      "fresh_seconds": 4.938,
+      "clip_frames": 55,
+      "status": "available"
+    },
+    {
+      "camera": "cam_demo_trespassing_02",
+      "category": "trespassing",
+      "source_seconds": 7.333,
+      "model": "YOLOv8n COCO / ByteTrack",
+      "first_pass": 1,
+      "indication": "TRESPASSING DETECTED",
+      "loop_boundaries": 9,
+      "first_id": "7669951c9844492d9db28e1dfd920ef5",
+      "new_id": "fc23a48d40744f4b8c99106804f3f577",
+      "fresh_seconds": 7.333,
+      "clip_frames": 40,
+      "status": "available"
+    }
+  ],
+  "initial_deletions": [
+    {
+      "action": "delete",
+      "file_count": 6,
+      "records": 1
+    },
+    {
+      "action": "category_noparking",
+      "file_count": 12,
+      "records": 2
+    },
+    {
+      "action": "delete",
+      "file_count": 12,
+      "records": 2
+    },
+    {
+      "action": "reset",
+      "file_count": 6,
+      "records": 1
+    }
+  ],
+  "operational_fixture_deletions": [
+    {
+      "action": "operational_delete",
+      "file_count": 1,
+      "records": 1
+    },
+    {
+      "action": "operational_delete",
+      "file_count": 2,
+      "records": 2
+    }
+  ],
+  "fresh_asset_hashes_checked": 36,
+  "fresh_clip_frames_decoded": 328,
+  "pending_removals": 0,
+  "orphan_files": 0,
+  "sha256": {
+    "config/zones_config.json": "e292f9ee5c2d99d2a012628c5a90f09ef94d4e62e6f40cb93a92c0ad5e9caa1e",
+    "models/detectors/garbage_demo_yolo26n.pt": "9ac65ebd66016cd6fa93d29546617bd5065ab8cd71b49f3c2c1a130b285a26ef",
+    "models/detectors/yolov8n.pt": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36"
+  }
+}

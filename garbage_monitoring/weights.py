@@ -2,7 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 
-ROOT = Path("models/garbage_monitoring")
+ROOT = Path(__file__).resolve().parents[1] / "models" / "garbage_monitoring"
 MODELS = {
     "pose": ("Ultralytics/YOLO26", "070ac3c51435984d992ba92eb3f234daf4e4500d", "yolo26n-pose.pt",
              "eb3bb8268828aeaf515cec23a4bfafd793944a86fe9af94ba7823609c14522a9"),

@@ -1,0 +1,61 @@
+<div id="incident-dossier">
+  <p id="inc-capacity" role="alert" hidden></p>
+  <div class="inc-row">
+    <div class="filter-chips" role="group" aria-label="Incident category">
+      {% for key,label in [('', 'All incidents'), ('garbage','Littering'), ('trespassing','Trespassing'), ('noparking','No parking')] %}
+      <button type="button" class="filter-chip {{ 'active' if not key }}" data-incident-category="{{ key }}" aria-pressed="{{ 'false' if key else 'true' }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <button type="button" id="inc-refresh" class="btn btn-secondary">{{ icon('refresh-cw',14) }} Refresh</button>
+  </div>
+  <form id="inc-filters">
+    <label>Source<select class="select" name="source"><option value="">All cameras</option></select></label>
+    {% for key,label,options in [
+      ('scope','Source type',[('','All types'),('live','Live'),('demo','Demo'),('test','Test'),('file','Local file'),('unknown','Unclassified')]),
+      ('state','Evidence',[('','All states'),('pending','Pending'),('processing','Processing'),('available','Available'),('partial','Partial'),('missing','Missing'),('failed','Failed')]),
+      ('review','Review',[('','All decisions'),('ai_detected','AI-detected demo'),('pending','Pending'),('accepted','Accepted'),('rejected','Rejected'),('investigate','Investigate'),('unknown','Unrecorded'),('expired','Expired')]),
+      ('sort','Order',[('newest','Newest first'),('oldest','Oldest first')])] %}
+      <label>{{ label }}<select class="select" name="{{ key }}">{% for v,name in options %}<option value="{{ v }}">{{ name }}</option>{% endfor %}</select></label>
+    {% endfor %}
+    <label>From<input class="select" type="datetime-local" name="from"></label>
+    <label>Through<input class="select" type="datetime-local" name="to"></label>
+  </form>
+  <div class="inc-row">
+    <strong id="inc-count" aria-live="polite">Loading incidents…</strong>
+    <button type="button" class="btn btn-secondary" id="inc-session" hidden>New analysis session</button>
+  </div>
+  <p id="inc-message" role="status"></p>
+  {% if is_admin %}
+  <div class="inc-row" id="inc-manage" hidden>
+    <label><input type="checkbox" id="inc-all"> Select demos on this page</label>
+    <button type="button" id="inc-delete" class="btn btn-secondary" disabled>Delete selected</button>
+    <button type="button" id="inc-category" class="btn btn-secondary" hidden></button>
+    <button type="button" id="inc-operational" class="btn btn-secondary" hidden>Delete operational selection</button>
+    <button type="button" id="inc-reset" class="btn btn-secondary">Reset all demo history</button>
+  </div>
+  <p id="inc-result" role="status"></p>
+  {% endif %}
+  {% if disposal_mode in ('shadow', 'disabled', 'review') %}
+  <p class="inc-sub" id="inc-mode">
+    {% if disposal_mode == 'shadow' %}Littering monitoring is in shadow mode. New candidates are not saved.
+    {% elif disposal_mode == 'disabled' %}Littering monitoring is disabled.
+    {% elif academic_demo and is_admin %}Verified demo incidents publish automatically. Choose a category to clear its demos. Operational deletion requires final review and expired retention.
+    {% elif is_admin %}Littering candidates require administrator review. <a href="/admin/disposal">Open disposal review</a>
+    {% else %}Littering reviews appear after administrator confirmation.{% endif %}
+  </p>
+  {% endif %}
+  <div id="inc-grid"></div>
+  <nav class="inc-pages" aria-label="Incident pages">
+    <button type="button" class="btn btn-secondary" id="inc-prev">Previous</button>
+    <span id="inc-page"></span>
+    <button type="button" class="btn btn-secondary" id="inc-next">Next</button>
+  </nav>
+  <dialog id="inc-detail" aria-labelledby="inc-title">
+    <div class="inc-row">
+      <h2 id="inc-title">Incident details</h2>
+      <button type="button" id="inc-close" class="btn btn-secondary">Close</button>
+    </div>
+    <p role="alert" id="inc-error"></p>
+    <div id="inc-content"></div>
+  </dialog>
+</div>

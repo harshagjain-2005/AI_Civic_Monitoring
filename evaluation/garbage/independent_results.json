@@ -1,0 +1,1249 @@
+{
+  "scope": {
+    "time": "2026-12-26T16:28:15.872637+00:00",
+    "exclude": [
+      479
+    ],
+    "reason": "Visual screen before reading predictions. Same forest cleanup setting, participant clothing and white sacks as training vid0030/0099. Treat as possible shared shoot.",
+    "primary": "12 after exclusion",
+    "sensitivity": "All 13 as locked",
+    "observations": {
+      "75": "static, distant, partly masked by door",
+      "216": "negative, night street with lit storefront, marked high light",
+      "296": "static, privacy blur, short and partially blocked near piles",
+      "390": "static, box beside pickup and trailer",
+      "398": "dynamic, distant edge of road",
+      "412": "crowd crossing",
+      "413": "collection truck in snow",
+      "422": "multiple people at market",
+      "453": "collection truck in rain",
+      "455": "static bulky placement, shaded, subject partially blocks item",
+      "457": "people near existing burning waste",
+      "471": "beach pickup with sacks and multiple people",
+      "479": "forest cleanup"
+    }
+  },
+  "primary": {
+    "original": {
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "duplicates": 0,
+        "clips": 12,
+        "frames": 1384,
+        "positives": 5,
+        "playable": 0,
+        "negative_alerts": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "negative_seconds": 142.409,
+        "false_alarms_per_negative_hour": 0.0,
+        "duplicate_rate": null,
+        "evidence_rate": null,
+        "onset_to_review_p50_p95_s": null,
+        "frame_p50_p95_ms": [
+          40.62,
+          89.684
+        ],
+        "fps": 15.11,
+        "peak_rss_mb": 2008.4,
+        "gpu_sample_peak_mib": 589,
+        "total_seconds": 268.341982082668,
+        "fp_per_hour": 0.0,
+        "storage": null
+      },
+      "counts": {
+        "timing_possible": 1,
+        "static_hits": 0,
+        "bytetrack_calls": 1384,
+        "waste_proposals": 3344,
+        "tracked_boxes": 642,
+        "multi_person_frames": 192,
+        "carrying": 30,
+        "released": 0,
+        "unstable": 72,
+        "attempts": 0,
+        "stored": 0,
+        "failures": 0,
+        "retries": 0,
+        "dynamic_hits": 0,
+        "integrity": "ok",
+        "database_rows": 0
+      },
+      "cases": [
+        {
+          "id": 75,
+          "type": "static dumping",
+          "gt": 16,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 40.3,
+          "stats": {
+            "bytetrack_calls": 202,
+            "waste_proposals": 235,
+            "tracked_boxes": 111,
+            "multi_person_frames": 0,
+            "carrying": 25,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 202,
+          "events": []
+        },
+        {
+          "id": 216,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 30.751800598850856,
+          "stats": {
+            "bytetrack_calls": 190,
+            "waste_proposals": 554,
+            "tracked_boxes": 134,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 190,
+          "events": []
+        },
+        {
+          "id": 296,
+          "type": "static dumping",
+          "gt": 5,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 6.52,
+          "stats": {
+            "bytetrack_calls": 33,
+            "waste_proposals": 117,
+            "tracked_boxes": 4,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 33,
+          "events": []
+        },
+        {
+          "id": 390,
+          "type": "static dumping",
+          "gt": 28,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 35.96666666666667,
+          "stats": {
+            "bytetrack_calls": 180,
+            "waste_proposals": 644,
+            "tracked_boxes": 76,
+            "multi_person_frames": 0,
+            "carrying": 5,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 180,
+          "events": []
+        },
+        {
+          "id": 398,
+          "type": "dynamic dumping",
+          "gt": 5,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 27.88,
+          "stats": {
+            "bytetrack_calls": 140,
+            "waste_proposals": 199,
+            "tracked_boxes": 0,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 140,
+          "events": []
+        },
+        {
+          "id": 412,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 29.033333333333335,
+          "stats": {
+            "bytetrack_calls": 146,
+            "waste_proposals": 242,
+            "tracked_boxes": 66,
+            "multi_person_frames": 104,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 146,
+          "events": []
+        },
+        {
+          "id": 413,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 12.245578912245579,
+          "stats": {
+            "bytetrack_calls": 62,
+            "waste_proposals": 253,
+            "tracked_boxes": 30,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 29
+          },
+          "frames": 62,
+          "events": []
+        },
+        {
+          "id": 422,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 25.2,
+          "stats": {
+            "bytetrack_calls": 126,
+            "waste_proposals": 569,
+            "tracked_boxes": 23,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 126,
+          "events": []
+        },
+        {
+          "id": 453,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 30.233030999999997,
+          "stats": {
+            "bytetrack_calls": 152,
+            "waste_proposals": 252,
+            "tracked_boxes": 99,
+            "multi_person_frames": 29,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 12
+          },
+          "frames": 152,
+          "events": []
+        },
+        {
+          "id": 455,
+          "type": "static dumping",
+          "gt": 8,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 15.266666666666667,
+          "stats": {
+            "bytetrack_calls": 77,
+            "waste_proposals": 43,
+            "tracked_boxes": 0,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 77,
+          "events": []
+        },
+        {
+          "id": 457,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 4.904904904904905,
+          "stats": {
+            "bytetrack_calls": 25,
+            "waste_proposals": 32,
+            "tracked_boxes": 0,
+            "multi_person_frames": 8,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 25,
+          "events": []
+        },
+        {
+          "id": 471,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 10.04,
+          "stats": {
+            "bytetrack_calls": 51,
+            "waste_proposals": 204,
+            "tracked_boxes": 99,
+            "multi_person_frames": 51,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 31
+          },
+          "frames": 51,
+          "events": []
+        }
+      ],
+      "timing": {
+        "median_clip_fps": 15.325,
+        "max_frame_ms": 2597.08,
+        "fps_without_vid0398": 15.33
+      }
+    },
+    "hybrid": {
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "duplicates": 0,
+        "clips": 12,
+        "frames": 1384,
+        "positives": 5,
+        "playable": 0,
+        "negative_alerts": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "negative_seconds": 142.409,
+        "false_alarms_per_negative_hour": 0.0,
+        "duplicate_rate": null,
+        "evidence_rate": null,
+        "onset_to_review_p50_p95_s": null,
+        "frame_p50_p95_ms": [
+          39.688,
+          74.644
+        ],
+        "fps": 16.07,
+        "peak_rss_mb": 2024.6,
+        "gpu_sample_peak_mib": 583,
+        "total_seconds": 268.341982082668,
+        "fp_per_hour": 0.0,
+        "storage": null
+      },
+      "counts": {
+        "timing_possible": 4,
+        "static_hits": 0,
+        "bytetrack_calls": 1384,
+        "waste_proposals": 3344,
+        "tracked_boxes": 909,
+        "multi_person_frames": 192,
+        "carrying": 46,
+        "released": 0,
+        "unstable": 72,
+        "attempts": 0,
+        "stored": 0,
+        "failures": 0,
+        "retries": 0,
+        "dynamic_hits": 0,
+        "integrity": "ok",
+        "database_rows": 0
+      },
+      "cases": [
+        {
+          "id": 75,
+          "type": "static dumping",
+          "gt": 16,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 40.3,
+          "stats": {
+            "bytetrack_calls": 202,
+            "waste_proposals": 235,
+            "tracked_boxes": 170,
+            "multi_person_frames": 0,
+            "carrying": 33,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 202,
+          "events": []
+        },
+        {
+          "id": 216,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 30.751800598850856,
+          "stats": {
+            "bytetrack_calls": 190,
+            "waste_proposals": 554,
+            "tracked_boxes": 206,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 190,
+          "events": []
+        },
+        {
+          "id": 296,
+          "type": "static dumping",
+          "gt": 5,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 6.52,
+          "stats": {
+            "bytetrack_calls": 33,
+            "waste_proposals": 117,
+            "tracked_boxes": 8,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 33,
+          "events": []
+        },
+        {
+          "id": 390,
+          "type": "static dumping",
+          "gt": 28,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 35.96666666666667,
+          "stats": {
+            "bytetrack_calls": 180,
+            "waste_proposals": 644,
+            "tracked_boxes": 85,
+            "multi_person_frames": 0,
+            "carrying": 13,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 180,
+          "events": []
+        },
+        {
+          "id": 398,
+          "type": "dynamic dumping",
+          "gt": 5,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 27.88,
+          "stats": {
+            "bytetrack_calls": 140,
+            "waste_proposals": 199,
+            "tracked_boxes": 0,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 140,
+          "events": []
+        },
+        {
+          "id": 412,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 29.033333333333335,
+          "stats": {
+            "bytetrack_calls": 146,
+            "waste_proposals": 242,
+            "tracked_boxes": 99,
+            "multi_person_frames": 104,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 146,
+          "events": []
+        },
+        {
+          "id": 413,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 12.245578912245579,
+          "stats": {
+            "bytetrack_calls": 62,
+            "waste_proposals": 253,
+            "tracked_boxes": 38,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 29
+          },
+          "frames": 62,
+          "events": []
+        },
+        {
+          "id": 422,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 25.2,
+          "stats": {
+            "bytetrack_calls": 126,
+            "waste_proposals": 569,
+            "tracked_boxes": 98,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 126,
+          "events": []
+        },
+        {
+          "id": 453,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 30.233030999999997,
+          "stats": {
+            "bytetrack_calls": 152,
+            "waste_proposals": 252,
+            "tracked_boxes": 102,
+            "multi_person_frames": 29,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 12
+          },
+          "frames": 152,
+          "events": []
+        },
+        {
+          "id": 455,
+          "type": "static dumping",
+          "gt": 8,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 15.266666666666667,
+          "stats": {
+            "bytetrack_calls": 77,
+            "waste_proposals": 43,
+            "tracked_boxes": 0,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 77,
+          "events": []
+        },
+        {
+          "id": 457,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 4.904904904904905,
+          "stats": {
+            "bytetrack_calls": 25,
+            "waste_proposals": 32,
+            "tracked_boxes": 0,
+            "multi_person_frames": 8,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 25,
+          "events": []
+        },
+        {
+          "id": 471,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 10.04,
+          "stats": {
+            "bytetrack_calls": 51,
+            "waste_proposals": 204,
+            "tracked_boxes": 103,
+            "multi_person_frames": 51,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 31
+          },
+          "frames": 51,
+          "events": []
+        }
+      ],
+      "timing": {
+        "median_clip_fps": 18.605,
+        "max_frame_ms": 2583.29,
+        "fps_without_vid0398": 16.5
+      }
+    },
+    "action": {
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "duplicates": 0,
+        "clips": 12,
+        "frames": 1384,
+        "positives": 5,
+        "playable": 0,
+        "negative_alerts": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "negative_seconds": 142.409,
+        "false_alarms_per_negative_hour": 0.0,
+        "duplicate_rate": null,
+        "evidence_rate": null,
+        "onset_to_review_p50_p95_s": null,
+        "frame_p50_p95_ms": [
+          68.798,
+          143.426
+        ],
+        "fps": 1.6,
+        "peak_rss_mb": 1986.2,
+        "gpu_sample_peak_mib": 629,
+        "total_seconds": 268.341982082668,
+        "fp_per_hour": 0.0,
+        "storage": null
+      },
+      "counts": {
+        "static_hits": 0,
+        "bytetrack_calls": 1384,
+        "waste_proposals": 3344,
+        "tracked_boxes": 909,
+        "multi_person_frames": 192,
+        "carrying": 0,
+        "released": 0,
+        "unstable": 0,
+        "attempts": 0,
+        "stored": 0,
+        "failures": 0,
+        "retries": 0,
+        "dynamic_hits": 0,
+        "integrity": "ok",
+        "database_rows": 0
+      },
+      "cases": [
+        {
+          "id": 75,
+          "type": "static dumping",
+          "gt": 16,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 40.3,
+          "stats": {
+            "bytetrack_calls": 202,
+            "waste_proposals": 235,
+            "tracked_boxes": 170,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 202,
+          "events": []
+        },
+        {
+          "id": 216,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 30.751800598850856,
+          "stats": {
+            "bytetrack_calls": 190,
+            "waste_proposals": 554,
+            "tracked_boxes": 206,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 190,
+          "events": []
+        },
+        {
+          "id": 296,
+          "type": "static dumping",
+          "gt": 5,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 6.52,
+          "stats": {
+            "bytetrack_calls": 33,
+            "waste_proposals": 117,
+            "tracked_boxes": 8,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 33,
+          "events": []
+        },
+        {
+          "id": 390,
+          "type": "static dumping",
+          "gt": 28,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 35.96666666666667,
+          "stats": {
+            "bytetrack_calls": 180,
+            "waste_proposals": 644,
+            "tracked_boxes": 85,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 180,
+          "events": []
+        },
+        {
+          "id": 398,
+          "type": "dynamic dumping",
+          "gt": 5,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 27.88,
+          "stats": {
+            "bytetrack_calls": 140,
+            "waste_proposals": 199,
+            "tracked_boxes": 0,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 140,
+          "events": []
+        },
+        {
+          "id": 412,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 29.033333333333335,
+          "stats": {
+            "bytetrack_calls": 146,
+            "waste_proposals": 242,
+            "tracked_boxes": 99,
+            "multi_person_frames": 104,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 146,
+          "events": []
+        },
+        {
+          "id": 413,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 12.245578912245579,
+          "stats": {
+            "bytetrack_calls": 62,
+            "waste_proposals": 253,
+            "tracked_boxes": 38,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 62,
+          "events": []
+        },
+        {
+          "id": 422,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 25.2,
+          "stats": {
+            "bytetrack_calls": 126,
+            "waste_proposals": 569,
+            "tracked_boxes": 98,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 126,
+          "events": []
+        },
+        {
+          "id": 453,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 30.233030999999997,
+          "stats": {
+            "bytetrack_calls": 152,
+            "waste_proposals": 252,
+            "tracked_boxes": 102,
+            "multi_person_frames": 29,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 152,
+          "events": []
+        },
+        {
+          "id": 455,
+          "type": "static dumping",
+          "gt": 8,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "seconds": 15.266666666666667,
+          "stats": {
+            "bytetrack_calls": 77,
+            "waste_proposals": 43,
+            "tracked_boxes": 0,
+            "multi_person_frames": 0,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 77,
+          "events": []
+        },
+        {
+          "id": 457,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 4.904904904904905,
+          "stats": {
+            "bytetrack_calls": 25,
+            "waste_proposals": 32,
+            "tracked_boxes": 0,
+            "multi_person_frames": 8,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 25,
+          "events": []
+        },
+        {
+          "id": 471,
+          "type": "normal",
+          "gt": -1,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "seconds": 10.04,
+          "stats": {
+            "bytetrack_calls": 51,
+            "waste_proposals": 204,
+            "tracked_boxes": 103,
+            "multi_person_frames": 51,
+            "carrying": 0,
+            "released": 0,
+            "unstable": 0
+          },
+          "frames": 51,
+          "events": []
+        }
+      ],
+      "timing": {
+        "median_clip_fps": 9.899999999999999,
+        "max_frame_ms": 716217.62,
+        "fps_without_vid0398": 9.51
+      }
+    }
+  },
+  "sensitivity": {
+    "original": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "duplicates": 0,
+      "clips": 13,
+      "frames": 1515,
+      "positives": 5,
+      "playable": 0,
+      "negative_alerts": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "negative_seconds": 168.609,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": null,
+      "evidence_rate": null,
+      "onset_to_review_p50_p95_s": null,
+      "frame_p50_p95_ms": [
+        41.758,
+        120.88
+      ],
+      "fps": 12.68,
+      "peak_rss_mb": 2008.4,
+      "gpu_sample_peak_mib": 589,
+      "total_seconds": 294.541982082668,
+      "fp_per_hour": 0.0,
+      "attempts": 0,
+      "stored": 0,
+      "stats": {
+        "bytetrack_calls": 1515,
+        "waste_proposals": 3669,
+        "tracked_boxes": 658,
+        "multi_person_frames": 317,
+        "carrying": 30,
+        "released": 0,
+        "unstable": 82
+      }
+    },
+    "hybrid": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "duplicates": 0,
+      "clips": 13,
+      "frames": 1515,
+      "positives": 5,
+      "playable": 0,
+      "negative_alerts": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "negative_seconds": 168.609,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": null,
+      "evidence_rate": null,
+      "onset_to_review_p50_p95_s": null,
+      "frame_p50_p95_ms": [
+        41.201,
+        123.518
+      ],
+      "fps": 13.24,
+      "peak_rss_mb": 2024.6,
+      "gpu_sample_peak_mib": 583,
+      "total_seconds": 294.541982082668,
+      "fp_per_hour": 0.0,
+      "attempts": 0,
+      "stored": 0,
+      "stats": {
+        "bytetrack_calls": 1515,
+        "waste_proposals": 3669,
+        "tracked_boxes": 929,
+        "multi_person_frames": 317,
+        "carrying": 46,
+        "released": 0,
+        "unstable": 82
+      }
+    },
+    "action": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "duplicates": 0,
+      "clips": 13,
+      "frames": 1515,
+      "positives": 5,
+      "playable": 0,
+      "negative_alerts": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "negative_seconds": 168.609,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": null,
+      "evidence_rate": null,
+      "onset_to_review_p50_p95_s": null,
+      "frame_p50_p95_ms": [
+        73.047,
+        147.846
+      ],
+      "fps": 1.69,
+      "peak_rss_mb": 1986.2,
+      "gpu_sample_peak_mib": 635,
+      "total_seconds": 294.541982082668,
+      "fp_per_hour": 0.0,
+      "attempts": 0,
+      "stored": 0,
+      "stats": {
+        "bytetrack_calls": 1515,
+        "waste_proposals": 3669,
+        "tracked_boxes": 929,
+        "multi_person_frames": 317,
+        "carrying": 0,
+        "released": 0,
+        "unstable": 0
+      }
+    }
+  },
+  "supplemental_low_light": {
+    "original": {
+      "129": [],
+      "386": [],
+      "429": []
+    },
+    "hybrid": {
+      "129": [],
+      "386": [],
+      "429": []
+    },
+    "action": {
+      "129": [],
+      "386": [],
+      "429": [
+        1.4155299291014671
+      ]
+    }
+  },
+  "freeze": {
+    "created": "2026-12-26T16:27:01.002872+00:00",
+    "profiles": [
+      "original",
+      "hybrid",
+      "action"
+    ],
+    "onset_tolerance": 2,
+    "matched": "one prediction per video, extras count as FP",
+    "sampling": "max(1,round(FPS/5)), all frames decoded",
+    "policy": "full frame review",
+    "source": {
+      "garbage_monitoring/__init__.py": "7215496b386976679f519c5939909b2c4a46c2caeb2d7079a8b6b7f36df5b925",
+      "garbage_monitoring/action_model.py": "5f230953642c145285b4c55d00cb9e74e53d3e8650fa8c6c8fd928ae4f85c590",
+      "garbage_monitoring/action_runtime.py": "653df0b978b60b2bed6237790c0e18f5dc490d4cfecfe5311ab258dee5412a96",
+      "garbage_monitoring/config.py": "73d4debd8d37a03a8b960f6518129e893d9436e5c952058a38eadc5d12a2f75e",
+      "garbage_monitoring/deposits.py": "678d39460335ecdb2fc629a02fef2fd02aa679ad4b761d9e79d5ae46fb315f35",
+      "garbage_monitoring/pipeline.py": "6df93064380b343b069bf0711f121390917697dad6ee8894373a9d029106b6dc",
+      "garbage_monitoring/repository.py": "516d203104d9d3d78db35c794391f6bb13af25cb3ea45537788b1717631e6d19",
+      "garbage_monitoring/temporal.py": "bf2aeff6e43bfe2de4ca2c5caa7c32615a339cee1c07428a610b89917290f4fd",
+      "garbage_monitoring/video_features.py": "acfc8c582d58ac5e682563b2bed5d34fb534c8a00a6d2189dec1f8b9f6626141",
+      "garbage_monitoring/vision.py": "0586dcb7c1dc13943fe87f1eb6287862119554a39e89afee17ae408de7fb8c41",
+      "garbage_monitoring/web.py": "401b79cfa6f0fb599e5df1a88d1f41862cbf9c0c2e36a8a1f2d5b2d44d4cce9f",
+      "garbage_monitoring/weights.py": "c6ca1d5a349f90a27cd2234175bb1ed7606da1dc353a312e0862293950563ab8",
+      "dashboard_pro.py": "e7a9eff311d62bd6ff586b4cba5932a53b79e091bf9ecb887b5681877054ae53",
+      "config/garbage_monitoring.yaml": "a1d777a009f3ed29b650ebb5eeeaf8a55a2d9ccb7271206d8ea7c3815491c1c9",
+      "runs/detect/train/weights/best.pt": "ebed7435bd070229bd93fb6b9f569c226c71a902beb5922b3800940c20437737",
+      "yolov8n.pt": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+      "models/garbage_monitoring/iwdd_action.pt": "c6c90dbeba6649940afb48df1c8d767efbf84c1636ecdcf70ee30b32eb1fbe76",
+      "models/garbage_monitoring/mc3_18-a90a0ba3.pth": "a90a0ba35ca1242d15b77511ff28bfb29cc596988b5ea36081042f8e2f54212b",
+      "models/garbage_monitoring/yolo26n-pose.pt": "eb3bb8268828aeaf515cec23a4bfafd793944a86fe9af94ba7823609c14522a9",
+      "evaluation/garbage/iwdd_lock.json": "e3d7483dc4c6f0a48106f6b943b32012043ba27d8fd59839f94e4f377fbe2d9b",
+      "evaluation/garbage/iwdd_holdout.py": "77e63d290a4a1d27cc95619f2277a365f43d0213e4f1e9929e9738c551372cda",
+      "evaluation/garbage/replay.py": "231d8262c5614678ba29fb466fd72bbe8531d17337e5b74fac0d0a42dba55013",
+      "evaluation/garbage/iwdd.py": "61df6451078e8f443e78973b1a2aadcebbed5d85d85ee3fa26201644c8227440"
+    }
+  },
+  "partitions": {
+    "consumed_test": {
+      "count": 13,
+      "sha256": "5d5795cb2f9c9eff1b726eb6849d9323e2b3e3807194228d39917a58a3e4386f"
+    },
+    "future_test": {
+      "count": 3,
+      "sha256": "f2d07212f8fb3308d7df50d313f35c3df72fa93aecab145eab82a06b4c2fa7bb"
+    }
+  },
+  "development": {
+    "development_clips": 60,
+    "candidates": 120,
+    "positive_diagnostics": {
+      "no_window": 0,
+      "below_threshold": 17,
+      "only_off_target": 1,
+      "suppressed_match": 2,
+      "matched": 10
+    },
+    "baseline": {
+      "motion_weight": 0.0,
+      "prior_support": 0.0,
+      "threshold": 0.9,
+      "tp": 10,
+      "fp": 6,
+      "fn": 20,
+      "negative_alerts": 2,
+      "duplicates": 0,
+      "clip_tp": 13,
+      "static_tp": 5,
+      "dynamic_tp": 5,
+      "night_tp": 1,
+      "precision": 0.625,
+      "recall": 0.3333333333333333,
+      "f1": 0.43478260869565216,
+      "negative_seconds": 786.3034429999999,
+      "negative_per_hour": 9.156770282640109,
+      "latency_p50_p95_s": [
+        2.0,
+        2.4000000000000004
+      ]
+    },
+    "limit_0": {
+      "motion_weight": 0.75,
+      "prior_support": 0.0,
+      "threshold": 0.925,
+      "tp": 3,
+      "fp": 2,
+      "fn": 27,
+      "negative_alerts": 0,
+      "duplicates": 0,
+      "clip_tp": 5,
+      "static_tp": 2,
+      "dynamic_tp": 1,
+      "night_tp": 0,
+      "precision": 0.6,
+      "recall": 0.1,
+      "f1": 0.17142857142857143,
+      "negative_seconds": 786.3034429999999,
+      "negative_per_hour": 0.0,
+      "latency_p50_p95_s": [
+        2.25,
+        2.3850000000000002
+      ]
+    },
+    "limit_1": {
+      "motion_weight": 0.0,
+      "prior_support": 0.7,
+      "threshold": 0.9,
+      "tp": 8,
+      "fp": 5,
+      "fn": 22,
+      "negative_alerts": 1,
+      "duplicates": 0,
+      "clip_tp": 11,
+      "static_tp": 4,
+      "dynamic_tp": 4,
+      "night_tp": 1,
+      "precision": 0.6153846153846154,
+      "recall": 0.26666666666666666,
+      "f1": 0.37209302325581395,
+      "negative_seconds": 786.3034429999999,
+      "negative_per_hour": 4.578385141320054,
+      "latency_p50_p95_s": [
+        2.2281000000000004,
+        2.6599999999999997
+      ]
+    },
+    "limit_2": {
+      "motion_weight": 0.0,
+      "prior_support": 0.0,
+      "threshold": 0.9,
+      "tp": 10,
+      "fp": 6,
+      "fn": 20,
+      "negative_alerts": 2,
+      "duplicates": 0,
+      "clip_tp": 13,
+      "static_tp": 5,
+      "dynamic_tp": 5,
+      "night_tp": 1,
+      "precision": 0.625,
+      "recall": 0.3333333333333333,
+      "f1": 0.43478260869565216,
+      "negative_seconds": 786.3034429999999,
+      "negative_per_hour": 9.156770282640109,
+      "latency_p50_p95_s": [
+        2.0,
+        2.4000000000000004
+      ]
+    }
+  },
+  "development_controls": {
+    "hybrid": [
+      {
+        "video": "vid0292.mp4",
+        "frames": 56,
+        "before": 2.6,
+        "after": 8.4,
+        "dashboard_frames": 56,
+        "overlay": true,
+        "pre_truncated": true,
+        "post_truncated": false
+      }
+    ],
+    "action": [
+      {
+        "video": "vid0107.mp4",
+        "frames": 20,
+        "before": 2.436788874864578,
+        "after": 1.3632111251354218,
+        "dashboard_frames": 20,
+        "overlay": true,
+        "pre_truncated": true,
+        "post_truncated": true
+      },
+      {
+        "video": "vid0292.mp4",
+        "frames": 24,
+        "before": 2.94834311902523,
+        "after": 1.6516568809747696,
+        "dashboard_frames": 24,
+        "overlay": true,
+        "pre_truncated": true,
+        "post_truncated": true
+      },
+      {
+        "video": "vid0429.mp4",
+        "frames": 16,
+        "before": 1.4155299291014671,
+        "after": 1.5844700708985329,
+        "dashboard_frames": 16,
+        "overlay": true,
+        "pre_truncated": true,
+        "post_truncated": true
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import unittest
 from evaluation.garbage.score import score, tracking
-from test_disposal import CFG, POLICY, SIZE, clip, person, litter, play
+from tests.garbage_monitoring.test_disposal import CFG, POLICY, SIZE, clip, person, litter, play
 from garbage_monitoring.temporal import Reasoner
 
 

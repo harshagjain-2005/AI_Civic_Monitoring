@@ -1,0 +1,657 @@
+{
+  "original": {
+    "validation_sha256": "f54e8ad714faeade296f1107c00ab8bcc524fb6753abcda3ee20b7bc9499e0ca",
+    "profile": "original",
+    "metrics": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 30,
+      "duplicates": 0,
+      "clips": 60,
+      "frames": 7596,
+      "positives": 30,
+      "playable": 0,
+      "negative_alerts": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "negative_seconds": 786.305,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": null,
+      "evidence_rate": null,
+      "onset_to_review_p50_p95_s": null,
+      "frame_p50_p95_ms": [
+        43.701,
+        116.628
+      ],
+      "fps": 13.89,
+      "peak_rss_mb": 1904.1,
+      "gpu_sample_peak_mib": 546
+    },
+    "condition": {
+      "positive": {
+        "clips": 30,
+        "flags": {
+          "timing_possible": 6,
+          "actor": 27,
+          "person": 19,
+          "raw": 26,
+          "high": 19,
+          "tracked": 11,
+          "support": 11,
+          "carrying": 1,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 1,
+          "any_release": 0,
+          "any_proposal": 0,
+          "gate_accept": 0,
+          "pending": 0
+        },
+        "proposal_counts": {},
+        "notes": {
+          "unattended_object": 33,
+          "uncertain_lost_object": 1,
+          "uncertain_change": 57
+        },
+        "probes": {
+          "clips": 14,
+          "frames": 29,
+          "raw_frames": 1,
+          "raw_clips": 1,
+          "high_frames": 1,
+          "high_clips": 1,
+          "tracked_frames": 0,
+          "tracked_clips": 0,
+          "iou_0.1_frames": 3
+        },
+        "tp": 0,
+        "fp": 0
+      },
+      "negative": {
+        "clips": 30,
+        "flags": {
+          "actor": 28,
+          "person": 24,
+          "raw": 30,
+          "high": 28,
+          "tracked": 16,
+          "support": 15,
+          "carrying": 1,
+          "released": 0,
+          "unstable": 11,
+          "any_carry": 1,
+          "any_release": 0,
+          "any_proposal": 0,
+          "gate_accept": 0,
+          "pending": 0
+        },
+        "proposal_counts": {},
+        "notes": {
+          "unattended_object": 31,
+          "uncertain_change": 45,
+          "uncertain_missing_actor": 1
+        },
+        "probes": {},
+        "tp": 0,
+        "fp": 0
+      },
+      "eligible": {
+        "clips": 6,
+        "flags": {
+          "timing_possible": 6,
+          "actor": 5,
+          "person": 4,
+          "raw": 5,
+          "high": 3,
+          "tracked": 2,
+          "support": 2,
+          "carrying": 0,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 0,
+          "any_release": 0,
+          "any_proposal": 0,
+          "gate_accept": 0,
+          "pending": 0
+        },
+        "proposal_counts": {},
+        "notes": {
+          "uncertain_change": 34,
+          "unattended_object": 13
+        },
+        "probes": {
+          "clips": 4,
+          "frames": 7,
+          "raw_frames": 0,
+          "raw_clips": 0,
+          "high_frames": 0,
+          "high_clips": 0,
+          "tracked_frames": 0,
+          "tracked_clips": 0,
+          "iou_0.1_frames": 0
+        },
+        "tp": 0,
+        "fp": 0
+      },
+      "static": {
+        "clips": 15,
+        "flags": {
+          "timing_possible": 3,
+          "actor": 15,
+          "person": 12,
+          "raw": 13,
+          "high": 12,
+          "tracked": 6,
+          "support": 6,
+          "carrying": 0,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 0,
+          "any_release": 0,
+          "any_proposal": 0,
+          "gate_accept": 0,
+          "pending": 0
+        },
+        "proposal_counts": {},
+        "notes": {
+          "unattended_object": 10,
+          "uncertain_change": 36
+        },
+        "probes": {
+          "clips": 7,
+          "frames": 15,
+          "raw_frames": 1,
+          "raw_clips": 1,
+          "high_frames": 1,
+          "high_clips": 1,
+          "tracked_frames": 0,
+          "tracked_clips": 0,
+          "iou_0.1_frames": 3
+        },
+        "tp": 0,
+        "fp": 0
+      },
+      "dynamic": {
+        "clips": 15,
+        "flags": {
+          "timing_possible": 3,
+          "actor": 12,
+          "person": 7,
+          "raw": 13,
+          "high": 7,
+          "tracked": 5,
+          "support": 5,
+          "carrying": 1,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 1,
+          "any_release": 0,
+          "any_proposal": 0,
+          "gate_accept": 0,
+          "pending": 0
+        },
+        "proposal_counts": {},
+        "notes": {
+          "uncertain_lost_object": 1,
+          "uncertain_change": 21,
+          "unattended_object": 23
+        },
+        "probes": {
+          "clips": 7,
+          "frames": 14,
+          "raw_frames": 0,
+          "raw_clips": 0,
+          "high_frames": 0,
+          "high_clips": 0,
+          "tracked_frames": 0,
+          "tracked_clips": 0,
+          "iou_0.1_frames": 0
+        },
+        "tp": 0,
+        "fp": 0
+      },
+      "night": {
+        "clips": 5,
+        "flags": {
+          "timing_possible": 0,
+          "actor": 4,
+          "person": 3,
+          "raw": 4,
+          "high": 4,
+          "tracked": 2,
+          "support": 2,
+          "carrying": 0,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 0,
+          "any_release": 0,
+          "any_proposal": 0,
+          "gate_accept": 0,
+          "pending": 0
+        },
+        "proposal_counts": {},
+        "notes": {
+          "uncertain_change": 5,
+          "unattended_object": 3
+        },
+        "probes": {
+          "clips": 4,
+          "frames": 9,
+          "raw_frames": 0,
+          "raw_clips": 0,
+          "high_frames": 0,
+          "high_clips": 0,
+          "tracked_frames": 0,
+          "tracked_clips": 0,
+          "iou_0.1_frames": 1
+        },
+        "tp": 0,
+        "fp": 0
+      }
+    },
+    "config": {
+      "mode": "review",
+      "profile": "original",
+      "match_threshold": 0.8,
+      "track_buffer_frames": 12,
+      "device": "0",
+      "half": false,
+      "detection_floor": 0.1,
+      "high_threshold": 0.25,
+      "new_track_threshold": 0.45,
+      "maximum_observation_gap_seconds": 0.75,
+      "background_warmup_seconds": 10,
+      "minimum_interaction_seconds": 0.4,
+      "minimum_persistence_seconds": 3,
+      "retrieval_grace_seconds": 8,
+      "candidate_expiry_seconds": 30,
+      "enable_scene_change": true,
+      "enable_selective_pose": true,
+      "pre_event_seconds": 6,
+      "post_event_seconds": 10,
+      "buffer_limit_mb": 64,
+      "retention_days": 7,
+      "continuous_cameras": [],
+      "native_cameras": [],
+      "cameras": {}
+    },
+    "events": []
+  },
+  "hybrid": {
+    "validation_sha256": "f54e8ad714faeade296f1107c00ab8bcc524fb6753abcda3ee20b7bc9499e0ca",
+    "profile": "hybrid",
+    "metrics": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 28,
+      "duplicates": 0,
+      "clips": 60,
+      "frames": 7596,
+      "positives": 30,
+      "playable": 3,
+      "negative_alerts": 0,
+      "precision": 0.6666666666666666,
+      "recall": 0.06666666666666667,
+      "f1": 0.12121212121212122,
+      "negative_seconds": 786.305,
+      "false_alarms_per_negative_hour": 0.0,
+      "duplicate_rate": 0.0,
+      "evidence_rate": 1.0,
+      "onset_to_review_p50_p95_s": [
+        7.583,
+        7.958
+      ],
+      "frame_p50_p95_ms": [
+        44.368,
+        80.041
+      ],
+      "fps": 14.44,
+      "peak_rss_mb": 1908.7,
+      "gpu_sample_peak_mib": 586
+    },
+    "condition": {
+      "positive": {
+        "clips": 30,
+        "flags": {
+          "timing_possible": 16,
+          "actor": 27,
+          "person": 19,
+          "raw": 26,
+          "high": 22,
+          "tracked": 13,
+          "support": 13,
+          "carrying": 2,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 3,
+          "any_release": 0,
+          "any_proposal": 23,
+          "gate_accept": 5,
+          "pending": 0
+        },
+        "proposal_counts": {
+          "contrast": 74,
+          "edges": 4,
+          "person_count": 17,
+          "size": 126,
+          "direction": 7,
+          "clearance": 8,
+          "motion": 1,
+          "accepted": 5
+        },
+        "notes": {
+          "uncertain_change": 70,
+          "unattended_object": 58,
+          "uncertain_lost_object": 2
+        },
+        "probes": {
+          "clips": 14,
+          "frames": 29,
+          "raw_frames": 1,
+          "raw_clips": 1,
+          "high_frames": 1,
+          "high_clips": 1,
+          "tracked_frames": 1,
+          "tracked_clips": 1,
+          "iou_0.1_frames": 3
+        },
+        "tp": 2,
+        "fp": 1
+      },
+      "negative": {
+        "clips": 30,
+        "flags": {
+          "actor": 28,
+          "person": 24,
+          "raw": 30,
+          "high": 29,
+          "tracked": 18,
+          "support": 18,
+          "carrying": 2,
+          "released": 0,
+          "unstable": 11,
+          "any_carry": 2,
+          "any_release": 0,
+          "any_proposal": 25,
+          "gate_accept": 0,
+          "pending": 0
+        },
+        "proposal_counts": {
+          "size": 228,
+          "contrast": 104,
+          "direction": 22,
+          "zone": 25,
+          "motion": 8,
+          "person_count": 13
+        },
+        "notes": {
+          "unattended_object": 54,
+          "uncertain_change": 109,
+          "uncertain_missing_actor": 1,
+          "uncertain_lost_object": 1
+        },
+        "probes": {},
+        "tp": 0,
+        "fp": 0
+      },
+      "eligible": {
+        "clips": 16,
+        "flags": {
+          "timing_possible": 16,
+          "actor": 13,
+          "person": 11,
+          "raw": 13,
+          "high": 10,
+          "tracked": 6,
+          "support": 6,
+          "carrying": 0,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 0,
+          "any_release": 0,
+          "any_proposal": 15,
+          "gate_accept": 4,
+          "pending": 0
+        },
+        "proposal_counts": {
+          "contrast": 63,
+          "size": 103,
+          "motion": 1,
+          "person_count": 12,
+          "direction": 5,
+          "edges": 2,
+          "accepted": 4,
+          "clearance": 5
+        },
+        "notes": {
+          "uncertain_change": 59,
+          "unattended_object": 47
+        },
+        "probes": {
+          "clips": 10,
+          "frames": 20,
+          "raw_frames": 1,
+          "raw_clips": 1,
+          "high_frames": 1,
+          "high_clips": 1,
+          "tracked_frames": 1,
+          "tracked_clips": 1,
+          "iou_0.1_frames": 2
+        },
+        "tp": 2,
+        "fp": 1
+      },
+      "static": {
+        "clips": 15,
+        "flags": {
+          "timing_possible": 7,
+          "actor": 15,
+          "person": 12,
+          "raw": 13,
+          "high": 12,
+          "tracked": 6,
+          "support": 6,
+          "carrying": 1,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 1,
+          "any_release": 0,
+          "any_proposal": 13,
+          "gate_accept": 3,
+          "pending": 0
+        },
+        "proposal_counts": {
+          "contrast": 37,
+          "edges": 1,
+          "person_count": 11,
+          "size": 57,
+          "direction": 4,
+          "clearance": 6,
+          "motion": 1,
+          "accepted": 3
+        },
+        "notes": {
+          "uncertain_change": 48,
+          "unattended_object": 18,
+          "uncertain_lost_object": 1
+        },
+        "probes": {
+          "clips": 7,
+          "frames": 15,
+          "raw_frames": 1,
+          "raw_clips": 1,
+          "high_frames": 1,
+          "high_clips": 1,
+          "tracked_frames": 1,
+          "tracked_clips": 1,
+          "iou_0.1_frames": 3
+        },
+        "tp": 2,
+        "fp": 0
+      },
+      "dynamic": {
+        "clips": 15,
+        "flags": {
+          "timing_possible": 9,
+          "actor": 12,
+          "person": 7,
+          "raw": 13,
+          "high": 10,
+          "tracked": 7,
+          "support": 7,
+          "carrying": 1,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 2,
+          "any_release": 0,
+          "any_proposal": 10,
+          "gate_accept": 2,
+          "pending": 0
+        },
+        "proposal_counts": {
+          "size": 69,
+          "person_count": 6,
+          "contrast": 37,
+          "edges": 3,
+          "direction": 3,
+          "accepted": 2,
+          "clearance": 2
+        },
+        "notes": {
+          "uncertain_lost_object": 1,
+          "unattended_object": 40,
+          "uncertain_change": 22
+        },
+        "probes": {
+          "clips": 7,
+          "frames": 14,
+          "raw_frames": 0,
+          "raw_clips": 0,
+          "high_frames": 0,
+          "high_clips": 0,
+          "tracked_frames": 0,
+          "tracked_clips": 0,
+          "iou_0.1_frames": 0
+        },
+        "tp": 0,
+        "fp": 1
+      },
+      "night": {
+        "clips": 5,
+        "flags": {
+          "timing_possible": 3,
+          "actor": 4,
+          "person": 3,
+          "raw": 4,
+          "high": 4,
+          "tracked": 2,
+          "support": 2,
+          "carrying": 1,
+          "released": 0,
+          "unstable": 0,
+          "any_carry": 1,
+          "any_release": 0,
+          "any_proposal": 3,
+          "gate_accept": 1,
+          "pending": 0
+        },
+        "proposal_counts": {
+          "contrast": 4,
+          "edges": 2,
+          "size": 8,
+          "direction": 1,
+          "accepted": 1
+        },
+        "notes": {
+          "uncertain_change": 4,
+          "unattended_object": 6,
+          "uncertain_lost_object": 1
+        },
+        "probes": {
+          "clips": 4,
+          "frames": 9,
+          "raw_frames": 0,
+          "raw_clips": 0,
+          "high_frames": 0,
+          "high_clips": 0,
+          "tracked_frames": 0,
+          "tracked_clips": 0,
+          "iou_0.1_frames": 1
+        },
+        "tp": 0,
+        "fp": 1
+      }
+    },
+    "config": {
+      "mode": "review",
+      "profile": "hybrid",
+      "match_threshold": 0.83,
+      "track_buffer_frames": 12,
+      "device": "0",
+      "half": false,
+      "detection_floor": 0.1,
+      "high_threshold": 0.2,
+      "new_track_threshold": 0.35,
+      "maximum_observation_gap_seconds": 0.75,
+      "background_warmup_seconds": 2,
+      "minimum_interaction_seconds": 0.4,
+      "minimum_persistence_seconds": 3,
+      "retrieval_grace_seconds": 7,
+      "candidate_expiry_seconds": 30,
+      "enable_scene_change": true,
+      "enable_selective_pose": true,
+      "pre_event_seconds": 6,
+      "post_event_seconds": 7,
+      "buffer_limit_mb": 64,
+      "retention_days": 7,
+      "continuous_cameras": [],
+      "native_cameras": [],
+      "cameras": {},
+      "lost_seconds": 0.75,
+      "enable_deposit_motion": true
+    },
+    "events": [
+      {
+        "camera_id": "vid0246",
+        "release": 23.6,
+        "time": 31.2,
+        "action": "suspected_deposit"
+      },
+      {
+        "camera_id": "vid0292",
+        "release": 2.6,
+        "time": 11.0,
+        "action": "suspected_deposit"
+      },
+      {
+        "camera_id": "vid0381",
+        "release": 24.166666666666668,
+        "time": 31.166666666666668,
+        "action": "suspected_deposit"
+      }
+    ]
+  },
+  "pairing": {
+    "clips": 60,
+    "matched_sample_times": 7596,
+    "identical_raw_waste": 7596
+  },
+  "sha256": {
+    "config/garbage_monitoring.yaml": "be72a572c88f1a6c01ca2fbf34d0a7cc39a45a8d24ff0c6504f0a95bd4038e4a",
+    "evaluation/garbage/iwdd.py": "61df6451078e8f443e78973b1a2aadcebbed5d85d85ee3fa26201644c8227440",
+    "evaluation/garbage/iwdd_audit.py": "738cce66b74781656d3069972bbc4a2d8ff9c4b854bd83d25d34d7b2f53b5c1f",
+    "evaluation/garbage/iwdd_candidates.py": "3a101befdfe2de449b588a5b6417450077b8e9f8648be5fcb30dbf7be5736fef",
+    "evaluation/garbage/iwdd_dev.py": "3ce460b605e799d9385f05c52edbd0d0076244198b73eaeca0d973ce4f51f802",
+    "evaluation/garbage/iwdd_diagnose.py": "83ee95c707c736e06ebbab347604ad7d37e67bcd2a6310f8eefff98b1b070b78",
+    "evaluation/garbage/iwdd_download.py": "0ca863530e3ceaf10cc5ff4da1481082726fa1871e2feae584a2252649e98eeb",
+    "evaluation/garbage/iwdd_lock.json": "e3d7483dc4c6f0a48106f6b943b32012043ba27d8fd59839f94e4f377fbe2d9b",
+    "evaluation/garbage/iwdd_probes.json": "545a8b93926e50c76defd7d9cf8aa6483b2c963595021cae8cfa78b0ae6e53a0",
+    "evaluation/garbage/iwdd_scenes.py": "83ad4a9e80a2fde8c40aec8ff8d0e46efb515cc21eb70e3f3a8f92d0a79ac5ca",
+    "evaluation/garbage/iwdd_split.py": "d9366f67e52519e296772317a72dec0fbad755dba12bc66176e290aef18f06bd",
+    "evaluation/garbage/iwdd_validate.py": "70447119d47fabb42432ad4b248f8770f3e2f291d7a886b821a35ec33cdb07a9",
+    "evaluation/garbage/replay.py": "231d8262c5614678ba29fb466fd72bbe8531d17337e5b74fac0d0a42dba55013",
+    "runs/detect/train/weights/best.pt": "ebed7435bd070229bd93fb6b9f569c226c71a902beb5922b3800940c20437737",
+    "yolov8n.pt": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36"
+  }
+}
